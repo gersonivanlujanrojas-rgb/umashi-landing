@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-15T22:05:04.170Z",
+  "generatedAt": "2026-11-15T22:38:54.702Z",
   "config": {
     "id": 1,
     "abierto_manual": null,
@@ -651,7 +651,7 @@
       "categoria_id": "75",
       "categoria": "ALITAS",
       "imagen_url": null,
-      "destacado_web": false,
+      "destacado_web": true,
       "etiqueta_web": "super deliciosas",
       "opciones": [],
       "combo_items": []
