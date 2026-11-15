@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sunGlow" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#ff2a29"/>
+      <stop offset="100%" stop-color="#b9100f"/>
+    </radialGradient>
+    <linearGradient id="wingGlaze" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#9a3412"/>
+    </linearGradient>
+  </defs>
+  <!-- Fondo App -->
+  <rect width="512" height="512" rx="116" fill="#09090b"/>
+  <rect x="16" y="16" width="480" height="480" rx="102" fill="none" stroke="#e41b1a" stroke-opacity="0.35" stroke-width="6"/>
+
+  <!-- Sol Naciente Japonés -->
+  <circle cx="256" cy="256" r="188" fill="url(#sunGlow)"/>
+  <circle cx="256" cy="256" r="172" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="4" stroke-dasharray="18 10"/>
+
+  <!-- Palillos Japoneses (Hashi) de fondo -->
+  <path d="M76 350 L428 114 L438 128 L88 368 Z" fill="#fafafa" opacity="0.95"/>
+  <path d="M72 302 L434 158 L440 174 L82 320 Z" fill="#e4e4e7" opacity="0.95"/>
+
+  <!-- 1. MAKI ROLL (Izquierda-Arriba) -->
+  <circle cx="196" cy="222" r="84" fill="#000000" fill-opacity="0.35"/>
+  <circle cx="196" cy="216" r="82" fill="#121215" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="196" cy="216" r="62" fill="#fafafa"/>
+  <circle cx="196" cy="216" r="35" fill="#121215"/>
+  <path d="M196 216 L196 184 A32 32 0 0 1 228 216 Z" fill="#ff5733"/>
+  <path d="M196 216 L228 216 A32 32 0 0 1 196 248 Z" fill="#e41b1a"/>
+  <path d="M196 216 L196 248 A32 32 0 0 1 164 216 Z" fill="#f59e0b"/>
+  <path d="M196 216 L164 216 A32 32 0 0 1 196 184 Z" fill="#fef3c7"/>
+  <line x1="196" y1="181" x2="196" y2="251" stroke="#121215" stroke-width="4"/>
+  <line x1="161" y1="216" x2="231" y2="216" stroke="#121215" stroke-width="4"/>
+
+  <!-- 2. ALITA GLASEADA / DRUMETTE (Derecha-Abajo) -->
+  <!-- Huesito de la alita -->
+  <path d="M362 346 L396 380" stroke="#fafafa" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="402" cy="374" r="11" fill="#fafafa"/>
+  <circle cx="390" cy="386" r="11" fill="#fafafa"/>
+  <!-- Cuerpo jugoso de la alita glaseada -->
+  <path d="M254 274 C236 248, 268 212, 304 226 C336 238, 372 276, 376 316 C378 342, 356 362, 330 356 C294 348, 268 296, 254 274 Z" fill="url(#wingGlaze)" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Brillo de salsa y ajonjolí en la alita -->
+  <path d="M282 248 C304 246, 334 268, 346 296" fill="none" stroke="#fef3c7" stroke-width="6" stroke-linecap="round" stroke-opacity="0.75"/>
+  <ellipse cx="302" cy="282" rx="5" ry="3" transform="rotate(-25 302 282)" fill="#fef3c7"/>
+  <ellipse cx="326" cy="304" rx="5" ry="3" transform="rotate(15 326 304)" fill="#fef3c7"/>
+  <ellipse cx="292" cy="308" rx="5" ry="3" transform="rotate(35 292 308)" fill="#fef3c7"/>
+</svg>

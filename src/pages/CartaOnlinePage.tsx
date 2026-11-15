@@ -1,0 +1,790 @@
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import toast from 'react-hot-toast';
+import type {
+  Producto,
+  Categoria,
+  ConfiguracionWeb,
+  OpcionProducto,
+  TipoServicio,
+  LegalTopicId,
+  FestividadPublica,
+} from '../types/landing';
+import { CARTA_PUBLICA } from '../data/cartaPublicaLoader';
+import { encodeUmashiOrderCode } from '../utils/umashiOrderCode';
+import { useDebounce } from '../hooks/useDebounce';
+import { obtenerFestividadPublicaPeru } from '../utils/festividadPublica';
+
+import type { WebCartItem, OrderMode } from '../components/cartaTypes';
+import {
+  getChoiceGroups,
+  getFixedOptions,
+  cleanFlavorDisplayName,
+  getEstadoLocalLima,
+} from '../components/cartaUtils';
+
+import { FestiveAnnouncementBanner } from '../components/FestiveAnnouncementBanner';
+import { PublicHeaderDrawer } from '../components/PublicHeaderDrawer';
+import { HeroSection } from '../components/HeroSection';
+import { ImperdiblesSection } from '../components/ImperdiblesSection';
+import { CatalogoSection } from '../components/CatalogoSection';
+import { ProductCustomizerModal } from '../components/ProductCustomizerModal';
+import { CartCheckoutDrawer } from '../components/CartCheckoutDrawer';
+import { ReservaEventosModal } from '../components/ReservaEventosModal';
+import { InstitutionalFooter } from '../components/InstitutionalFooter';
+import { LegalComplianceModal } from '../components/LegalComplianceModal';
+
+const CACHE_KEY_CART = 'umashi_web_cart_v2';
+
+export interface CartaOnlinePageProps {
+  initialLegalTopic?: LegalTopicId;
+}
+
+export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTopic }) => {
+  // ── 0. Cumplimiento Legal e Institucional ──
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [selectedLegalTopic, setSelectedLegalTopic] = useState<LegalTopicId>('libro-reclamaciones');
+  const [isReservaModalOpen, setIsReservaModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (initialLegalTopic) {
+      setSelectedLegalTopic(initialLegalTopic);
+      setLegalModalOpen(true);
+      return;
+    }
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const legalParam = params.get('legal') as LegalTopicId | null;
+      if (
+        legalParam &&
+        ['libro-reclamaciones', 'privacidad-web', 'derechos-arco', 'privacidad-redes', 'videovigilancia'].includes(legalParam)
+      ) {
+        setSelectedLegalTopic(legalParam);
+        setLegalModalOpen(true);
+      }
+    }
+  }, [initialLegalTopic]);
+
+  const handleOpenLegal = (topic: LegalTopicId) => {
+    setSelectedLegalTopic(topic);
+    setLegalModalOpen(true);
+  };
+
+  // ── 1. Catálogo 100% Estático y Standalone desde cartaPublicaLoader ──
+  const config = CARTA_PUBLICA.config;
+  const categorias = CARTA_PUBLICA.categorias;
+  const productos = CARTA_PUBLICA.productos;
+
+  // ── 2. Estado del Local y Festividad (recalculado cada 60s en hora de Perú) ──
+  const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const estadoLocal = useMemo(() => getEstadoLocalLima(config, currentTime), [config, currentTime]);
+  const festividadActual = useMemo<FestividadPublica | null>(
+    () => obtenerFestividadPublicaPeru(currentTime),
+    [currentTime]
+  );
+
+  // ── 3. Carrito y Modalidad ──
+  const [cart, setCart] = useState<WebCartItem[]>(() => {
+    try {
+      const saved = localStorage.getItem(CACHE_KEY_CART);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+
+  const [orderMode, setOrderMode] = useState<OrderMode>('DELIVERY');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [pickupPerson, setPickupPerson] = useState('');
+  const [mesaNumeroWeb, setMesaNumeroWeb] = useState('Mesa 1');
+  const [serviceError, setServiceError] = useState('');
+  const serviceInputRef = useRef<HTMLInputElement>(null);
+
+  const activeServiceType: TipoServicio =
+    orderMode === 'DELIVERY' ? 'DELIVERY' : orderMode === 'RECOJO' ? 'TAKEAWAY' : 'LOCAL';
+  const activeServiceDetail = (
+    orderMode === 'DELIVERY' ? deliveryAddress : orderMode === 'RECOJO' ? pickupPerson : mesaNumeroWeb
+  ).trim();
+
+  const [notasCocinaGeneral, setNotasCocinaGeneral] = useState('');
+  const [activeCategory, setActiveCategory] = useState('TODOS');
+  const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebounce(searchQuery, 250);
+
+  // ── 4. Navegación Maido × AKARI ──
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+
+  // ── 5. Modal Selector de Sabores ──
+  const [customizingProduct, setCustomizingProduct] = useState<Producto | null>(null);
+  const [editingCartItemId, setEditingCartItemId] = useState<string | null>(null);
+  const [activeGroupIdx, setActiveGroupIdx] = useState(0);
+  const [groupSelections, setGroupSelections] = useState<Record<number, Record<number, number>>>({});
+  const [itemModalNote, setItemModalNote] = useState('');
+
+  // ── 6. Drawer de Pedido ──
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
+
+  // ── 7. Deep Linking & Highlights ──
+  const [highlightedProductId, setHighlightedProductId] = useState<number | null>(null);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+  const deepLinkHandledRef = useRef(false);
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CACHE_KEY_CART, JSON.stringify(cart));
+    } catch {
+      // ignore
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = 'Umashi Makibar | Cocina Nikkei en Salaverry';
+    return () => {
+      document.title = prevTitle;
+    };
+  }, []);
+
+  const productMap = useMemo(() => {
+    const map = new Map<number, Producto>();
+    for (const p of productos) map.set(Number(p.id), p);
+    return map;
+  }, [productos]);
+
+  const productosCarta = useMemo(() => {
+    return productos.filter(
+      (p) => p.activo && !p.es_solo_opcion && String(p.categoria_id) !== '81' && Number(p.id) !== 657
+    );
+  }, [productos]);
+
+  const productosDestacados = useMemo(() => {
+    const marcados = productosCarta.filter((p) => p.destacado_web);
+    if (marcados.length > 0) return marcados;
+    return productosCarta.filter((p) => [583, 570, 571].includes(Number(p.id)));
+  }, [productosCarta]);
+
+  const filterPills = useMemo(() => {
+    return [
+      { id: 'TODOS', label: 'Todos', matchCategorias: [] },
+      { id: 'COMBOS', label: 'Combos', matchCategorias: ['COMBOS'] },
+      { id: 'BARCOS_MAKIS', label: 'Barcos de Makis', matchCategorias: ['BARCOS DE MAKIS'] },
+      { id: 'MAKIS', label: 'Makis', matchCategorias: ['MAKIS'] },
+      { id: 'ALITAS', label: 'Alitas', matchCategorias: ['ALITAS'] },
+      { id: 'BARCOS_ALITAS', label: 'Barcos de Alitas', matchCategorias: ['BARCOS DE ALITAS'] },
+      { id: 'POKES', label: 'Pokes', matchCategorias: ['POKES'] },
+      { id: 'EXTRAS', label: 'Extras', matchCategorias: ['EXTRAS'] },
+      { id: 'JUGOS', label: 'Jugos y Bebidas', matchCategorias: ['JUGOS', 'BEBIDAS SIN ALCOHOL', 'GASEOSAS'] },
+      { id: 'COCTELES', label: 'Cocteles', matchCategorias: ['BEBIDAS CON ALCOHOL'] },
+      { id: 'SALSAS', label: 'Salsas', matchCategorias: ['SABORES Y SALSAS ADICIONALES'] },
+    ];
+  }, []);
+
+  const productosFiltrados = useMemo(() => {
+    const q = debouncedSearchQuery.trim().toLowerCase();
+    const activePill = filterPills.find((p) => p.id === activeCategory);
+
+    return productosCarta.filter((prod) => {
+      if (activePill && activePill.id !== 'TODOS') {
+        const catUpper = (prod.categoria || '').toUpperCase();
+        if (!activePill.matchCategorias.includes(catUpper)) return false;
+      }
+      if (q) {
+        const matchNombre = prod.nombre.toLowerCase().includes(q);
+        const matchCat = (prod.categoria || '').toLowerCase().includes(q);
+        const matchDesc = (prod.descripcion || '').toLowerCase().includes(q);
+        return matchNombre || matchCat || matchDesc;
+      }
+      return true;
+    });
+  }, [productosCarta, activeCategory, debouncedSearchQuery, filterPills]);
+
+  const cantidadesPorProducto = useMemo(() => {
+    const map = new Map<number, number>();
+    for (const item of cart) {
+      const pid = Number(item.producto.id);
+      map.set(pid, (map.get(pid) || 0) + item.cantidad);
+    }
+    return map;
+  }, [cart]);
+
+  const getCandidateProductsForOption = useCallback(
+    (op: OpcionProducto): Producto[] => {
+      if (Array.isArray(op.productos_permitidos_ids) && op.productos_permitidos_ids.length > 0) {
+        const allowedSet = new Set(op.productos_permitidos_ids.map(Number));
+        return productos.filter((p) => p.activo && allowedSet.has(Number(p.id)));
+      }
+      if (op.fuente_categoria_id) {
+        return productos.filter((p) => p.activo && Number(p.categoria_id) === Number(op.fuente_categoria_id));
+      }
+      return [];
+    },
+    [productos]
+  );
+
+  const handleProductAction = useCallback((producto: Producto) => {
+    const choiceGroups = getChoiceGroups(producto);
+    if (choiceGroups.length === 0) {
+      const pid = Number(producto.id);
+      const fixedList = getFixedOptions(producto);
+      setCart((prev) => {
+        const existingIdx = prev.findIndex(
+          (item) =>
+            Number(item.producto.id) === pid &&
+            Object.keys(item.saboresCounts).length === 0 &&
+            !item.observacion
+        );
+        if (existingIdx !== -1) {
+          return prev.map((item, idx) =>
+            idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
+          );
+        }
+        return [
+          ...prev,
+          {
+            cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            producto,
+            cantidad: 1,
+            seleccionesPorGrupo: {},
+            saboresCounts: {},
+            saboresDetalle: [],
+            incluidosFijos: fixedList,
+          },
+        ];
+      });
+      return;
+    }
+
+    setCustomizingProduct(producto);
+    setEditingCartItemId(null);
+    setActiveGroupIdx(0);
+    const initialGroups: Record<number, Record<number, number>> = {};
+    choiceGroups.forEach((_, idx) => {
+      initialGroups[idx] = {};
+    });
+    setGroupSelections(initialGroups);
+    setItemModalNote('');
+  }, []);
+
+  const handleUpdateCartQty = (cartItemId: string, delta: number) => {
+    setCart((prev) =>
+      prev
+        .map((item) => (item.cartItemId === cartItemId ? { ...item, cantidad: item.cantidad + delta } : item))
+        .filter((item) => item.cantidad > 0)
+    );
+  };
+
+  const handleAdjustDirectProductQty = (producto: Producto, delta: number) => {
+    const pid = Number(producto.id);
+    const existingIndex = cart.findIndex(
+      (item) =>
+        Number(item.producto.id) === pid &&
+        Object.keys(item.saboresCounts).length === 0 &&
+        !item.observacion
+    );
+    if (existingIndex !== -1) {
+      handleUpdateCartQty(cart[existingIndex].cartItemId, delta);
+    } else if (delta > 0) {
+      handleProductAction(producto);
+    }
+  };
+
+  const handleEditCartItem = (item: WebCartItem) => {
+    const choiceGroups = getChoiceGroups(item.producto);
+    if (choiceGroups.length === 0) return;
+    setCustomizingProduct(item.producto);
+    setEditingCartItemId(item.cartItemId);
+    setActiveGroupIdx(0);
+    setGroupSelections(JSON.parse(JSON.stringify(item.seleccionesPorGrupo || {})));
+    setItemModalNote(item.observacion || '');
+    setIsCartDrawerOpen(false);
+  };
+
+  const handleAdjustOptionQty = (
+    groupIdx: number,
+    optionProdId: number,
+    delta: number,
+    maxAllowed: number
+  ) => {
+    setGroupSelections((prev) => {
+      const currentGroup = { ...(prev[groupIdx] || {}) };
+      const currentTotal = Object.values(currentGroup).reduce((acc, v) => acc + v, 0);
+      const currentVal = currentGroup[optionProdId] || 0;
+
+      if (delta > 0 && currentTotal >= maxAllowed) return prev;
+      if (delta < 0 && currentVal <= 0) return prev;
+
+      const nextVal = Math.max(0, currentVal + delta);
+      if (nextVal === 0) delete currentGroup[optionProdId];
+      else currentGroup[optionProdId] = nextVal;
+
+      const nextState = { ...prev, [groupIdx]: currentGroup };
+
+      if (customizingProduct && delta > 0 && currentTotal + delta === maxAllowed) {
+        const groups = getChoiceGroups(customizingProduct);
+        if (groups.length > 1) {
+          const nextIncompleteIdx = groups.findIndex((_g, idx) => {
+            if (idx === groupIdx) return false;
+            const gMap = nextState[idx] || {};
+            const gSum = Object.values(gMap).reduce((a, b) => a + b, 0);
+            return gSum < Number(groups[idx].cantidad_max);
+          });
+          if (nextIncompleteIdx !== -1) {
+            setTimeout(() => setActiveGroupIdx(nextIncompleteIdx), 180);
+          }
+        }
+      }
+      return nextState;
+    });
+  };
+
+  const modalValidation = useMemo(() => {
+    if (!customizingProduct) {
+      return { isComplete: false, totalSelected: 0, totalRequired: 0, remainingInActive: 0, firstIncompleteIdx: 0 };
+    }
+    const groups = getChoiceGroups(customizingProduct);
+    let totalSelected = 0;
+    let totalRequired = 0;
+    let firstIncompleteIdx = -1;
+
+    groups.forEach((g, idx) => {
+      const max = Number(g.cantidad_max) || 1;
+      const gMap = groupSelections[idx] || {};
+      const sum = Object.values(gMap).reduce((a, b) => a + b, 0);
+      totalSelected += sum;
+      totalRequired += max;
+      if (sum < max && firstIncompleteIdx === -1) firstIncompleteIdx = idx;
+    });
+
+    const activeGroup = groups[activeGroupIdx];
+    const activeSum = Object.values(groupSelections[activeGroupIdx] || {}).reduce((a, b) => a + b, 0);
+    const remainingInActive = activeGroup ? Math.max(0, Number(activeGroup.cantidad_max) - activeSum) : 0;
+
+    return {
+      isComplete: totalSelected === totalRequired && totalRequired > 0,
+      totalSelected,
+      totalRequired,
+      remainingInActive,
+      firstIncompleteIdx: firstIncompleteIdx === -1 ? 0 : firstIncompleteIdx,
+    };
+  }, [customizingProduct, groupSelections, activeGroupIdx]);
+
+  const handleConfirmCustomProduct = () => {
+    if (!customizingProduct) return;
+    if (!modalValidation.isComplete) {
+      setActiveGroupIdx(modalValidation.firstIncompleteIdx);
+      return;
+    }
+
+    const combinedCounts: Record<number, number> = {};
+    const detalleList: { id: number; nombre: string; count: number }[] = [];
+
+    Object.values(groupSelections).forEach((gMap) => {
+      Object.entries(gMap).forEach(([sidStr, count]) => {
+        const sid = Number(sidStr);
+        if (count > 0) combinedCounts[sid] = (combinedCounts[sid] || 0) + count;
+      });
+    });
+
+    Object.entries(combinedCounts).forEach(([sidStr, count]) => {
+      const sid = Number(sidStr);
+      const p = productMap.get(sid);
+      if (p && count > 0) {
+        detalleList.push({ id: sid, nombre: cleanFlavorDisplayName(p.nombre), count });
+      }
+    });
+
+    const fixedList = getFixedOptions(customizingProduct);
+    const cleanNote = itemModalNote.trim() || undefined;
+
+    if (editingCartItemId) {
+      setCart((prev) =>
+        prev.map((item) =>
+          item.cartItemId === editingCartItemId
+            ? {
+                ...item,
+                seleccionesPorGrupo: groupSelections,
+                saboresCounts: combinedCounts,
+                saboresDetalle: detalleList,
+                incluidosFijos: fixedList,
+                observacion: cleanNote,
+              }
+            : item
+        )
+      );
+      setCustomizingProduct(null);
+      setEditingCartItemId(null);
+      setIsCartDrawerOpen(true);
+    } else {
+      const pid = Number(customizingProduct.id);
+      setCart((prev) => [
+        ...prev,
+        {
+          cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          producto: customizingProduct,
+          cantidad: 1,
+          seleccionesPorGrupo: groupSelections,
+          saboresCounts: combinedCounts,
+          saboresDetalle: detalleList,
+          incluidosFijos: fixedList,
+          observacion: cleanNote,
+        },
+      ]);
+      setCustomizingProduct(null);
+    }
+  };
+
+  const handleRemoveCartItem = (cartItemId: string) => {
+    setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+  };
+
+  const totalCartItems = useMemo(() => cart.reduce((acc, item) => acc + item.cantidad, 0), [cart]);
+
+  const subtotalCart = useMemo(
+    () =>
+      Math.round(
+        (cart.reduce((acc, item) => acc + Number(item.producto.precio) * item.cantidad, 0) + Number.EPSILON) * 100
+      ) / 100,
+    [cart]
+  );
+
+  const umashiFastCode = useMemo(() => {
+    return encodeUmashiOrderCode(
+      cart.map((item) => ({
+        producto_id: Number(item.producto.id),
+        cantidad: item.cantidad,
+        sabores_counts: item.saboresCounts,
+        observacion: item.observacion,
+      })),
+      notasCocinaGeneral,
+      {
+        tipoServicio: activeServiceType,
+        detalleServicio: activeServiceDetail || undefined,
+      }
+    );
+  }, [cart, notasCocinaGeneral, activeServiceType, activeServiceDetail]);
+
+  const handleCopyCode = async () => {
+    if (!umashiFastCode || cart.length === 0) return;
+    try {
+      await navigator.clipboard.writeText(umashiFastCode);
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    } catch {
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    }
+  };
+
+  const handleSendWhatsApp = () => {
+    if (cart.length === 0) return;
+
+    if (!activeServiceDetail) {
+      const errMsg =
+        orderMode === 'DELIVERY'
+          ? 'Ingresa tu dirección y referencia para el delivery.'
+          : orderMode === 'RECOJO'
+          ? 'Indica el nombre de quién recoge el pedido.'
+          : 'Selecciona o ingresa tu número de mesa.';
+      setServiceError(errMsg);
+      serviceInputRef.current?.focus();
+      return;
+    }
+
+    const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
+    const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
+
+    const modalidadLines: string[] = [];
+    if (orderMode === 'DELIVERY') {
+      modalidadLines.push(`*Modalidad:* Delivery a Domicilio`);
+      modalidadLines.push(`*Dirección:* ${activeServiceDetail}`);
+    } else if (orderMode === 'RECOJO') {
+      modalidadLines.push(`*Modalidad:* Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`);
+      modalidadLines.push(`*Quién recoge:* ${activeServiceDetail}`);
+    } else {
+      modalidadLines.push(`*Modalidad:* Consumo en Mesa (Local)`);
+      modalidadLines.push(`*Mesa:* ${activeServiceDetail}`);
+    }
+
+    const costoEnvioStr =
+      orderMode === 'DELIVERY'
+        ? 'POR CONFIRMAR'
+        : orderMode === 'RECOJO'
+        ? 'S/ 0.00 (Recojo en local)'
+        : 'S/ 0.00 (Consumo en mesa)';
+
+    const lines: string[] = [
+      `*NUEVO PEDIDO - UMASHI MAKIBAR* 🍣🔥`,
+      `----------------------------------`,
+      `*Código Rápido:* ${umashiFastCode}`,
+      ...modalidadLines,
+      `----------------------------------`,
+    ];
+
+    cart.forEach((item) => {
+      const lineTotal = (Number(item.producto.precio) * item.cantidad).toFixed(2);
+      const specs: string[] = [];
+      item.saboresDetalle.forEach((s) => {
+        specs.push(s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre);
+      });
+      item.incluidosFijos.forEach((f) => {
+        specs.push(`Incluye: ${f}`);
+      });
+      const specsStr = specs.length > 0 ? ` (${specs.join(', ')})` : '';
+      lines.push(`• ${item.cantidad}x ${item.producto.nombre}${specsStr} - S/ ${lineTotal}`);
+      if (item.observacion) lines.push(`  _Nota: ${item.observacion}_`);
+    });
+
+    lines.push(`----------------------------------`);
+    if (notasCocinaGeneral.trim()) lines.push(`*Notas para cocina:* ${notasCocinaGeneral.trim()}`);
+    lines.push(`*Subtotal Productos:* S/ ${subtotalCart.toFixed(2)}`);
+    lines.push(`*Costo de Envío:* ${costoEnvioStr}`);
+    lines.push(`*TOTAL ESTIMADO:* S/ ${subtotalCart.toFixed(2)}`);
+    lines.push(`*Medio de pago:* Solo Yape (no Plin), Tarjeta o Efectivo`);
+    lines.push(``);
+    lines.push(`_Hola Umashi, envío mi pedido con mi código rápido para atención inmediata._`);
+
+    const encodedText = encodeURIComponent(lines.join('\n'));
+    window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank');
+  };
+
+  // ── 8. Compartir Producto Directo ──
+  const handleShareProduct = useCallback((prod: Producto) => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://umashimakibar.com';
+    const shareUrl = `${origin}/carta?producto=${prod.id}`;
+    const copyToClipboardFallback = () => {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard
+          .writeText(shareUrl)
+          .then(() => toast.success(`Enlace de "${prod.nombre}" copiado para compartir`))
+          .catch(() => toast(`Comparte este enlace: ${shareUrl}`));
+      } else {
+        toast(`Comparte este enlace: ${shareUrl}`);
+      }
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator
+        .share({
+          title: `${prod.nombre} | Umashi Makibar`,
+          text: `Pide "${prod.nombre}" en Umashi Makibar Salaverry:`,
+          url: shareUrl,
+        })
+        .catch(() => {
+          copyToClipboardFallback();
+        });
+    } else {
+      copyToClipboardFallback();
+    }
+  }, []);
+
+  // ── 9. Deep Link (?producto=<id>) ──
+  useEffect(() => {
+    if (productosCarta.length === 0 || deepLinkHandledRef.current) return;
+    if (typeof window === 'undefined') return;
+
+    const params = new URLSearchParams(window.location.search);
+    const prodIdParam = params.get('producto');
+    if (!prodIdParam) return;
+
+    const target = productosCarta.find((p) => String(p.id) === String(prodIdParam));
+    if (!target) return;
+
+    deepLinkHandledRef.current = true;
+    document.title = `${target.nombre} — Umashi Makibar`;
+
+    const choiceGroups = getChoiceGroups(target);
+    if (choiceGroups.length > 0) {
+      handleProductAction(target);
+    } else {
+      setActiveCategory('TODOS');
+      setTimeout(() => {
+        const el = document.querySelector(`[data-product-id="${target.id}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 150);
+      setHighlightedProductId(Number(target.id));
+      toast.success(`Plato seleccionado: "${target.nombre}"`);
+      setTimeout(() => setHighlightedProductId(null), 4000);
+    }
+  }, [productosCarta, handleProductAction]);
+
+  const hasTopBanner =
+    !bannerDismissed &&
+    config.banner_activo !== false &&
+    Boolean(config.banner_texto?.trim() || festividadActual);
+
+  return (
+    <div className="min-h-screen bg-[#09090B] text-zinc-200 font-['Plus_Jakarta_Sans',sans-serif] flex flex-col selection:bg-[#D91A2A] selection:text-white">
+      {/* Header Fijo con Washi Drawer y Acceso a Reservas */}
+      <PublicHeaderDrawer
+        isScrolled={isScrolled}
+        isNavDrawerOpen={isNavDrawerOpen}
+        onOpenNavDrawer={() => setIsNavDrawerOpen(true)}
+        onCloseNavDrawer={() => setIsNavDrawerOpen(false)}
+        totalCartItems={totalCartItems}
+        subtotalCart={subtotalCart}
+        onOpenCartDrawer={() => setIsCartDrawerOpen(true)}
+        config={config}
+        estadoLocal={estadoLocal}
+        filterPills={filterPills}
+        activeCategory={activeCategory}
+        onSelectCategory={setActiveCategory}
+        onOpenLegal={handleOpenLegal}
+        onOpenReservaModal={() => setIsReservaModalOpen(true)}
+      />
+
+      <main className="flex-1 w-full flex flex-col">
+        {/* Banner Festivo Superior */}
+        <FestiveAnnouncementBanner
+          config={config}
+          festividadActual={festividadActual}
+          dismissed={bannerDismissed}
+          onDismiss={() => setBannerDismissed(true)}
+        />
+
+        {/* Hero Editorial Akari */}
+        <HeroSection
+          config={config}
+          estadoLocal={estadoLocal}
+          hasTopBanner={hasTopBanner}
+          onOpenReservaModal={() => setIsReservaModalOpen(true)}
+        />
+
+        {/* Imperdibles del Chef + Filosofía Maido */}
+        <ImperdiblesSection
+          productosDestacados={productosDestacados}
+          onProductAction={handleProductAction}
+          onShareProduct={handleShareProduct}
+        />
+
+        {/* Catálogo Completo */}
+        <CatalogoSection
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          filterPills={filterPills}
+          activeCategory={activeCategory}
+          onSelectCategory={setActiveCategory}
+          productosCarta={productosCarta}
+          productosFiltrados={productosFiltrados}
+          cantidadesPorProducto={cantidadesPorProducto}
+          highlightedProductId={highlightedProductId}
+          onProductAction={handleProductAction}
+          onAdjustDirectProductQty={handleAdjustDirectProductQty}
+          onShareProduct={handleShareProduct}
+        />
+
+        {/* Footer Institucional con Google Maps y Legal */}
+        <InstitutionalFooter
+          config={config}
+          onOpenLegal={handleOpenLegal}
+          onOpenReservaModal={() => setIsReservaModalOpen(true)}
+        />
+      </main>
+
+      {/* Botón Flotante Móvil Estilo Maido */}
+      {totalCartItems > 0 &&
+        !isCartDrawerOpen &&
+        !customizingProduct &&
+        !isNavDrawerOpen &&
+        !legalModalOpen &&
+        !isReservaModalOpen && (
+          <aside className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30 pointer-events-none nikkei-float-pill-enter">
+            <button
+              type="button"
+              onClick={() => setIsCartDrawerOpen(true)}
+              className="pointer-events-auto bg-[#D91A2A] hover:bg-[#B91C1C] text-white rounded-full px-6 py-3.5 shadow-[0_12px_32px_rgba(217,26,42,0.45)] flex items-center gap-3 whitespace-nowrap active:scale-95 transition-all cursor-pointer font-semibold text-[14px]"
+            >
+              <span className="material-symbols-outlined text-lg">shopping_bag</span>
+              <span>
+                Ver Pedido · {totalCartItems} · S/ {subtotalCart.toFixed(2)}
+              </span>
+              <span className="material-symbols-outlined text-base">arrow_forward</span>
+            </button>
+          </aside>
+        )}
+
+      {/* Modal Customizer de Sabores */}
+      <ProductCustomizerModal
+        customizingProduct={customizingProduct}
+        editingCartItemId={editingCartItemId}
+        activeGroupIdx={activeGroupIdx}
+        setActiveGroupIdx={setActiveGroupIdx}
+        groupSelections={groupSelections}
+        itemModalNote={itemModalNote}
+        setItemModalNote={setItemModalNote}
+        onClose={() => {
+          setCustomizingProduct(null);
+          setEditingCartItemId(null);
+        }}
+        onAdjustOptionQty={handleAdjustOptionQty}
+        onConfirmCustomProduct={handleConfirmCustomProduct}
+        modalValidation={modalValidation}
+        getCandidateProductsForOption={getCandidateProductsForOption}
+        onShareProduct={handleShareProduct}
+      />
+
+      {/* Drawer Carrito / Checkout WhatsApp */}
+      <CartCheckoutDrawer
+        isOpen={isCartDrawerOpen}
+        onClose={() => setIsCartDrawerOpen(false)}
+        cart={cart}
+        totalCartItems={totalCartItems}
+        subtotalCart={subtotalCart}
+        orderMode={orderMode}
+        setOrderMode={setOrderMode}
+        deliveryAddress={deliveryAddress}
+        setDeliveryAddress={setDeliveryAddress}
+        pickupPerson={pickupPerson}
+        setPickupPerson={setPickupPerson}
+        mesaNumeroWeb={mesaNumeroWeb}
+        setMesaNumeroWeb={setMesaNumeroWeb}
+        serviceError={serviceError}
+        setServiceError={setServiceError}
+        serviceInputRef={serviceInputRef}
+        notasCocinaGeneral={notasCocinaGeneral}
+        setNotasCocinaGeneral={setNotasCocinaGeneral}
+        umashiFastCode={umashiFastCode}
+        codeCopied={codeCopied}
+        onCopyCode={handleCopyCode}
+        onSendWhatsApp={handleSendWhatsApp}
+        onUpdateCartQty={handleUpdateCartQty}
+        onRemoveCartItem={handleRemoveCartItem}
+        onEditCartItem={handleEditCartItem}
+        config={config}
+        estadoLocal={estadoLocal}
+      />
+
+      {/* Modal de Reservas y Eventos */}
+      <ReservaEventosModal
+        isOpen={isReservaModalOpen}
+        onClose={() => setIsReservaModalOpen(false)}
+        config={config}
+      />
+
+      {/* Modal Legal */}
+      <LegalComplianceModal
+        isOpen={legalModalOpen}
+        onClose={() => setLegalModalOpen(false)}
+        initialTopic={selectedLegalTopic}
+        config={config}
+      />
+    </div>
+  );
+};

@@ -1,0 +1,24 @@
+{
+  "name": "Umashi Makibar | Carta Online",
+  "short_name": "Umashi Makibar",
+  "description": "Carta online de Makis, Alitas y Cocina Nikkei en Salaverry - Umashi Makibar",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/umashi-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/umashi-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
