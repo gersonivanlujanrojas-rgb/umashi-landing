@@ -70,16 +70,31 @@ export function calcularFechaLimite15DiasHabiles(fechaInicio: Date = new Date())
   }
 
   try {
-    const formatter = new Intl.DateTimeFormat('es-PE', {
+    const formatter = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'America/Lima',
-      day: '2-digit',
-      month: '2-digit',
       year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
     });
-    return formatter.format(cur);
+    return `${formatter.format(cur)}T23:59:59-05:00`;
   } catch {
-    return cur.toISOString().slice(0, 10);
+    return `${cur.toISOString().slice(0, 10)}T23:59:59-05:00`;
   }
+}
+
+function formatFechaLimitePe(fecha?: string | null): string {
+  if (!fecha) return '15 días hábiles';
+  const parsed = new Date(fecha);
+  return isNaN(parsed.getTime()) ? fecha : parsed.toLocaleDateString('es-PE');
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /**
@@ -265,7 +280,7 @@ export function generarConstanciaTexto(record: LegalRecord, config: Configuracio
     `*FOLIO OFICIAL:* ${record.codigo}`,
     `*Fecha y Hora:* ${new Date(record.creado_en).toLocaleString('es-PE')}`,
     `*Plazo Legal Máximo:* 15 días hábiles improrrogables (Ley N° 31435)`,
-    `*Fecha Límite:* ${record.fecha_limite_respuesta || '15 días hábiles'}`,
+    `*Fecha Límite:* ${formatFechaLimitePe(record.fecha_limite_respuesta)}`,
     `----------------------------------------`,
     `*Consumidor / Titular:* ${record.nombres_completos}`,
     `*Documento:* ${record.tipo_documento} ${record.numero_documento}`,
@@ -360,14 +375,14 @@ export function generarConstanciaHtml(record: LegalRecord, config: Configuracion
   <div class="container">
     <div class="header">
       <div class="brand">
-        <h1>${config.razon_social || 'UMASHI MAKIBAR'}</h1>
-        <p><strong>RUC:</strong> ${config.ruc || 'Por configurar en Admin'}</p>
-        <p><strong>Dirección:</strong> ${config.direccion_texto || 'Calle Gamarra 358 - Salaverry'}</p>
-        <p><strong>Correo Legal:</strong> ${config.correo_legal || 'contacto@umashimakibar.com'}</p>
+        <h1>${escapeHtml(config.razon_social || 'UMASHI MAKIBAR')}</h1>
+        <p><strong>RUC:</strong> ${escapeHtml(config.ruc || 'Por configurar en Admin')}</p>
+        <p><strong>Dirección:</strong> ${escapeHtml(config.direccion_texto || 'Calle Gamarra 358 - Salaverry')}</p>
+        <p><strong>Correo Legal:</strong> ${escapeHtml(config.correo_legal || 'contacto@umashimakibar.com')}</p>
       </div>
       <div class="folio-box">
         <div class="folio-label">Folio Oficial Registrado</div>
-        <div class="folio-code">${record.codigo}</div>
+        <div class="folio-code">${escapeHtml(record.codigo)}</div>
       </div>
     </div>
 
@@ -376,11 +391,11 @@ export function generarConstanciaHtml(record: LegalRecord, config: Configuracion
     <div class="grid">
       <div>
         <span class="field-label">Fecha y Hora de Emisión</span>
-        <span class="field-value">${fechaFmt}</span>
+        <span class="field-value">${escapeHtml(fechaFmt)}</span>
       </div>
       <div>
         <span class="field-label">Plazo Legal Máximo de Respuesta</span>
-        <span class="field-value"><strong>15 días hábiles</strong> (Fecha límite: <strong>${record.fecha_limite_respuesta || 'Conforme a Ley'}</strong>)</span>
+        <span class="field-value"><strong>15 días hábiles</strong> (Fecha límite: <strong>${escapeHtml(formatFechaLimitePe(record.fecha_limite_respuesta))}</strong>)</span>
       </div>
     </div>
 
@@ -388,29 +403,29 @@ export function generarConstanciaHtml(record: LegalRecord, config: Configuracion
     <div class="grid">
       <div>
         <span class="field-label">Nombres y Apellidos Completos</span>
-        <span class="field-value">${record.nombres_completos}</span>
+        <span class="field-value">${escapeHtml(record.nombres_completos)}</span>
       </div>
       <div>
         <span class="field-label">Documento de Identidad</span>
-        <span class="field-value">${record.tipo_documento}: ${record.numero_documento}</span>
+        <span class="field-value">${escapeHtml(record.tipo_documento)}: ${escapeHtml(record.numero_documento)}</span>
       </div>
       <div>
         <span class="field-label">Teléfono / Celular</span>
-        <span class="field-value">${record.telefono}</span>
+        <span class="field-value">${escapeHtml(record.telefono)}</span>
       </div>
       <div>
         <span class="field-label">Correo Electrónico</span>
-        <span class="field-value">${record.correo}</span>
+        <span class="field-value">${escapeHtml(record.correo)}</span>
       </div>
       <div class="full-width">
         <span class="field-label">Domicilio Declarado</span>
-        <span class="field-value">${record.domicilio}</span>
+        <span class="field-value">${escapeHtml(record.domicilio)}</span>
       </div>
       ${
         record.es_menor_edad
           ? `<div class="full-width">
               <span class="field-label">Padre / Madre / Apoderado (Menor de edad)</span>
-              <span class="field-value">${record.apoderado_nombre || 'N/A'} (Doc: ${record.apoderado_documento || 'S/D'})</span>
+              <span class="field-value">${escapeHtml(record.apoderado_nombre || 'N/A')} (Doc: ${escapeHtml(record.apoderado_documento || 'S/D')})</span>
             </div>`
           : ''
       }
@@ -422,11 +437,11 @@ export function generarConstanciaHtml(record: LegalRecord, config: Configuracion
            <div class="grid">
              <div>
                <span class="field-label">Tipo de Reclamación</span>
-               <span class="badge ${record.tipo_reclamacion === 'QUEJA' ? 'badge-amber' : 'badge-red'}">${record.tipo_reclamacion}</span>
+               <span class="badge ${record.tipo_reclamacion === 'QUEJA' ? 'badge-amber' : 'badge-red'}">${escapeHtml(record.tipo_reclamacion)}</span>
              </div>
              <div>
                <span class="field-label">Naturaleza del Bien</span>
-               <span class="field-value">${record.tipo_bien || 'N/A'}</span>
+               <span class="field-value">${escapeHtml(record.tipo_bien || 'N/A')}</span>
              </div>
              <div>
                <span class="field-label">Monto Reclamado</span>
@@ -434,14 +449,14 @@ export function generarConstanciaHtml(record: LegalRecord, config: Configuracion
              </div>
              <div>
                <span class="field-label">Descripción del Producto / Servicio</span>
-               <span class="field-value">${record.descripcion_bien || 'Consumo en restaurante / pedido online'}</span>
+               <span class="field-value">${escapeHtml(record.descripcion_bien || 'Consumo en restaurante / pedido online')}</span>
              </div>
            </div>`
         : `<div class="section-title">2. Derecho ARCO Solicitado</div>
            <div class="grid">
              <div>
                <span class="field-label">Derecho Ejercido</span>
-               <span class="badge badge-red">${record.tipo_reclamacion}</span>
+               <span class="badge badge-red">${escapeHtml(record.tipo_reclamacion)}</span>
              </div>
            </div>`
     }
@@ -449,12 +464,12 @@ export function generarConstanciaHtml(record: LegalRecord, config: Configuracion
     <div class="section-title">3. Detalle de la Reclamación y Pedido del Consumidor</div>
     <div>
       <span class="field-label">Detalle de los Hechos:</span>
-      <div class="box-content">${record.detalle}</div>
+      <div class="box-content">${escapeHtml(record.detalle)}</div>
     </div>
 
     <div style="margin-top: 14px;">
       <span class="field-label">Pedido Concreto del Consumidor:</span>
-      <div class="box-content">${record.pedido_consumidor}</div>
+      <div class="box-content">${escapeHtml(record.pedido_consumidor)}</div>
     </div>
 
     <div class="legal-notice">
