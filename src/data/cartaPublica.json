@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T22:07:31.642Z",
+  "generatedAt": "2026-11-29T22:16:53.736Z",
   "config": {
     "id": 1,
     "abierto_manual": null,
@@ -10,7 +10,7 @@
     "hero_titulo": "Los mejores Makis y Alitas en Salaverry",
     "hero_subtitulo": "Arma tu pedido en segundos, genera tu código rápido y envíalo directo a nuestro WhatsApp sin esperas.",
     "hero_imagen_url": "/images/hero-nikkei.jpg",
-    "actualizado_en": "2026-11-29T22:07:27.591Z",
+    "actualizado_en": "2026-11-29T22:16:49.713Z",
     "google_maps_place_url": "https://maps.app.goo.gl/aNkhpq57Tc1vkRUy5",
     "google_maps_embed_url": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3948.7997395180696!2d-78.97636659999999!3d-8.222884!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91ad19005c950a2b%3A0xe69be745eb09479b!2sUMAI%20MAKIS%20(makis%20y%20alitas)!5e0!3m2!1ses-419!2spe!4v1794583402631!5m2!1ses-419!2spe",
     "razon_social": "UMASHI MAKIBAR",
