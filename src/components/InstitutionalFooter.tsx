@@ -10,6 +10,8 @@ import {
   ArrowSquareOut,
   CalendarBlank,
   BookOpen,
+  Code,
+  WhatsappLogo,
 } from '@phosphor-icons/react';
 import type { ConfiguracionWeb, LegalTopicId } from '../types/landing';
 import { UMASHI_GOOGLE_MAPS, DEFAULT_CONFIG_WEB } from '../data/umashiImagenes';
@@ -315,12 +317,34 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
         </div>
       </RevealBox>
 
-      {/* Copyright Institucional con RUC dinámico */}
-      <div className="text-center pt-5 border-t border-white/10 max-w-7xl mx-auto w-full">
+      {/* Copyright Institucional y Crédito Gersystem */}
+      <div className="pt-6 border-t border-white/10 max-w-7xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
         <span className="caption-5 text-zinc-500">
           © 2026 {config.razon_social || 'UMASHI MAKIBAR'}
           {config.ruc && !config.ruc.toLowerCase().includes('configurar') ? ` · RUC ${config.ruc}` : ''} · Salaverry, Perú. Todos los derechos reservados.
         </span>
+
+        <a
+          href={`https://wa.me/51969530731?text=${encodeURIComponent(
+            'Hola Gersystem, vi la web de Umashi Makibar y me gustaría cotizar una página web o sistema para mi negocio.'
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-[#181818] hover:bg-[#1F1F1F] border border-white/10 hover:border-[#E2C285]/40 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] group"
+        >
+          <Code size={15} weight="bold" className="text-[#E2C285] shrink-0" />
+          <span className="caption-5 text-zinc-400">
+            Sistema y web por{' '}
+            <strong className="text-white font-semibold group-hover:text-[#E2C285] transition-colors duration-300">
+              Gersystem
+            </strong>
+          </span>
+          <span className="text-zinc-600">·</span>
+          <span className="inline-flex items-center gap-1 font-mono-ui caption-3 text-emerald-400">
+            <WhatsappLogo size={14} weight="fill" className="shrink-0" />
+            <span>969 530 731</span>
+          </span>
+        </a>
       </div>
     </footer>
   );
