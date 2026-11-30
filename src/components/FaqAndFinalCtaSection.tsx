@@ -44,20 +44,26 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
 
   const faqs = [
     {
-      pregunta: '¿Cómo se calcula el costo de delivery en Salaverry?',
+      pregunta: '¿Qué modalidades de atención ofrecen?',
       respuesta:
-        'Al elegir delivery en tu carrito marcas tu ubicación exacta en el mapa GPS. Nuestro sistema detecta tu zona dentro de Salaverry y muestra la tarifa local exacta antes de confirmar.',
+        'Atendemos en tres modalidades: consumo en nuestro salón (nuestro equipo te asigna la mesa al confirmar), recojo en local sin colas y delivery en Salaverry.',
+      conReserva: false,
+    },
+    {
+      pregunta: '¿Cómo se calcula el costo si pido delivery?',
+      respuesta:
+        'Al elegir delivery en tu carrito marcas tu ubicación exacta en el mapa GPS. Nuestro sistema calcula la tarifa local exacta dentro de Salaverry o te muestra la opción de envío por InDrive si estás fuera de cobertura.',
       conReserva: false,
     },
     {
       pregunta: '¿Qué medios de pago aceptan?',
       respuesta:
-        'Aceptamos únicamente Yape sin Plin, tarjeta de débito o crédito y efectivo. Al enviar tu código por WhatsApp coordinamos el medio que prefieras.',
+        'Aceptamos Yape, tarjeta de débito o crédito y efectivo. Al enviar tu código por WhatsApp coordinamos el medio que prefieras.',
       conReserva: false,
     },
     {
-      pregunta: '¿Cuánto demora en llegar mi pedido?',
-      respuesta: `Cada corte y alita se prepara al momento de confirmar tu orden. El tiempo estimado de entrega es de ${tiempoEntrega}, según la demanda de cocina y tu distancia.`,
+      pregunta: '¿Cuánto demora en estar listo o llegar mi pedido?',
+      respuesta: `Cada corte y alita se prepara al momento de confirmar tu orden. El tiempo estimado es de ${tiempoEntrega} para salón, recojo en local o delivery, según la demanda de cocina.`,
       conReserva: false,
     },
     {
@@ -68,13 +74,7 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
     },
     {
       pregunta: '¿Dónde están ubicados y cuál es el horario de atención?',
-      respuesta: `Atendemos en ${direccion}, en el horario de ${horario}, tanto para mesa y recojo en local como para delivery.`,
-      conReserva: false,
-    },
-    {
-      pregunta: '¿Qué ocurre si mi ubicación queda fuera de la zona local?',
-      respuesta:
-        'Si tu punto en el mapa supera nuestra cobertura de reparto local, te mostramos con claridad la modalidad de envío mediante InDrive para que decidas antes de enviar tu orden.',
+      respuesta: `Atendemos en ${direccion}, en el horario de ${horario}, tanto para salón y recojo en local como para delivery.`,
       conReserva: false,
     },
     {
@@ -172,7 +172,7 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
         </h2>
 
         <p className="body-3 text-zinc-400 mt-3 max-w-[680px]">
-          Preparación fresca al instante, tarifa de envío confirmada antes de ordenar y pago con Yape, tarjeta o efectivo.
+          Preparación fresca al instante para disfrutar en salón, recoger en local o pedir por delivery. Paga con Yape, tarjeta o efectivo sin registros previos.
         </p>
 
         <a

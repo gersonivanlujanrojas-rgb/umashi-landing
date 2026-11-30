@@ -5,7 +5,7 @@ export interface TaglineRevealSectionProps {
 }
 
 const TAGLINE =
-  'Cortes frescos preparados al momento en Salaverry. Sabores nikkei y alitas crocantes directo a tu puerta.';
+  'Cortes frescos preparados al momento en Salaverry. Disfruta en nuestro salón, recoge en local o pide por delivery.';
 const WORDS = TAGLINE.split(' ');
 
 export const TaglineRevealSection: React.FC<TaglineRevealSectionProps> = ({
@@ -109,7 +109,7 @@ export const TaglineRevealSection: React.FC<TaglineRevealSectionProps> = ({
         </p>
 
         <p className="body-3 text-zinc-400 mt-6">
-          Salsas artesanales, ingredientes del día y atención rápida para delivery, recojo o mesa.
+          Salsas artesanales, ingredientes del día y atención rápida para cualquier modalidad de servicio.
         </p>
       </div>
     </section>

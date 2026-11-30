@@ -83,12 +83,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </span>
             </span>
             <span className="text-zinc-600">·</span>
-            <span>Entrega en {tiempoSinGuion}</span>
+            <span>Salón, recojo y delivery</span>
             <span className="text-zinc-600">·</span>
             <span>
               {typeof totalPlatos === 'number' && totalPlatos > 0
                 ? `${totalPlatos} platos en carta`
-                : 'Platos preparados al momento'}
+                : `Preparación en ${tiempoSinGuion}`}
             </span>
           </div>
 
@@ -107,7 +107,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             <p className="caption-4 text-zinc-400 mt-3 flex items-center gap-1.5">
               <CheckCircle size={14} weight="fill" className="text-[#E2C285] shrink-0" />
-              <span>Sin cuentas ni pagos adelantados. Aceptamos Yape, tarjeta o efectivo.</span>
+              <span>Pide para salón, recojo o delivery. Aceptamos Yape, tarjeta o efectivo.</span>
             </p>
           </div>
         </div>

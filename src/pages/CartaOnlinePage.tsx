@@ -192,7 +192,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [orderMode, setOrderMode] = useState<OrderMode>('DELIVERY');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [pickupPerson, setPickupPerson] = useState('');
-  const [mesaNumeroWeb, setMesaNumeroWeb] = useState('Mesa 1');
+  const [mesaNumeroWeb, setMesaNumeroWeb] = useState('');
   const [serviceError, setServiceError] = useState('');
   const serviceInputRef = useRef<HTMLInputElement>(null);
   const [deliveryCoords, setDeliveryCoords] = useState<DeliveryLatLng | null>(null);
@@ -225,9 +225,14 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   ).trim();
 
   const [notasCocinaGeneral, setNotasCocinaGeneral] = useState('');
-  const [activeCategory, setActiveCategory] = useState('TODOS');
+  const [activeCategory, setActiveCategory] = useState('MAKIS');
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 250);
+
+  const handleSelectCategory = useCallback((catId: string) => {
+    setActiveCategory(catId);
+    setSearchQuery((prev) => (prev ? '' : prev));
+  }, []);
 
   // ── 4. Navegación y Sección Activa ──
   const [isScrolled, setIsScrolled] = useState(false);
@@ -335,10 +340,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   const filterPills = useMemo(() => {
     return [
-      { id: 'TODOS', label: 'Todos', matchCategorias: [] },
+      { id: 'MAKIS', label: 'Makis', matchCategorias: ['MAKIS'] },
       { id: 'COMBOS', label: 'Combos', matchCategorias: ['COMBOS'] },
       { id: 'BARCOS_MAKIS', label: 'Barcos de Makis', matchCategorias: ['BARCOS DE MAKIS'] },
-      { id: 'MAKIS', label: 'Makis', matchCategorias: ['MAKIS'] },
       { id: 'ALITAS', label: 'Alitas', matchCategorias: ['ALITAS'] },
       { id: 'BARCOS_ALITAS', label: 'Barcos de Alitas', matchCategorias: ['BARCOS DE ALITAS'] },
       { id: 'POKES', label: 'Pokes', matchCategorias: ['POKES'] },
@@ -346,25 +350,29 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       { id: 'JUGOS', label: 'Jugos y Bebidas', matchCategorias: ['JUGOS', 'BEBIDAS SIN ALCOHOL', 'GASEOSAS'] },
       { id: 'COCTELES', label: 'Cocteles', matchCategorias: ['BEBIDAS CON ALCOHOL'] },
       { id: 'SALSAS', label: 'Salsas', matchCategorias: ['SABORES Y SALSAS ADICIONALES'] },
+      { id: 'TODOS', label: 'Ver todo', matchCategorias: [] },
     ];
   }, []);
 
   const productosFiltrados = useMemo(() => {
     const q = debouncedSearchQuery.trim().toLowerCase();
-    const activePill = filterPills.find((p) => p.id === activeCategory);
-
-    return productosCarta.filter((prod) => {
-      if (activePill && activePill.id !== 'TODOS') {
-        const catUpper = (prod.categoria || '').toUpperCase();
-        if (!activePill.matchCategorias.includes(catUpper)) return false;
-      }
-      if (q) {
+    if (q) {
+      return productosCarta.filter((prod) => {
         const matchNombre = prod.nombre.toLowerCase().includes(q);
         const matchCat = (prod.categoria || '').toLowerCase().includes(q);
         const matchDesc = (prod.descripcion || '').toLowerCase().includes(q);
         return matchNombre || matchCat || matchDesc;
-      }
-      return true;
+      });
+    }
+
+    const activePill = filterPills.find((p) => p.id === activeCategory);
+    if (!activePill || activePill.id === 'TODOS') {
+      return productosCarta;
+    }
+
+    return productosCarta.filter((prod) => {
+      const catUpper = (prod.categoria || '').toUpperCase();
+      return activePill.matchCategorias.includes(catUpper);
     });
   }, [productosCarta, activeCategory, debouncedSearchQuery, filterPills]);
 
@@ -628,7 +636,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       notasCocinaGeneral,
       {
         tipoServicio: activeServiceType,
-        detalleServicio: activeServiceDetail || undefined,
+        detalleServicio:
+          orderMode === 'MESA' ? activeServiceDetail || '' : activeServiceDetail || undefined,
         ...(orderMode === 'DELIVERY' && deliveryQuote
           ? {
               costoEnvio:
@@ -664,13 +673,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const handleSendWhatsApp = () => {
     if (cart.length === 0) return;
 
-    if (!activeServiceDetail) {
+    if ((orderMode === 'DELIVERY' || orderMode === 'RECOJO') && !activeServiceDetail) {
       const errMsg =
         orderMode === 'DELIVERY'
           ? 'Ingresa tu dirección y referencia para el delivery.'
-          : orderMode === 'RECOJO'
-          ? 'Indica el nombre de quién recoge el pedido.'
-          : 'Selecciona o ingresa tu número de mesa.';
+          : 'Indica el nombre de quién recoge el pedido.';
       setServiceError(errMsg);
       serviceInputRef.current?.focus();
       return;
@@ -716,8 +723,10 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       modalidadLines.push(`*Modalidad:* Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`);
       modalidadLines.push(`*Quién recoge:* ${activeServiceDetail}`);
     } else {
-      modalidadLines.push(`*Modalidad:* Consumo en Mesa (Local)`);
-      modalidadLines.push(`*Mesa:* ${activeServiceDetail}`);
+      modalidadLines.push('*Modalidad:* Consumo en mesa (mesa por asignar en local)');
+      if (activeServiceDetail) {
+        modalidadLines.push(`*A nombre de:* ${activeServiceDetail}`);
+      }
     }
 
     const hasDeliveryQuote = orderMode === 'DELIVERY' && deliveryCoords && deliveryQuote;
@@ -768,7 +777,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     lines.push(`*Subtotal Productos:* S/ ${subtotalCart.toFixed(2)}`);
     lines.push(`*Costo de Envío:* ${costoEnvioStr}`);
     lines.push(`*TOTAL ESTIMADO:* S/ ${totalEstimadoValue.toFixed(2)}${totalEstimadoSuffix}`);
-    lines.push(`*Medio de pago:* Solo Yape (no Plin), Tarjeta o Efectivo`);
+    lines.push(`*Medio de pago:* Yape, Tarjeta o Efectivo`);
     lines.push(``);
     lines.push(`_Hola Umashi, envío mi pedido con mi código rápido para atención inmediata._`);
 
@@ -825,7 +834,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     if (choiceGroups.length > 0) {
       handleProductAction(target);
     } else {
-      setActiveCategory('TODOS');
+      const prodCatUpper = (target.categoria || '').toUpperCase();
+      const matchedPill = filterPills.find(
+        (pill) => pill.id !== 'TODOS' && pill.matchCategorias.includes(prodCatUpper)
+      );
+      setActiveCategory(matchedPill ? matchedPill.id : 'TODOS');
       setTimeout(() => {
         const el = document.querySelector(`[data-product-id="${target.id}"]`);
         if (el) {
@@ -836,7 +849,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       toast.success(`Plato seleccionado: "${target.nombre}"`);
       setTimeout(() => setHighlightedProductId(null), 4000);
     }
-  }, [productosCarta, handleProductAction]);
+  }, [productosCarta, handleProductAction, filterPills]);
 
   const hasTopBanner =
     !bannerDismissed &&
@@ -865,7 +878,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         estadoLocal={estadoLocal}
         filterPills={filterPills}
         activeCategory={activeCategory}
-        onSelectCategory={setActiveCategory}
+        onSelectCategory={handleSelectCategory}
         onOpenLegal={handleOpenLegal}
         onOpenReservaModal={() => setIsReservaModalOpen(true)}
         activeSection={activeSection}
@@ -911,7 +924,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           onSearchChange={setSearchQuery}
           filterPills={filterPills}
           activeCategory={activeCategory}
-          onSelectCategory={setActiveCategory}
+          onSelectCategory={handleSelectCategory}
           productosCarta={productosCarta}
           productosFiltrados={productosFiltrados}
           cantidadesPorProducto={cantidadesPorProducto}

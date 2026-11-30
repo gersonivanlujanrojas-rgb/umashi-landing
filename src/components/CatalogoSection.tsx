@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MagnifyingGlass,
   X,
@@ -12,6 +12,9 @@ import type { Producto } from '../types/landing';
 import { getProductoImagen } from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
 import { getChoiceGroups, formatProductoDescripcion } from './cartaUtils';
+
+const INITIAL_VISIBLE_COUNT = 6;
+const LOAD_MORE_STEP = 9;
 
 export interface CatalogoSectionProps {
   searchQuery: string;
@@ -46,13 +49,70 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
   onAdjustDirectProductQty,
   onShareProduct,
 }) => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+  }, [activeCategory, searchQuery]);
+
+  useEffect(() => {
+    if (!highlightedProductId) return;
+    const idx = productosFiltrados.findIndex(
+      (p) => Number(p.id) === highlightedProductId
+    );
+    if (idx >= INITIAL_VISIBLE_COUNT) {
+      setVisibleCount((prev) => Math.max(prev, idx + 1));
+    }
+  }, [highlightedProductId, productosFiltrados]);
+
+  const pillCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const pill of filterPills) {
+      if (pill.id === 'TODOS') {
+        counts.set(pill.id, productosCarta.length);
+      } else {
+        counts.set(
+          pill.id,
+          productosCarta.filter((p) =>
+            pill.matchCategorias.includes((p.categoria || '').toUpperCase())
+          ).length
+        );
+      }
+    }
+    return counts;
+  }, [filterPills, productosCarta]);
+
+  const handleCategoryClick = (catId: string) => {
+    onSelectCategory(catId);
+    if (sectionRef.current && typeof window !== 'undefined') {
+      const rect = sectionRef.current.getBoundingClientRect();
+      if (rect.top < 80) {
+        const sectionTop = rect.top + window.scrollY;
+        window.scrollTo({
+          top: Math.max(0, sectionTop - 96),
+          behavior: 'smooth',
+        });
+      }
+    }
+  };
+
+  const isSearching = Boolean(searchQuery.trim());
+  const activeLabel =
+    filterPills.find((p) => p.id === activeCategory)?.label || 'Nuestra carta';
+  const productosVisibles = useMemo(
+    () => productosFiltrados.slice(0, visibleCount),
+    [productosFiltrados, visibleCount]
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="catalogo-carta"
       className="w-full scroll-mt-24 py-12 sm:py-16 px-4 sm:px-8 max-w-7xl mx-auto"
     >
       {/* Header del Catálogo con Buscador */}
-      <RevealBox className="pb-6 mb-8 border-b border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+      <RevealBox className="pb-6 mb-6 border-b border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
         <div>
           <span className="caption-3 uppercase tracking-widest text-[#E2C285] block">
             Carta artesanal
@@ -94,36 +154,28 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
         </div>
       </RevealBox>
 
-      {/* Layout Principal Catálogo: Sidebar Vertical (Desktop) + Grid */}
-      <div className="w-full min-w-0 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 items-start">
-        {/* Sidebar Izquierdo Sticky en Desktop */}
-        <aside className="hidden lg:flex flex-col sticky top-24 gap-1.5 pr-2">
-          <span className="heading-6 text-white px-3.5 mb-2">
-            Categorías
-          </span>
+      {/* Barra Limpia y Estable de Categorías a Ancho Completo */}
+      <div className="w-full mb-6">
+        {/* Desktop (md+): Wrap limpio visible de un vistazo */}
+        <div className="hidden md:flex flex-wrap gap-2">
           {filterPills.map((pill) => {
-            const isSelected = activeCategory === pill.id;
-            const count =
-              pill.id === 'TODOS'
-                ? productosCarta.length
-                : productosCarta.filter((p) =>
-                    pill.matchCategorias.includes((p.categoria || '').toUpperCase())
-                  ).length;
+            const isSelected = !isSearching && activeCategory === pill.id;
+            const count = pillCounts.get(pill.id) ?? 0;
             return (
               <button
                 key={pill.id}
                 type="button"
-                onClick={() => onSelectCategory(pill.id)}
-                className={`flex items-center justify-between px-3.5 py-2.5 button-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer rounded-xl border ${
+                onClick={() => handleCategoryClick(pill.id)}
+                className={`px-4 py-2 rounded-full button-xsm inline-flex items-center gap-2 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
                   isSelected
-                    ? 'bg-[#1F1F1F] border-white/15 text-white'
-                    : 'border-transparent text-zinc-400 hover:text-white hover:bg-[#181818]'
+                    ? 'bg-white text-[#000000] border-white shadow-sm'
+                    : 'bg-[#181818] text-zinc-300 border-white/10 hover:border-white/25 hover:text-white'
                 }`}
               >
                 <span>{pill.label}</span>
                 <span
                   className={`font-mono-ui caption-3 ${
-                    isSelected ? 'text-[#E2C285]' : 'text-zinc-500'
+                    isSelected ? 'text-[#000000]/70' : 'text-[#E2C285]'
                   }`}
                 >
                   {count}
@@ -131,56 +183,72 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
               </button>
             );
           })}
-        </aside>
+        </div>
 
-        {/* Barra Horizontal Sticky en Móvil y Tablet */}
-        <div className="lg:hidden sticky top-20 z-30 bg-[#000000]/95 backdrop-blur-md py-3 -mx-4 px-4 mb-6 border-b border-white/10 overflow-x-auto hide-scrollbar flex gap-2">
+        {/* Móvil (< md): Scroll horizontal limpio con snap suave */}
+        <div className="md:hidden w-full overflow-x-auto hide-scrollbar flex gap-2 pb-1 snap-x snap-mandatory">
           {filterPills.map((pill) => {
-            const isSelected = activeCategory === pill.id;
+            const isSelected = !isSearching && activeCategory === pill.id;
+            const count = pillCounts.get(pill.id) ?? 0;
             return (
               <button
                 key={pill.id}
                 type="button"
-                onClick={() => onSelectCategory(pill.id)}
-                className={`shrink-0 px-4 py-2 rounded-full button-xsm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
+                onClick={() => handleCategoryClick(pill.id)}
+                className={`shrink-0 snap-start px-3.5 py-2 rounded-full button-xsm inline-flex items-center gap-1.5 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
                   isSelected
                     ? 'bg-white text-[#000000] border-white'
                     : 'bg-[#181818] text-zinc-300 border-white/10 hover:border-white/20'
                 }`}
               >
-                {pill.label}
+                <span>{pill.label}</span>
+                <span
+                  className={`font-mono-ui caption-3 ${
+                    isSelected ? 'text-[#000000]/70' : 'text-[#E2C285]'
+                  }`}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
+      </div>
 
-        {/* Grid de Productos */}
-        <div className="w-full min-w-0">
-          {productosFiltrados.length === 0 ? (
-            <div className="nikkei-soft-reveal rounded-3xl bg-[#181818] border border-white/10 p-10 sm:p-12 text-center flex flex-col items-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#272727] border border-white/10 flex items-center justify-center text-[#E2C285] mb-4">
-                <ForkKnife size={28} weight="duotone" />
-              </div>
-              <p className="heading-6 text-white">
-                No encontramos platos con ese nombre
-              </p>
-              <p className="body-6 text-zinc-400 mt-2 max-w-md">
-                Prueba buscando otro término o regresa a explorar toda nuestra carta nikkei.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onSearchChange('');
-                  onSelectCategory('TODOS');
-                }}
-                className="mt-6 px-6 py-2.5 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white button-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
-              >
-                Ver toda la carta
-              </button>
+      {/* Grid de Productos con Estabilidad Visual */}
+      <div className="w-full min-w-0 min-h-[340px]">
+        <p className="caption-2 text-zinc-400 mb-4 font-mono-ui">
+          {isSearching
+            ? `Resultados en toda la carta · ${productosFiltrados.length} platos`
+            : `${activeLabel} · Mostrando ${productosVisibles.length} de ${productosFiltrados.length} platos`}
+        </p>
+
+        {productosFiltrados.length === 0 ? (
+          <div className="rounded-3xl bg-[#181818] border border-white/10 p-10 sm:p-12 text-center flex flex-col items-center">
+            <div className="w-14 h-14 rounded-2xl bg-[#272727] border border-white/10 flex items-center justify-center text-[#E2C285] mb-4">
+              <ForkKnife size={28} weight="duotone" />
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-              {productosFiltrados.map((producto, idx) => {
+            <p className="heading-6 text-white">
+              No encontramos platos con ese nombre
+            </p>
+            <p className="body-6 text-zinc-400 mt-2 max-w-md">
+              Prueba buscando otro término o regresa a explorar toda nuestra carta nikkei.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onSearchChange('');
+                handleCategoryClick('TODOS');
+              }}
+              className="mt-6 px-6 py-2.5 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white button-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+            >
+              Ver toda la carta
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 w-full min-w-0">
+              {productosVisibles.map((producto) => {
                 const pid = Number(producto.id);
                 const choiceGroups = getChoiceGroups(producto);
                 const tieneEleccion = choiceGroups.length > 0;
@@ -197,8 +265,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                   <article
                     key={producto.id}
                     data-product-id={producto.id}
-                    style={{ '--card-delay': `${Math.min(idx * 35, 175)}ms` } as React.CSSProperties}
-                    className={`nikkei-card-enter w-full min-w-0 overflow-hidden rounded-3xl p-4 border flex flex-col justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:hover:-translate-y-0.5 ${
+                    className={`w-full min-w-0 overflow-hidden rounded-3xl p-4 border flex flex-col justify-between transition-[opacity,background-color,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isHighlighted
                         ? 'bg-[#1F1F1F] border-[#E2C285]'
                         : qtyEnCarrito > 0
@@ -374,8 +441,30 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 );
               })}
             </div>
-          )}
-        </div>
+
+            {productosFiltrados.length > visibleCount ? (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
+                  className="rounded-xl bg-[#181818] hover:bg-[#272727] border border-white/15 px-6 py-3 button-sm text-white active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                >
+                  Ver más platos ({productosFiltrados.length - visibleCount} restantes)
+                </button>
+              </div>
+            ) : productosFiltrados.length > INITIAL_VISIBLE_COUNT ? (
+              <div className="mt-8 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount(INITIAL_VISIBLE_COUNT)}
+                  className="rounded-xl bg-transparent hover:bg-[#181818] border border-white/10 px-5 py-2.5 caption-1 text-zinc-400 hover:text-white active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                >
+                  Mostrar menos
+                </button>
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
     </section>
   );

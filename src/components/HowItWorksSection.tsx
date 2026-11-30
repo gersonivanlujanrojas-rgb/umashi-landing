@@ -1,10 +1,10 @@
 import React from 'react';
 import {
   ForkKnife,
-  MapPin,
+  Storefront,
   WhatsappLogo,
   Timer,
-  NavigationArrow,
+  MapPin,
   Wallet,
   Sparkle,
 } from '@phosphor-icons/react';
@@ -16,14 +16,9 @@ export interface HowItWorksSectionProps {
 }
 
 export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
-  tiempoEntrega,
+  tiempoEntrega: _tiempoEntrega,
   totalPlatos,
 }) => {
-  const tiempoSinGuion = (tiempoEntrega || '25 a 35 min')
-    .replace(/\s*[-\u2013\u2014]\s*/g, ' a ')
-    .replace(/[-\u2013\u2014]/g, ' ')
-    .trim();
-
   const pasos = [
     {
       numero: '01',
@@ -33,15 +28,16 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
     },
     {
       numero: '02',
-      titulo: 'Calcula tu delivery exacto',
+      titulo: 'Elige tu modalidad',
       descripcion:
-        'Comparte tu ubicación GPS para conocer la tarifa local exacta o envío por InDrive antes de confirmar.',
-      Icon: MapPin,
+        'Selecciona consumo en salón, recojo en local sin esperas o delivery con cálculo automático de tarifa por GPS.',
+      Icon: Storefront,
     },
     {
       numero: '03',
       titulo: 'Envía tu código rápido',
-      descripcion: `Tu pedido llega listo por WhatsApp con código UMA para atención inmediata en caja y entrega en ${tiempoSinGuion}.`,
+      descripcion:
+        'Tu pedido llega listo por WhatsApp con código UMA para atención inmediata en caja, salón o despacho.',
       Icon: WhatsappLogo,
     },
   ];
@@ -53,18 +49,18 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
       Icon: Timer,
     },
     {
-      titulo: 'Tarifa transparente',
-      descripcion: 'Sin cobros sorpresa gracias al cálculo por zona.',
-      Icon: NavigationArrow,
+      titulo: 'Tres modalidades',
+      descripcion: 'Disfruta en salón, recoge en local o recibe por delivery.',
+      Icon: MapPin,
     },
     {
       titulo: 'Pago flexible',
-      descripcion: 'Solo Yape sin Plin, tarjeta o efectivo.',
+      descripcion: 'Aceptamos Yape, tarjeta o efectivo.',
       Icon: Wallet,
     },
     {
       titulo: 'Atención directa',
-      descripcion: 'Resolvemos cualquier ajuste directo por WhatsApp.',
+      descripcion: 'Coordinamos tu pedido y cualquier ajuste por WhatsApp.',
       Icon: Sparkle,
     },
   ];
@@ -82,7 +78,7 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
           Arma tu pedido en tres pasos simples
         </h2>
         <p className="body-3 text-zinc-400 mt-3">
-          Sin descargar aplicaciones ni crear cuentas. Eliges tus sabores, confirmas tu envío exacto y cocina empieza al instante.
+          Sin descargar aplicaciones ni crear cuentas. Elige tus sabores, indica cómo deseas recibirlo y cocina empieza al instante.
         </p>
       </RevealBox>
 

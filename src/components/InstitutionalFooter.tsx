@@ -73,7 +73,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               </span>
             </div>
             <p className="body-6 text-zinc-400 max-w-lg">
-              Makis nikkei, alitas crocantes, barcos imperiales y pokes en Salaverry, Perú. Disfruta en nuestro local acogedor o pide tu delivery express por WhatsApp.
+              Makis nikkei, alitas crocantes, barcos imperiales y pokes en Salaverry, Perú. Disfruta en nuestro salón, recoge en local o pide por delivery.
             </p>
           </div>
 
@@ -99,7 +99,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               <Phone size={20} weight="duotone" className="text-emerald-400 mt-0.5 shrink-0" />
               <div className="flex flex-col">
                 <span className="caption-3 text-zinc-400 uppercase tracking-wider">
-                  Delivery WhatsApp
+                  Pedidos por WhatsApp
                 </span>
                 <span className="font-mono-ui body-4 text-emerald-400 tracking-wide group-hover:underline mt-0.5">
                   917 001 876
@@ -172,7 +172,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
             <div className="flex flex-wrap gap-2">
               <span className="px-3 py-1.5 rounded-xl bg-[#181818] border border-white/10 text-zinc-200 caption-3 flex items-center gap-1.5">
                 <QrCode size={16} weight="duotone" className="text-[#E2C285]" />
-                <span>Solo Yape (no Plin)</span>
+                <span>Yape</span>
               </span>
               <span className="px-3 py-1.5 rounded-xl bg-[#181818] border border-white/10 text-zinc-200 caption-3 flex items-center gap-1.5">
                 <CreditCard size={16} weight="duotone" className="text-[#E2C285]" />
@@ -183,9 +183,6 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                 <span>Efectivo</span>
               </span>
             </div>
-            <p className="caption-5 text-zinc-400 mt-0.5">
-              Solo aceptamos Yape, tarjeta de débito o crédito y efectivo. No contamos con Plin.
-            </p>
           </div>
         </RevealBox>
 

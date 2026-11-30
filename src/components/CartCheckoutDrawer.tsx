@@ -116,6 +116,13 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
     deliveryConfig.activo &&
     deliveryConfig.requerir_ubicacion_mapa &&
     !deliveryCoords;
+  const activeDetailDisplay = (
+    orderMode === 'DELIVERY'
+      ? deliveryAddress
+      : orderMode === 'RECOJO'
+      ? pickupPerson
+      : mesaNumeroWeb
+  ).trim();
 
   return (
     <>
@@ -453,52 +460,42 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   )}
 
                   {orderMode === 'MESA' && (
-                    <div className="flex flex-col gap-2 pt-0.5">
-                      <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider flex items-center justify-between gap-2">
-                        <span>Número de Mesa <span className="text-[#D91A2A]">*</span></span>
-                        <span className="text-xs text-zinc-500 font-normal lowercase shrink-0">en salón</span>
-                      </label>
-                      <div className="flex flex-wrap gap-1.5">
-                        {['Mesa 1', 'Mesa 2', 'Mesa 3', 'Mesa 4', 'Mesa 5', 'Mesa 6', 'Mesa 7'].map((m) => {
-                          const isSel = mesaNumeroWeb === m;
-                          return (
-                            <button
-                              key={m}
-                              type="button"
-                              onClick={() => {
-                                setMesaNumeroWeb(m);
-                                if (serviceError) setServiceError('');
-                              }}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
-                                isSel
-                                  ? 'bg-[#D91A2A] text-white border-[#D91A2A] shadow-sm'
-                                  : 'bg-[#000000] text-zinc-300 border-white/10 hover:border-white/20'
-                              }`}
-                            >
-                              {m}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <input
-                        ref={serviceInputRef}
-                        type="text"
-                        value={mesaNumeroWeb}
-                        onChange={(e) => {
-                          setMesaNumeroWeb(e.target.value);
-                          if (serviceError) setServiceError('');
-                        }}
-                        placeholder="Ej: Mesa 4 / Barra"
-                        className={`w-full bg-[#000000] border text-zinc-200 text-sm px-3 py-2 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          serviceError ? 'border-[#D91A2A]' : 'border-white/10 focus:border-white/25'
-                        }`}
-                      />
-                      {serviceError && (
-                        <span className="text-red-400 text-xs font-medium flex items-center gap-1">
-                          <WarningCircle size={16} weight="regular" className="shrink-0" />
-                          <span>{serviceError}</span>
+                    <div className="bg-[#000000] border border-white/10 rounded-xl p-3.5 flex flex-col gap-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <ForkKnife size={16} weight="regular" className="text-[#E2C285] shrink-0" />
+                          <span className="text-xs font-semibold text-white">
+                            Consumo en salón (En mesa)
+                          </span>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold shrink-0">
+                          Mesa asignada en local
                         </span>
-                      )}
+                      </div>
+
+                      <p className="text-xs text-zinc-400 leading-relaxed">
+                        Al confirmar tu pedido en caja, nuestro equipo te asignará tu mesa disponible.
+                      </p>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="mesa-nombre-cliente"
+                          className="text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                        >
+                          ¿A nombre de quién? (opcional)
+                        </label>
+                        <input
+                          id="mesa-nombre-cliente"
+                          type="text"
+                          value={mesaNumeroWeb}
+                          onChange={(e) => {
+                            setMesaNumeroWeb(e.target.value);
+                            if (serviceError) setServiceError('');
+                          }}
+                          placeholder="Ej: Carlos Pérez"
+                          className="w-full bg-[#181818] border border-white/10 focus:border-white/25 text-zinc-200 text-sm px-3 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        />
+                      </div>
                     </div>
                   )}
                 </div>
@@ -567,7 +564,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                       : orderMode === 'RECOJO'
                       ? 'Recojo en local'
                       : 'Consumo en mesa'}
-                    {serviceInputRef.current?.value ? ` (${serviceInputRef.current.value})` : ''}
+                    {activeDetailDisplay ? ` (${activeDetailDisplay})` : ''}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs text-zinc-400">
@@ -647,7 +644,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   <ArrowRight size={18} weight="bold" className="shrink-0" />
                 </button>
                 <p className="text-center text-xs text-zinc-400">
-                  Pagos: Efectivo, Tarjeta o Solo Yape (no aceptamos Plin)
+                  Pagos: Yape, tarjeta o efectivo
                 </p>
               </div>
             </>
