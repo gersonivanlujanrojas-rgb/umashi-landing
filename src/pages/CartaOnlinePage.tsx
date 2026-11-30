@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { ShoppingBag, ArrowRight } from '@phosphor-icons/react';
 import type {
   Producto,
   Categoria,
@@ -37,7 +38,10 @@ import { FestiveAnnouncementBanner } from '../components/FestiveAnnouncementBann
 import { PublicHeaderDrawer } from '../components/PublicHeaderDrawer';
 import { HeroSection } from '../components/HeroSection';
 import { ImperdiblesSection } from '../components/ImperdiblesSection';
+import { TaglineRevealSection } from '../components/TaglineRevealSection';
+import { HowItWorksSection } from '../components/HowItWorksSection';
 import { CatalogoSection } from '../components/CatalogoSection';
+import { FaqAndFinalCtaSection } from '../components/FaqAndFinalCtaSection';
 import { ProductCustomizerModal } from '../components/ProductCustomizerModal';
 import { CartCheckoutDrawer } from '../components/CartCheckoutDrawer';
 import { ReservaEventosModal } from '../components/ReservaEventosModal';
@@ -225,8 +229,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 250);
 
-  // ── 4. Navegación Maido × AKARI ──
+  // ── 4. Navegación y Sección Activa ──
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
 
   // ── 5. Modal Selector de Sabores ──
@@ -246,9 +251,52 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const deepLinkHandledRef = useRef(false);
 
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 24);
+    let rafId: number | null = null;
+    const updateScrolled = () => {
+      rafId = null;
+      const next = window.scrollY > 24;
+      setIsScrolled((prev) => (prev === next ? prev : next));
+    };
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScrolled);
+    };
+    updateScrolled();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    const sectionIds = [
+      'promociones',
+      'filosofia',
+      'como-funciona',
+      'catalogo-carta',
+      'preguntas-frecuentes',
+      'ubicacion-footer',
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0 && visible[0].target.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-35% 0px -55% 0px' }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -796,7 +844,14 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     Boolean(config.banner_texto?.trim() || festividadActual);
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-200 font-['Plus_Jakarta_Sans',sans-serif] flex flex-col selection:bg-[#D91A2A] selection:text-white">
+    <div className="min-h-screen bg-[#000000] text-zinc-100 flex flex-col selection:bg-[#D91A2A] selection:text-white">
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-xl focus:bg-[#181818] focus:border focus:border-[#E2C285] focus:px-4 focus:py-2 focus:text-white button-sm"
+      >
+        Saltar al contenido principal
+      </a>
+
       {/* Header Fijo con Washi Drawer y Acceso a Reservas */}
       <PublicHeaderDrawer
         isScrolled={isScrolled}
@@ -813,10 +868,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         onSelectCategory={setActiveCategory}
         onOpenLegal={handleOpenLegal}
         onOpenReservaModal={() => setIsReservaModalOpen(true)}
+        activeSection={activeSection}
       />
 
-      <main className="flex-1 w-full flex flex-col">
-        {/* Banner Festivo Superior */}
+      <main id="contenido-principal" className="flex-1 w-full flex flex-col">
+        {/* 1. Banner Festivo Superior */}
         <FestiveAnnouncementBanner
           config={config}
           festividadActual={festividadActual}
@@ -824,22 +880,32 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           onDismiss={() => setBannerDismissed(true)}
         />
 
-        {/* Hero Editorial Akari */}
+        {/* 2. Hero Editorial */}
         <HeroSection
           config={config}
           estadoLocal={estadoLocal}
           hasTopBanner={hasTopBanner}
           onOpenReservaModal={() => setIsReservaModalOpen(true)}
+          totalPlatos={productosCarta.length}
         />
 
-        {/* Imperdibles del Chef + Filosofía Maido */}
+        {/* 3. Imperdibles del Chef */}
         <ImperdiblesSection
           productosDestacados={productosDestacados}
           onProductAction={handleProductAction}
           onShareProduct={handleShareProduct}
         />
 
-        {/* Catálogo Completo */}
+        {/* 4. Tagline Reveal con scroll scrubbing */}
+        <TaglineRevealSection id="filosofia" />
+
+        {/* 5. Cómo Funciona + Beneficios */}
+        <HowItWorksSection
+          tiempoEntrega={config.tiempo_entrega_texto || '25 a 35 min'}
+          totalPlatos={productosCarta.length}
+        />
+
+        {/* 6. Catálogo Completo */}
         <CatalogoSection
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -855,7 +921,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           onShareProduct={handleShareProduct}
         />
 
-        {/* Footer Institucional con Google Maps y Legal */}
+        {/* 7. Preguntas Frecuentes + CTA Final */}
+        <FaqAndFinalCtaSection
+          config={config}
+          onOpenReservaModal={() => setIsReservaModalOpen(true)}
+        />
+
+        {/* 8. Footer Institucional con Google Maps y Legal */}
         <InstitutionalFooter
           config={config}
           onOpenLegal={handleOpenLegal}
@@ -863,7 +935,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         />
       </main>
 
-      {/* Botón Flotante Móvil Estilo Maido */}
+      {/* Botón Flotante Móvil */}
       {totalCartItems > 0 &&
         !isCartDrawerOpen &&
         !customizingProduct &&
@@ -874,13 +946,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
             <button
               type="button"
               onClick={() => setIsCartDrawerOpen(true)}
-              className="pointer-events-auto bg-[#D91A2A] hover:bg-[#B91C1C] text-white rounded-full px-6 py-3.5 shadow-[0_12px_32px_rgba(217,26,42,0.45)] flex items-center gap-3 whitespace-nowrap active:scale-95 transition-all cursor-pointer font-semibold text-[14px]"
+              className="pointer-events-auto rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white px-6 py-3.5 border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center gap-3 whitespace-nowrap active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer button-sm font-mono-ui"
             >
-              <span className="material-symbols-outlined text-lg">shopping_bag</span>
+              <ShoppingBag size={18} weight="bold" />
               <span>
-                Ver Pedido · {totalCartItems} · S/ {subtotalCart.toFixed(2)}
+                Ver pedido · {totalCartItems} · S/ {subtotalCart.toFixed(2)}
               </span>
-              <span className="material-symbols-outlined text-base">arrow_forward</span>
+              <ArrowRight size={16} weight="bold" />
             </button>
           </aside>
         )}

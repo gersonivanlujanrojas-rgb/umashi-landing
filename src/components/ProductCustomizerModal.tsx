@@ -1,4 +1,15 @@
 import React, { useEffect } from 'react';
+import {
+  CheckCircle,
+  ForkKnife,
+  Info,
+  Minus,
+  NotePencil,
+  Plus,
+  ShareNetwork,
+  ShoppingCartSimple,
+  X,
+} from '@phosphor-icons/react';
 import type { Producto, OpcionProducto } from '../types/landing';
 import { getProductoImagen } from '../data/umashiImagenes';
 import { getChoiceGroups, getFixedOptions, cleanFlavorDisplayName } from './cartaUtils';
@@ -71,14 +82,14 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#09090B]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
+        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
       />
       <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center md:p-4 pointer-events-none">
         <section
           role="dialog"
           aria-modal="true"
           aria-label={`Personalizar ${customizingProduct.nombre}`}
-          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-xl flex flex-col max-h-[88vh] md:max-h-[85vh] bg-[#111217] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.85)] overflow-hidden border border-white/[0.08]"
+          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-xl flex flex-col max-h-[88vh] md:max-h-[85vh] bg-[#181818] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.85)] overflow-hidden border border-white/10"
         >
           {/* Drag Handle (móvil) */}
           <div className="w-full flex items-center justify-center pt-3 pb-1 md:hidden">
@@ -86,11 +97,11 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
           </div>
 
           {/* Cabecera del Modal */}
-          <header className="px-5 pt-3 pb-3 bg-[#111217] flex flex-col gap-1.5 border-b border-white/[0.08]">
+          <header className="px-5 pt-3 pb-3 bg-[#181818] flex flex-col gap-1.5 border-b border-white/10">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="font-['Cormorant_Garamond',Georgia,serif] text-[24px] sm:text-[26px] leading-tight font-semibold text-[#F5F2EB]">
+                  <h2 className="text-2xl leading-tight font-semibold text-[#F5F2EB]">
                     {customizingProduct.nombre}
                   </h2>
                   {onShareProduct && (
@@ -98,15 +109,15 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                       type="button"
                       onClick={() => onShareProduct(customizingProduct)}
                       aria-label="Compartir este plato"
-                      className="p-1 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-[#E2C285] transition-colors cursor-pointer"
+                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-[#E2C285] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                     >
-                      <span className="material-symbols-outlined text-[16px]">share</span>
+                      <ShareNetwork size={16} weight="regular" />
                     </button>
                   )}
                 </div>
                 {getFixedOptions(customizingProduct).length > 0 && (
-                  <span className="text-[11px] text-emerald-400 mt-1 font-medium flex items-center gap-1">
-                    <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                  <span className="text-xs text-emerald-400 mt-1 font-medium flex items-center gap-1">
+                    <CheckCircle size={14} weight="regular" className="shrink-0" />
                     <span>Incluye: {getFixedOptions(customizingProduct).join(' + ')}</span>
                   </span>
                 )}
@@ -115,17 +126,17 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar personalización"
-                className="w-9 h-9 rounded-full bg-[#14161D] hover:bg-[#181A24] text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer border border-white/[0.08]"
+                className="w-9 h-9 rounded-full bg-[#1F1F1F] hover:bg-[#272727] text-zinc-400 hover:text-white flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
               >
-                <span className="material-symbols-outlined text-lg">close</span>
+                <X size={18} weight="regular" />
               </button>
             </div>
 
             <div className="flex items-center justify-between">
-              <p className="text-[12px] text-zinc-400">
+              <p className="text-xs text-zinc-400">
                 Elige tus sabores favoritos (puedes repetir los que más te gusten).
               </p>
-              <span className="tabular-nums text-[16px] text-[#E2C285] font-semibold tracking-tight shrink-0 ml-2">
+              <span className="font-mono-ui tabular-nums text-base text-[#E2C285] font-semibold tracking-tight shrink-0 ml-2">
                 S/ {Number(customizingProduct.precio).toFixed(2)}
               </span>
             </div>
@@ -146,18 +157,18 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                       key={grp.id || idx}
                       type="button"
                       onClick={() => setActiveGroupIdx(idx)}
-                      className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold uppercase flex items-center gap-1.5 transition-all cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                         isCurrent
                           ? 'bg-[#D91A2A] text-white shadow'
                           : isDone
                           ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
-                          : 'bg-[#14161D] text-zinc-400 hover:text-white border border-white/[0.06]'
+                          : 'bg-[#1F1F1F] text-zinc-400 hover:text-white border border-white/10'
                       }`}
                     >
                       <span>
                         {idx + 1}. {grp.nombre_grupo || 'Opciones'}
                       </span>
-                      <span className="px-1.5 py-0.2 rounded bg-black/30 text-[10px]">
+                      <span className="font-mono-ui tabular-nums px-1.5 py-0.5 rounded bg-black/30 text-xs">
                         {gSum}/{gMax}
                       </span>
                     </button>
@@ -168,31 +179,29 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
 
             {/* Barra de Progreso y Badge interactivo */}
             {currentOptionGroup && (
-              <div className="mt-1 p-2.5 rounded-xl bg-[#14161D] border border-white/[0.06] flex flex-col gap-2">
-                <div className="flex items-center justify-between">
+              <div className="mt-1 p-2.5 rounded-xl bg-[#1F1F1F] border border-white/10 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-[#E2C285] text-base">
-                      restaurant
-                    </span>
-                    <span className="text-[11px] text-zinc-200 uppercase tracking-wider font-semibold">
+                    <ForkKnife size={16} weight="regular" className="text-[#E2C285]" />
+                    <span className="text-xs text-zinc-200 uppercase tracking-wider font-semibold">
                       {currentOptionGroup.nombre_grupo || 'Selección de Sabores'}
                     </span>
                   </div>
                   <div
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wider ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wider ${
                       currentGroupSelectedCount === currentGroupMax
                         ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                         : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
                     }`}
                   >
-                    <span>
+                    <span className="font-mono-ui tabular-nums">
                       {currentGroupSelectedCount} / {currentGroupMax} seleccionados
                     </span>
                   </div>
                 </div>
-                <div className="w-full h-1.5 bg-[#09090B] rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[#000000] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#E2C285] to-[#D91A2A] rounded-full transition-all duration-300"
+                    className="h-full bg-[#D91A2A] rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     style={{ width: `${currentGroupProgressPct}%` }}
                   />
                 </div>
@@ -215,14 +224,14 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
               return (
                 <article
                   key={saborProd.id}
-                  className={`p-2.5 rounded-xl flex items-center justify-between gap-3 transition-all border ${
+                  className={`p-2.5 rounded-xl flex items-center justify-between gap-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] border ${
                     isSelected
-                      ? 'bg-[#14161D] border-[#D91A2A]/40 shadow-[0_0_16px_rgba(217,26,42,0.15)]'
-                      : 'bg-[#111217] border-white/[0.06] hover:bg-[#14161D]'
+                      ? 'bg-[#1F1F1F] border-[#D91A2A]/50 shadow-[0_0_16px_rgba(217,26,42,0.15)]'
+                      : 'bg-[#181818] border-white/10 hover:bg-[#1F1F1F]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                    <div className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0 shadow-sm bg-[#09090B]">
+                    <div className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0 shadow-sm bg-[#000000]">
                       <img
                         className="w-full h-full object-cover"
                         src={imgSrc}
@@ -230,7 +239,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                         loading="lazy"
                       />
                       {isSelected && (
-                        <span className="absolute bottom-0 right-0 px-1.5 py-0.5 bg-[#D91A2A] text-white text-[11px] font-bold rounded-tl-md">
+                        <span className="font-mono-ui tabular-nums absolute bottom-0 right-0 px-1.5 py-0.5 bg-[#D91A2A] text-white text-xs font-bold rounded-tl-md">
                           x{count}
                         </span>
                       )}
@@ -238,17 +247,17 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
 
                     <div className="flex flex-col min-w-0 pr-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="text-[15px] font-semibold text-white truncate">
+                        <h3 className="text-base font-semibold text-white truncate">
                           {displayName}
                         </h3>
                         {saborProd.etiqueta_web && (
-                          <span className="px-1.5 py-0.5 rounded bg-white/5 text-[#E2C285] border border-[#E2C285]/20 text-[10px] uppercase font-semibold">
+                          <span className="px-1.5 py-0.5 rounded bg-white/5 text-[#E2C285] border border-[#E2C285]/20 text-xs uppercase font-semibold">
                             {saborProd.etiqueta_web}
                           </span>
                         )}
                       </div>
                       {saborProd.descripcion && (
-                        <p className="text-[12px] text-zinc-400 line-clamp-1 mt-0.5">
+                        <p className="text-xs text-zinc-400 line-clamp-1 mt-0.5">
                           {saborProd.descripcion}
                         </p>
                       )}
@@ -256,7 +265,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                   </div>
 
                   {/* Selector Numérico - / + */}
-                  <div className="flex items-center bg-[#09090B] border border-white/[0.08] rounded-lg p-0.5 shrink-0 shadow-inner">
+                  <div className="flex items-center bg-[#000000] border border-white/10 rounded-lg p-0.5 shrink-0 shadow-inner">
                     <button
                       type="button"
                       disabled={count <= 0}
@@ -264,17 +273,17 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                         onAdjustOptionQty(activeGroupIdx, sid, -1, currentGroupMax)
                       }
                       aria-label={`Disminuir ${displayName}`}
-                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors ${
+                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         count > 0
-                          ? 'bg-[#14161D] text-zinc-200 hover:bg-[#181A24] active:scale-95 cursor-pointer'
-                          : 'bg-[#14161D]/30 text-zinc-600 cursor-not-allowed'
+                          ? 'bg-[#181818] text-zinc-200 hover:bg-[#1F1F1F] active:scale-[0.98] cursor-pointer'
+                          : 'bg-[#181818]/30 text-zinc-600 cursor-not-allowed'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-sm">remove</span>
+                      <Minus size={14} weight="bold" />
                     </button>
 
                     <span
-                      className={`w-7 text-center text-[13px] font-semibold tabular-nums ${
+                      className={`font-mono-ui tabular-nums w-7 text-center text-sm font-semibold ${
                         isSelected ? 'text-[#E2C285]' : 'text-zinc-400'
                       }`}
                     >
@@ -288,15 +297,15 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                         onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax)
                       }
                       aria-label={`Aumentar ${displayName}`}
-                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-colors ${
+                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                         currentGroupSelectedCount >= currentGroupMax
-                          ? 'bg-[#14161D]/30 text-zinc-600 cursor-not-allowed'
+                          ? 'bg-[#181818]/30 text-zinc-600 cursor-not-allowed'
                           : isSelected
-                          ? 'bg-[#D91A2A] text-white hover:bg-[#B91C1C] active:scale-95 cursor-pointer shadow-sm'
-                          : 'bg-[#14161D] hover:bg-[#181A24] text-zinc-200 active:scale-95 cursor-pointer'
+                          ? 'bg-[#D91A2A] text-white hover:bg-[#B91C1C] active:scale-[0.98] cursor-pointer shadow-sm'
+                          : 'bg-[#181818] hover:bg-[#1F1F1F] text-zinc-200 active:scale-[0.98] cursor-pointer'
                       }`}
                     >
-                      <span className="material-symbols-outlined text-sm">add</span>
+                      <Plus size={14} weight="bold" />
                     </button>
                   </div>
                 </article>
@@ -307,37 +316,35 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
             <div className="mt-2 pt-2 flex flex-col gap-1.5 pb-2">
               <label
                 htmlFor="item-kitchen-note"
-                className="flex items-center gap-1.5 text-[11px] text-zinc-300 uppercase tracking-wider font-semibold"
+                className="flex items-center gap-1.5 text-xs text-zinc-300 uppercase tracking-wider font-semibold"
               >
-                <span className="material-symbols-outlined text-sm text-[#E2C285]">
-                  edit_note
-                </span>
+                <NotePencil size={16} weight="regular" className="text-[#E2C285]" />
                 <span>Nota especial para cocina (opcional)</span>
               </label>
-              <div className="w-full rounded-xl bg-[#09090B] border border-white/[0.08] p-2.5 focus-within:border-white/[0.22] transition-colors shadow-inner">
+              <div className="w-full rounded-xl bg-[#000000] border border-white/10 p-2.5 focus-within:border-white/25 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-inner">
                 <textarea
                   id="item-kitchen-note"
                   value={itemModalNote}
                   onChange={(e) => setItemModalNote(e.target.value)}
                   placeholder="Ej. sin ajonjolí, salsa acevichada aparte..."
                   rows={2}
-                  className="w-full bg-transparent text-[12px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none resize-none"
+                  className="w-full bg-transparent text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none resize-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Footer Sticky de Confirmación */}
-          <footer className="p-4 bg-[#111217]/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.5)] flex flex-col gap-2 border-t border-white/[0.08]">
+          <footer className="p-4 bg-[#181818] shadow-[0_-4px_20px_rgba(0,0,0,0.5)] flex flex-col gap-2 border-t border-white/10">
             <div className="flex items-center justify-between px-1">
               {modalValidation.isComplete ? (
-                <span className="text-[12px] text-emerald-400 font-medium flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm">check_circle</span>
+                <span className="text-xs text-emerald-400 font-medium flex items-center gap-1.5">
+                  <CheckCircle size={16} weight="regular" />
                   <span>¡Selección completa! Listo para agregar al pedido.</span>
                 </span>
               ) : (
-                <span className="text-[12px] text-[#E2C285] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm">info</span>
+                <span className="text-xs text-[#E2C285] flex items-center gap-1.5">
+                  <Info size={16} weight="regular" />
                   <span>
                     Falta elegir{' '}
                     {modalValidation.totalRequired - modalValidation.totalSelected}{' '}
@@ -347,7 +354,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                   </span>
                 </span>
               )}
-              <span className="text-[11px] text-zinc-400">
+              <span className="font-mono-ui tabular-nums text-xs text-zinc-400">
                 {modalValidation.totalSelected}/{modalValidation.totalRequired} total
               </span>
             </div>
@@ -355,16 +362,14 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
             <button
               type="button"
               onClick={onConfirmCustomProduct}
-              className={`w-full py-3.5 px-4 rounded-full text-[14px] font-semibold flex items-center justify-between transition-all cursor-pointer ${
+              className={`w-full py-3.5 px-4 rounded-full text-sm font-semibold flex items-center justify-between transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                 modalValidation.isComplete
-                  ? 'bg-[#D91A2A] hover:bg-[#B91C1C] text-white shadow-[0_4px_24px_rgba(217,26,42,0.4)] active:scale-[0.99]'
-                  : 'bg-[#14161D] text-zinc-500 border border-white/[0.06] cursor-not-allowed'
+                  ? 'bg-[#D91A2A] hover:bg-[#B91C1C] text-white shadow-[0_4px_24px_rgba(217,26,42,0.4)]'
+                  : 'bg-[#1F1F1F] text-zinc-500 border border-white/10 cursor-not-allowed'
               }`}
             >
               <span className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-xl">
-                  shopping_cart_checkout
-                </span>
+                <ShoppingCartSimple size={20} weight="regular" />
                 <span>
                   {modalValidation.isComplete
                     ? editingCartItemId
@@ -375,7 +380,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                       } más`}
                 </span>
               </span>
-              <span className="tabular-nums text-[15px] font-semibold">
+              <span className="font-mono-ui tabular-nums text-base font-semibold">
                 S/ {Number(customizingProduct.precio).toFixed(2)}
               </span>
             </button>

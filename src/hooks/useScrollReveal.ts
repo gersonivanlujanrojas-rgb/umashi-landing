@@ -1,19 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * Hook seguro de Scroll Reveal editorial.
- * Diseñado bajo la regla de CERO TRAMPAS DE OPACIDAD:
- * - Detecta prefers-reduced-motion y falta de soporte para mostrar el contenido inmediatamente.
- * - Detecta si el elemento ya está en viewport o por encima al montarse para no parpadear ni retrasar.
- * - Desconecta el observer tras disparar una sola vez (once: true).
- * - Cuenta con un temporizador de seguridad de 1200ms que garantiza que jamás quede invisible.
+ * Hook seguro de Scroll Reveal editorial (B7).
+ * - Usa exclusivamente IntersectionObserver (sin listeners de scroll).
+ * - Detecta prefers-reduced-motion y falta de soporte para mostrar inmediatamente.
+ * - Detecta si el elemento ya está en viewport o por encima al montarse.
+ * - Desconecta el observer tras revelar una vez (once).
+ * - Temporizador de seguridad de 1500ms para garantizar que nunca quede invisible.
  */
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delayMs = 0) {
   const ref = useRef<T | null>(null);
   const [isRevealed, setIsRevealed] = useState(false);
 
   useEffect(() => {
-    // 1. Fallback inmediato si no hay soporte o prefiere movimiento reducido
     if (
       typeof window === 'undefined' ||
       !('IntersectionObserver' in window) ||
@@ -29,7 +28,6 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delayMs 
       return;
     }
 
-    // 2. Si el elemento ya está dentro o arriba del viewport, mostrar inmediatamente
     const rect = node.getBoundingClientRect();
     if (rect.top < window.innerHeight * 0.98) {
       setIsRevealed(true);
@@ -38,22 +36,19 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delayMs 
 
     let done = false;
     let observer: IntersectionObserver | null = null;
+    let safetyTimerId: number | null = null;
 
     const reveal = () => {
       if (done) return;
       done = true;
+      if (safetyTimerId !== null) {
+        window.clearTimeout(safetyTimerId);
+        safetyTimerId = null;
+      }
       setIsRevealed(true);
       observer?.disconnect();
-      window.removeEventListener('scroll', onScrollCheck);
     };
 
-    const onScrollCheck = () => {
-      if (node.getBoundingClientRect().top < window.innerHeight * 0.98) {
-        reveal();
-      }
-    };
-
-    // 3. Observer con threshold sutil + respaldo pasivo en scroll
     observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -62,16 +57,18 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delayMs 
         }
       },
       {
-        threshold: 0.06,
-        rootMargin: '0px 0px -24px 0px',
+        threshold: 0.08,
+        rootMargin: '0px 0px -32px 0px',
       }
     );
 
     observer.observe(node);
-    window.addEventListener('scroll', onScrollCheck, { passive: true });
+    safetyTimerId = window.setTimeout(reveal, 1500);
 
     return () => {
-      window.removeEventListener('scroll', onScrollCheck);
+      if (safetyTimerId !== null) {
+        window.clearTimeout(safetyTimerId);
+      }
       observer?.disconnect();
     };
   }, []);
@@ -90,7 +87,7 @@ export interface RevealBoxProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /**
  * Contenedor <RevealBox> que aplica la clase .nikkei-reveal
- * y activa data-revealed="true" al entrar en viewport de forma suave y sedosa.
+ * y activa data-revealed="true" al entrar en viewport.
  */
 export const RevealBox: React.FC<RevealBoxProps> = ({
   delay = 0,

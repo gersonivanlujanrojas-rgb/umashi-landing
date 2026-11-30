@@ -1,5 +1,6 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route } from 'react-router-dom';
 import { CartaOnlinePage } from './pages/CartaOnlinePage';
+import { NotFoundPage } from './pages/NotFoundPage';
 
 export function App() {
   return (
@@ -27,7 +28,7 @@ export function App() {
         path="/videovigilancia"
         element={<CartaOnlinePage initialLegalTopic="videovigilancia" />}
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

@@ -6,27 +6,115 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/umashi-app-icon-180.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content="#000000" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Umashi Makibar" />
-    <meta name="description" content="Cocina Nikkei en Salaverry. Pide makis acevichados, alitas, pokes y barcos al momento por WhatsApp con código rápido." />
+    <meta
+      name="description"
+      content="Cocina Nikkei en Salaverry. Pide makis acevichados, alitas, pokes y barcos preparados al momento por WhatsApp con cálculo exacto de delivery por GPS."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:site_name" content="Umashi Makibar" />
-    <meta property="og:title" content="Umashi Makibar | Makis y Alitas en Salaverry" />
-    <meta property="og:description" content="Arma tu pedido Nikkei en segundos, elige tus sabores favoritos y envíalo con código rápido por WhatsApp. Solo Yape (no Plin), Tarjeta o Efectivo." />
+    <meta property="og:title" content="Umashi Makibar | Makis y Alitas Nikkei en Salaverry" />
+    <meta
+      property="og:description"
+      content="Arma tu pedido Nikkei en segundos, elige tus sabores favoritos y envíalo con código rápido por WhatsApp. Solo Yape (no Plin), Tarjeta o Efectivo."
+    />
     <meta property="og:image" content="https://umashimakibar.com/images/hero-nikkei.jpg" />
     <meta property="og:url" content="https://umashimakibar.com/carta" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Umashi Makibar | Makis y Alitas en Salaverry" />
-    <meta name="twitter:description" content="Makis acevichados, alitas y barcos Nikkei en Salaverry. Arma tu pedido en segundos." />
+    <meta name="twitter:title" content="Umashi Makibar | Makis y Alitas Nikkei en Salaverry" />
+    <meta
+      name="twitter:description"
+      content="Makis acevichados, alitas y barcos Nikkei en Salaverry. Arma tu pedido en segundos por WhatsApp."
+    />
     <meta name="twitter:image" content="https://umashimakibar.com/images/hero-nikkei.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" rel="stylesheet" />
-    <title>Umashi Makibar | Makis y Alitas en Salaverry</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Umashi Makibar | Makis y Alitas Nikkei en Salaverry</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Restaurant",
+            "@id": "https://umashimakibar.com/#restaurant",
+            "name": "Umashi Makibar",
+            "url": "https://umashimakibar.com",
+            "servesCuisine": ["Nikkei", "Japanese", "Peruvian"],
+            "telephone": "+51917001876",
+            "openingHours": "Mo-Su 19:00-23:15",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Calle Gamarra 358",
+              "addressLocality": "Salaverry",
+              "addressRegion": "La Libertad",
+              "addressCountry": "PE"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://umashimakibar.com/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "¿Cómo se calcula el costo del delivery?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Al marcar tu punto de entrega en el mapa con GPS dentro de la carta, calculamos el costo exacto de delivery según la distancia real desde nuestro local y lo coordinamos mediante motorizado o InDrive."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Qué medios de pago aceptan?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Aceptamos únicamente Yape (no aceptamos Plin), Tarjeta y Efectivo al coordinar tu pedido por WhatsApp."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Cuál es el tiempo estimado de entrega?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Preparamos cada pedido al momento. El tiempo estimado de entrega es de 25 a 35 minutos según la zona de envío y la demanda del turno."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Puedo personalizar los sabores de mis barcos y makis?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sí. En la carta online puedes elegir y combinar los sabores disponibles para tus makis, barcos y combos Nikkei antes de enviar tu pedido por WhatsApp."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Cuál es el horario de atención y dónde están ubicados?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Atendemos de lunes a domingo de 19:00 a 23:15 en Calle Gamarra 358, Salaverry, La Libertad."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "¿Aceptan reservas para grupos o celebraciones?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sí. Puedes solicitar una reserva de mesa para grupos o eventos especiales directamente desde nuestra carta online hacia WhatsApp."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

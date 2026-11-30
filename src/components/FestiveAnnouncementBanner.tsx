@@ -1,4 +1,5 @@
 import React from 'react';
+import { Megaphone, Sparkle, X } from '@phosphor-icons/react';
 import type { ConfiguracionWeb, FestividadPublica } from '../types/landing';
 import { obtenerFestividadPublicaPeru } from '../utils/festividadPublica';
 
@@ -9,13 +10,17 @@ export interface FestiveAnnouncementBannerProps {
   onDismiss?: () => void;
 }
 
+function cleanBannerCopy(text?: string | null): string {
+  if (!text) return '';
+  return text.replace(/\s*[—–-]+\s*/g, ' ').trim();
+}
+
 export const FestiveAnnouncementBanner: React.FC<FestiveAnnouncementBannerProps> = ({
   config,
   festividadActual,
   dismissed = false,
   onDismiss,
 }) => {
-  // Si el banner está desactivado manualmente o descartado en sesión
   if (config.banner_activo === false || dismissed) {
     return null;
   }
@@ -23,7 +28,6 @@ export const FestiveAnnouncementBanner: React.FC<FestiveAnnouncementBannerProps>
   const customText = config.banner_texto?.trim();
   const festivo = !customText ? (festividadActual ?? obtenerFestividadPublicaPeru()) : null;
 
-  // Si no hay texto personalizado ni festividad vigente
   if (!customText && !festivo) {
     return null;
   }
@@ -37,33 +41,32 @@ export const FestiveAnnouncementBanner: React.FC<FestiveAnnouncementBannerProps>
     ? 'Temporada Navideña'
     : 'Fin de Año';
 
-  const titulo = isCustom ? customText : festivo?.titulo;
-  const subtitulo = isCustom ? null : festivo?.subtitulo;
+  const titulo = cleanBannerCopy(isCustom ? customText : festivo?.titulo);
+  const subtitulo = cleanBannerCopy(isCustom ? null : festivo?.subtitulo);
 
   return (
-    <div className="pt-20 sm:pt-22 px-4 sm:px-8 max-w-7xl mx-auto w-full">
-      <div className="relative rounded-2xl border border-[#E2C285]/35 bg-gradient-to-r from-[#14161D] via-[#211419] to-[#14161D] px-4 py-3 sm:px-6 sm:py-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.6)] flex items-center justify-between gap-3 text-left overflow-hidden">
-        {/* Adorno sutil ensō */}
-        <div className="absolute -left-10 -top-10 w-28 h-28 rounded-full border border-[#D91A2A]/20 pointer-events-none" />
-
-        <div className="flex items-center gap-3 sm:gap-4 min-w-0 z-10 flex-1">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#09090B] border border-[#E2C285]/30 flex items-center justify-center shrink-0 shadow-inner">
-            <span className="material-symbols-outlined text-[#E2C285] text-lg sm:text-xl">
-              {isCustom ? 'campaign' : 'celebration'}
-            </span>
+    <div className="pt-24 px-4 sm:px-8 max-w-5xl mx-auto w-full">
+      <div className="rounded-2xl bg-[#181818] border border-white/10 px-4 py-3 flex items-center justify-between gap-3 text-left">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="w-9 h-9 rounded-xl bg-[#272727] border border-white/10 flex items-center justify-center shrink-0">
+            {isCustom ? (
+              <Megaphone size={18} weight="fill" className="text-[#E2C285]" />
+            ) : (
+              <Sparkle size={18} weight="fill" className="text-[#E2C285]" />
+            )}
           </div>
 
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded-full bg-[#D91A2A]/20 border border-[#D91A2A]/40 text-[#E2C285] text-[10px] font-bold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#D91A2A]/20 border border-[#D91A2A]/40 text-[#E2C285] caption-4 font-semibold uppercase tracking-wider">
                 {badgeLabel}
               </span>
-              <span className="text-[12px] sm:text-[13px] font-bold text-[#F5F2EB] leading-snug tracking-tight">
+              <span className="body-4 font-semibold text-white">
                 {titulo}
               </span>
             </div>
             {subtitulo && (
-              <p className="text-[11px] sm:text-xs text-zinc-300 mt-0.5 line-clamp-2 sm:line-clamp-1 font-normal">
+              <p className="caption-3 text-zinc-400 mt-0.5 line-clamp-2 sm:line-clamp-1">
                 {subtitulo}
               </p>
             )}
@@ -74,9 +77,9 @@ export const FestiveAnnouncementBanner: React.FC<FestiveAnnouncementBannerProps>
           type="button"
           onClick={() => onDismiss?.()}
           aria-label="Ocultar anuncio"
-          className="z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="w-8 h-8 rounded-full bg-[#272727] hover:bg-[#313131] text-zinc-400 hover:text-white flex items-center justify-center transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shrink-0"
         >
-          <span className="material-symbols-outlined text-base">close</span>
+          <X size={16} weight="bold" />
         </button>
       </div>
     </div>

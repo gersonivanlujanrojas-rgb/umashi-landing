@@ -1,5 +1,23 @@
 ﻿import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
+import {
+  ArrowRight,
+  ArrowsClockwise,
+  BookOpen,
+  ChatCircleDots,
+  CheckCircle,
+  Copy,
+  DownloadSimple,
+  EnvelopeSimple,
+  Globe,
+  Info,
+  Printer,
+  ShieldCheck,
+  UserCircle,
+  VideoCamera,
+  WarningCircle,
+  X,
+} from '@phosphor-icons/react';
 import type {
   ConfiguracionWeb,
   LegalTopicId,
@@ -12,7 +30,6 @@ import {
   enviarSolicitudArco247,
   descargarConstanciaHtml,
   generarMailtoUrl,
-  generarConstanciaTexto,
 } from '../services/legalStandalone';
 
 interface LegalComplianceModalProps {
@@ -31,13 +48,13 @@ const LibroReclamacionesBadge: React.FC<{ className?: string }> = ({ className =
     xmlns="http://www.w3.org/2000/svg"
     aria-label="Libro de Reclamaciones Oficial del Perú"
   >
-    <rect width="120" height="120" rx="20" fill="#14161D" stroke="#E2C285" strokeWidth="2.5" />
+    <rect width="120" height="120" rx="20" fill="#181818" stroke="#E2C285" strokeWidth="2.5" />
     <path d="M22 24H98V32H22V24Z" fill="#D91A2A" />
     {/* Libro estilizado */}
     <path
       d="M32 42C38 40 54 40 60 45C66 40 82 40 88 42V90C82 87 66 87 60 92C54 87 38 87 32 90V42Z"
       fill="#F5F2EB"
-      stroke="#14161D"
+      stroke="#181818"
       strokeWidth="2.5"
     />
     <path d="M60 45V92" stroke="#D91A2A" strokeWidth="2.5" strokeLinecap="round" />
@@ -295,7 +312,7 @@ Por favor confirmar recepción. Gracias.`;
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#09090B]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
+        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
       />
 
       {/* Modal Container */}
@@ -304,17 +321,17 @@ Por favor confirmar recepción. Gracias.`;
           role="dialog"
           aria-modal="true"
           aria-label="Cumplimiento Legal e Institucional Umashi Makibar"
-          className="pointer-events-auto nikkei-modal-enter w-full max-w-4xl bg-[#111217] text-[#F5F2EB] rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] border border-white/[0.08] flex flex-col max-h-[92vh] overflow-hidden my-auto"
+          className="pointer-events-auto nikkei-modal-enter w-full max-w-4xl bg-[#181818] text-[#F5F2EB] rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] border border-white/10 flex flex-col max-h-[92vh] overflow-hidden my-auto"
         >
-          {/* ── BARRA SUPERIOR CON PILLS NAVEGABLES TIPO MAIDO ── */}
-          <div className="px-5 sm:px-7 pt-5 pb-3.5 border-b border-white/[0.08] bg-[#14161D]/90 backdrop-blur-md flex flex-col gap-3 shrink-0">
+          {/* ── BARRA SUPERIOR CON PILLS NAVEGABLES ── */}
+          <div className="px-5 sm:px-7 pt-5 pb-3.5 border-b border-white/10 bg-[#181818] flex flex-col gap-3 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D91A2A]" />
-                <span className="font-['Cormorant_Garamond',Georgia,serif] text-xl sm:text-2xl font-bold tracking-tight text-white">
+                <span className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                   Marco Institucional & Cumplimiento Legal
                 </span>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-[10px] uppercase font-semibold">
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs uppercase font-semibold">
                   Salaverry, Perú
                 </span>
               </div>
@@ -322,9 +339,9 @@ Por favor confirmar recepción. Gracias.`;
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar ventana"
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
               >
-                <span className="material-symbols-outlined text-lg">close</span>
+                <X size={18} weight="regular" />
               </button>
             </div>
 
@@ -333,52 +350,52 @@ Por favor confirmar recepción. Gracias.`;
               <button
                 type="button"
                 onClick={() => setActiveTopic('libro-reclamaciones')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                   activeTopic === 'libro-reclamaciones'
                     ? 'bg-[#D91A2A] text-white shadow-md'
                     : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">menu_book</span>
+                <BookOpen size={16} weight="regular" />
                 <span>Libro de Reclamaciones</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTopic('privacidad-web')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                   activeTopic === 'privacidad-web'
                     ? 'bg-[#D91A2A] text-white shadow-md'
                     : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">shield</span>
+                <ShieldCheck size={16} weight="regular" />
                 <span>Privacidad Web</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTopic('derechos-arco')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                   activeTopic === 'derechos-arco'
                     ? 'bg-[#D91A2A] text-white shadow-md'
                     : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">person_pin</span>
+                <UserCircle size={16} weight="regular" />
                 <span>Derechos ARCO</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActiveTopic('privacidad-redes')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                   activeTopic === 'privacidad-redes'
                     ? 'bg-[#D91A2A] text-white shadow-md'
                     : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-sm">public</span>
+                <Globe size={16} weight="regular" />
                 <span>Redes Sociales</span>
               </button>
 
@@ -386,13 +403,13 @@ Por favor confirmar recepción. Gracias.`;
                 <button
                   type="button"
                   onClick={() => setActiveTopic('videovigilancia')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                     activeTopic === 'videovigilancia'
                       ? 'bg-[#D91A2A] text-white shadow-md'
                       : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-sm">videocam</span>
+                  <VideoCamera size={16} weight="regular" />
                   <span>Videovigilancia</span>
                 </button>
               )}
@@ -407,14 +424,14 @@ Por favor confirmar recepción. Gracias.`;
             {activeTopic === 'libro-reclamaciones' && (
               <div className="space-y-6">
                 {/* Header oficial Indecopi */}
-                <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 shadow-lg">
+                <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5 shadow-lg">
                   <LibroReclamacionesBadge className="w-20 h-20 shrink-0" />
                   <div className="flex-1 text-center sm:text-left space-y-2">
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                      <span className="font-['Cormorant_Garamond',Georgia,serif] text-2xl font-bold text-white tracking-wide">
+                      <span className="text-2xl font-bold text-white tracking-wide">
                         LIBRO DE RECLAMACIONES
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#E2C285]/15 border border-[#E2C285]/30 text-[#E2C285] text-[10px] uppercase font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-[#E2C285]/15 border border-[#E2C285]/30 text-[#E2C285] text-xs uppercase font-bold">
                         Hoja de Reclamación Virtual
                       </span>
                     </div>
@@ -424,17 +441,17 @@ Por favor confirmar recepción. Gracias.`;
                     </p>
 
                     {/* Ficha Proveedor Solo Lectura */}
-                    <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px] border-t border-white/[0.06]">
-                      <div className="bg-[#0D0E12] p-2.5 rounded-xl border border-white/5">
-                        <span className="text-zinc-500 block uppercase text-[9px] font-bold">Razón Social</span>
+                    <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs border-t border-white/10">
+                      <div className="bg-[#000000] p-2.5 rounded-xl border border-white/10">
+                        <span className="text-zinc-500 block uppercase text-xs font-bold">Razón Social</span>
                         <span className="text-zinc-200 font-semibold truncate block">{razonSocial}</span>
                       </div>
-                      <div className="bg-[#0D0E12] p-2.5 rounded-xl border border-white/5">
-                        <span className="text-zinc-500 block uppercase text-[9px] font-bold">RUC</span>
+                      <div className="bg-[#000000] p-2.5 rounded-xl border border-white/10">
+                        <span className="text-zinc-500 block uppercase text-xs font-bold">RUC</span>
                         <span className="text-zinc-200 font-semibold truncate block">{rucValido}</span>
                       </div>
-                      <div className="bg-[#0D0E12] p-2.5 rounded-xl border border-white/5">
-                        <span className="text-zinc-500 block uppercase text-[9px] font-bold">Establecimiento</span>
+                      <div className="bg-[#000000] p-2.5 rounded-xl border border-white/10">
+                        <span className="text-zinc-500 block uppercase text-xs font-bold">Establecimiento</span>
                         <span className="text-zinc-200 font-semibold truncate block">{direccionLocal}</span>
                       </div>
                     </div>
@@ -446,7 +463,7 @@ Por favor confirmar recepción. Gracias.`;
                   <div className="rounded-2xl bg-emerald-950/30 border border-emerald-500/40 p-6 space-y-5 shadow-2xl">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-2xl">check_circle</span>
+                        <CheckCircle size={24} weight="regular" />
                       </div>
                       <div>
                         <h3 className="text-lg font-bold text-white">Constancia de Reclamación Registrada</h3>
@@ -458,17 +475,17 @@ Por favor confirmar recepción. Gracias.`;
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-black/40 border border-white/10 text-xs">
                       <div>
-                        <span className="text-zinc-400 block text-[10px] uppercase font-bold">Folio Oficial</span>
-                        <span className="text-emerald-400 font-mono text-base font-bold">{constanciaLibro.codigo}</span>
+                        <span className="text-zinc-400 block text-xs uppercase font-bold">Folio Oficial</span>
+                        <span className="text-emerald-400 font-mono-ui text-base font-bold">{constanciaLibro.codigo}</span>
                       </div>
                       <div>
-                        <span className="text-zinc-400 block text-[10px] uppercase font-bold">Fecha y Hora</span>
+                        <span className="text-zinc-400 block text-xs uppercase font-bold">Fecha y Hora</span>
                         <span className="text-zinc-200 font-medium">
                           {new Date(constanciaLibro.creado_en).toLocaleString('es-PE')}
                         </span>
                       </div>
                       <div>
-                        <span className="text-zinc-400 block text-[10px] uppercase font-bold">Plazo Legal Máximo</span>
+                        <span className="text-zinc-400 block text-xs uppercase font-bold">Plazo Legal Máximo</span>
                         <span className="text-[#E2C285] font-semibold">
                           15 días hábiles improrrogables (Ley N° 31435)
                         </span>
@@ -476,7 +493,7 @@ Por favor confirmar recepción. Gracias.`;
                     </div>
 
                     {/* Resumen de Reclamo */}
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-2 text-xs text-zinc-300">
+                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-2 text-xs text-zinc-300">
                       <div>
                         <strong className="text-white">Reclamante:</strong> {constanciaLibro.nombres_completos} (
                         {constanciaLibro.tipo_documento} {constanciaLibro.numero_documento})
@@ -500,17 +517,17 @@ Por favor confirmar recepción. Gracias.`;
                       <button
                         type="button"
                         onClick={() => descargarConstanciaHtml(constanciaLibro, config)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shadow-md cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">download</span>
+                        <DownloadSimple size={16} weight="regular" />
                         <span>Descargar Constancia (.html)</span>
                       </button>
 
                       <a
                         href={generarMailtoUrl(constanciaLibro, config)}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">mail</span>
+                        <EnvelopeSimple size={16} weight="regular" />
                         <span>Enviar por Correo</span>
                       </a>
 
@@ -518,34 +535,34 @@ Por favor confirmar recepción. Gracias.`;
                         href={getWhatsAppConstanciaUrl(constanciaLibro)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shadow-md cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">chat</span>
+                        <ChatCircleDots size={16} weight="regular" />
                         <span>WhatsApp Legal</span>
                       </a>
 
                       <button
                         type="button"
                         onClick={() => copiarConstanciaTexto(constanciaLibro)}
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">content_copy</span>
+                        <Copy size={16} weight="regular" />
                         <span>Copiar</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">print</span>
+                        <Printer size={16} weight="regular" />
                         <span>Imprimir</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setConstanciaLibro(null)}
-                        className="ml-auto text-xs text-zinc-400 hover:text-white underline cursor-pointer"
+                        className="ml-auto text-xs text-zinc-400 hover:text-white underline transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
                         Registrar otra reclamación
                       </button>
@@ -555,9 +572,9 @@ Por favor confirmar recepción. Gracias.`;
                   /* Formulario de Reclamación */
                   <form onSubmit={handleEnviarLibro} className="space-y-6">
                     {/* 1. Consumidor Reclamante */}
-                    <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-4">
-                      <div className="flex items-center gap-2 border-b border-white/[0.06] pb-2.5">
-                        <span className="w-5 h-5 rounded-full bg-[#D91A2A] text-white text-[11px] font-bold flex items-center justify-center">
+                    <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-4">
+                      <div className="flex items-center gap-2 border-b border-white/10 pb-2.5">
+                        <span className="w-5 h-5 rounded-full bg-[#D91A2A] text-white text-xs font-bold flex items-center justify-center">
                           1
                         </span>
                         <h4 className="text-sm font-bold uppercase tracking-wider text-white">
@@ -567,7 +584,7 @@ Por favor confirmar recepción. Gracias.`;
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Nombres y Apellidos Completos *
                           </label>
                           <input
@@ -576,12 +593,12 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.nombres_completos}
                             onChange={(e) => setLibroForm({ ...libroForm, nombres_completos: e.target.value })}
                             placeholder="Ej. Juan Pérez Quispe"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Tipo de Documento *
                           </label>
                           <select
@@ -592,7 +609,7 @@ Por favor confirmar recepción. Gracias.`;
                                 tipo_documento: e.target.value as 'DNI' | 'CE' | 'PASAPORTE',
                               })
                             }
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors cursor-pointer"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
                           >
                             <option value="DNI">DNI (Documento Nacional de Identidad)</option>
                             <option value="CE">Carné de Extranjería (CE)</option>
@@ -601,7 +618,7 @@ Por favor confirmar recepción. Gracias.`;
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Número de Documento *
                           </label>
                           <input
@@ -610,12 +627,12 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.numero_documento}
                             onChange={(e) => setLibroForm({ ...libroForm, numero_documento: e.target.value })}
                             placeholder="Número de documento"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                           />
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Domicilio *
                           </label>
                           <input
@@ -624,12 +641,12 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.domicilio}
                             onChange={(e) => setLibroForm({ ...libroForm, domicilio: e.target.value })}
                             placeholder="Calle, número, urbanización, distrito, ciudad"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Correo Electrónico *
                           </label>
                           <input
@@ -638,12 +655,12 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.correo}
                             onChange={(e) => setLibroForm({ ...libroForm, correo: e.target.value })}
                             placeholder="tu-correo@ejemplo.com"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Teléfono / Celular *
                           </label>
                           <input
@@ -652,7 +669,7 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.telefono}
                             onChange={(e) => setLibroForm({ ...libroForm, telefono: e.target.value })}
                             placeholder="999 999 999"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                           />
                         </div>
 
@@ -663,7 +680,7 @@ Por favor confirmar recepción. Gracias.`;
                               type="checkbox"
                               checked={libroForm.es_menor_edad}
                               onChange={(e) => setLibroForm({ ...libroForm, es_menor_edad: e.target.checked })}
-                              className="w-4 h-4 rounded text-[#D91A2A] focus:ring-0 bg-[#0D0E12] border-white/20"
+                              className="w-4 h-4 rounded text-[#D91A2A] focus:ring-0 bg-[#000000] border-white/20"
                             />
                             <span className="text-xs text-zinc-300 font-medium">
                               Soy menor de edad (se requiere consignar datos de padre, madre o tutor)
@@ -674,7 +691,7 @@ Por favor confirmar recepción. Gracias.`;
                         {libroForm.es_menor_edad && (
                           <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/10">
                             <div>
-                              <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                              <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                                 Nombre completo de Padre/Madre/Tutor *
                               </label>
                               <input
@@ -683,11 +700,11 @@ Por favor confirmar recepción. Gracias.`;
                                 value={libroForm.apoderado_nombre || ''}
                                 onChange={(e) => setLibroForm({ ...libroForm, apoderado_nombre: e.target.value })}
                                 placeholder="Nombre del apoderado legal"
-                                className="w-full px-3.5 py-2 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                                className="w-full px-3.5 py-2 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                               />
                             </div>
                             <div>
-                              <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                              <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                                 Documento de Identidad del Apoderado *
                               </label>
                               <input
@@ -696,7 +713,7 @@ Por favor confirmar recepción. Gracias.`;
                                 value={libroForm.apoderado_documento || ''}
                                 onChange={(e) => setLibroForm({ ...libroForm, apoderado_documento: e.target.value })}
                                 placeholder="DNI o CE del apoderado"
-                                className="w-full px-3.5 py-2 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                                className="w-full px-3.5 py-2 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                               />
                             </div>
                           </div>
@@ -705,9 +722,9 @@ Por favor confirmar recepción. Gracias.`;
                     </div>
 
                     {/* 2. Bien Contratado */}
-                    <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-4">
-                      <div className="flex items-center gap-2 border-b border-white/[0.06] pb-2.5">
-                        <span className="w-5 h-5 rounded-full bg-[#D91A2A] text-white text-[11px] font-bold flex items-center justify-center">
+                    <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-4">
+                      <div className="flex items-center gap-2 border-b border-white/10 pb-2.5">
+                        <span className="w-5 h-5 rounded-full bg-[#D91A2A] text-white text-xs font-bold flex items-center justify-center">
                           2
                         </span>
                         <h4 className="text-sm font-bold uppercase tracking-wider text-white">
@@ -717,17 +734,17 @@ Por favor confirmar recepción. Gracias.`;
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
                             Tipo de Bien *
                           </label>
                           <div className="flex gap-2">
                             <button
                               type="button"
                               onClick={() => setLibroForm({ ...libroForm, tipo_bien: 'PRODUCTO' })}
-                              className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                                 libroForm.tipo_bien === 'PRODUCTO'
                                   ? 'bg-[#D91A2A] text-white shadow-md'
-                                  : 'bg-[#0D0E12] text-zinc-400 hover:text-white border border-white/5'
+                                  : 'bg-[#000000] text-zinc-400 hover:text-white border border-white/10'
                               }`}
                             >
                               Producto (Makis, Alitas, etc.)
@@ -735,10 +752,10 @@ Por favor confirmar recepción. Gracias.`;
                             <button
                               type="button"
                               onClick={() => setLibroForm({ ...libroForm, tipo_bien: 'SERVICIO' })}
-                              className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                                 libroForm.tipo_bien === 'SERVICIO'
                                   ? 'bg-[#D91A2A] text-white shadow-md'
-                                  : 'bg-[#0D0E12] text-zinc-400 hover:text-white border border-white/5'
+                                  : 'bg-[#000000] text-zinc-400 hover:text-white border border-white/10'
                               }`}
                             >
                               Servicio (Atención, Delivery, etc.)
@@ -747,7 +764,7 @@ Por favor confirmar recepción. Gracias.`;
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Monto Reclamado en S/. (Opcional)
                           </label>
                           <input
@@ -762,12 +779,12 @@ Por favor confirmar recepción. Gracias.`;
                               })
                             }
                             placeholder="0.00"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                            className="font-mono-ui w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                           />
                         </div>
 
                         <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Descripción del Producto o Servicio *
                           </label>
                           <input
@@ -776,16 +793,16 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.descripcion_bien}
                             onChange={(e) => setLibroForm({ ...libroForm, descripcion_bien: e.target.value })}
                             placeholder="Ej. Barco 32 makis acevichados, pedido delivery WhatsApp"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* 3. Detalle de Reclamación y Pedido */}
-                    <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-4">
-                      <div className="flex items-center gap-2 border-b border-white/[0.06] pb-2.5">
-                        <span className="w-5 h-5 rounded-full bg-[#D91A2A] text-white text-[11px] font-bold flex items-center justify-center">
+                    <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-4">
+                      <div className="flex items-center gap-2 border-b border-white/10 pb-2.5">
+                        <span className="w-5 h-5 rounded-full bg-[#D91A2A] text-white text-xs font-bold flex items-center justify-center">
                           3
                         </span>
                         <h4 className="text-sm font-bold uppercase tracking-wider text-white">
@@ -795,16 +812,16 @@ Por favor confirmar recepción. Gracias.`;
 
                       <div className="space-y-4">
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1.5">
                             Tipo de Reclamación *
                           </label>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label
                               onClick={() => setLibroForm({ ...libroForm, tipo_reclamacion: 'RECLAMO' })}
-                              className={`p-3 rounded-xl border flex flex-col gap-1 cursor-pointer transition-all ${
+                              className={`p-3 rounded-xl border flex flex-col gap-1 cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                 libroForm.tipo_reclamacion === 'RECLAMO'
                                   ? 'bg-[#D91A2A]/15 border-[#D91A2A] text-white'
-                                  : 'bg-[#0D0E12] border-white/5 text-zinc-400 hover:border-white/20'
+                                  : 'bg-[#000000] border-white/10 text-zinc-400 hover:border-white/20'
                               }`}
                             >
                               <div className="flex items-center gap-2">
@@ -817,17 +834,17 @@ Por favor confirmar recepción. Gracias.`;
                                 />
                                 <span className="font-bold text-xs uppercase text-white">RECLAMO</span>
                               </div>
-                              <span className="text-[11px] text-zinc-400 pl-5">
+                              <span className="text-xs text-zinc-400 pl-5">
                                 Disconformidad relacionada a los productos o servicios contratados.
                               </span>
                             </label>
 
                             <label
                               onClick={() => setLibroForm({ ...libroForm, tipo_reclamacion: 'QUEJA' })}
-                              className={`p-3 rounded-xl border flex flex-col gap-1 cursor-pointer transition-all ${
+                              className={`p-3 rounded-xl border flex flex-col gap-1 cursor-pointer transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                                 libroForm.tipo_reclamacion === 'QUEJA'
                                   ? 'bg-[#D91A2A]/15 border-[#D91A2A] text-white'
-                                  : 'bg-[#0D0E12] border-white/5 text-zinc-400 hover:border-white/20'
+                                  : 'bg-[#000000] border-white/10 text-zinc-400 hover:border-white/20'
                               }`}
                             >
                               <div className="flex items-center gap-2">
@@ -840,7 +857,7 @@ Por favor confirmar recepción. Gracias.`;
                                 />
                                 <span className="font-bold text-xs uppercase text-white">QUEJA</span>
                               </div>
-                              <span className="text-[11px] text-zinc-400 pl-5">
+                              <span className="text-xs text-zinc-400 pl-5">
                                 Malestar o descontento respecto a la atención al público brindada.
                               </span>
                             </label>
@@ -848,7 +865,7 @@ Por favor confirmar recepción. Gracias.`;
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Detalle de los Hechos *
                           </label>
                           <textarea
@@ -857,12 +874,12 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.detalle}
                             onChange={(e) => setLibroForm({ ...libroForm, detalle: e.target.value })}
                             placeholder="Describa con la mayor claridad y detalle posible lo sucedido..."
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                          <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                             Pedido Concreto del Consumidor *
                           </label>
                           <textarea
@@ -871,16 +888,16 @@ Por favor confirmar recepción. Gracias.`;
                             value={libroForm.pedido_consumidor}
                             onChange={(e) => setLibroForm({ ...libroForm, pedido_consumidor: e.target.value })}
                             placeholder="¿Qué solicita de manera específica como solución o atención?"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
                           />
                         </div>
                       </div>
                     </div>
 
                     {/* Aviso Legal INDECOPI */}
-                    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200/90 leading-relaxed space-y-1">
+                    <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200/90 leading-relaxed space-y-1">
                       <div className="font-bold flex items-center gap-1.5 text-amber-300">
-                        <span className="material-symbols-outlined text-sm">info</span>
+                        <Info size={16} weight="regular" />
                         <span>Plazo y Disposiciones Legales INDECOPI (Ley N° 31435)</span>
                       </div>
                       <p>
@@ -899,16 +916,16 @@ Por favor confirmar recepción. Gracias.`;
                       <button
                         type="submit"
                         disabled={submittingLibro}
-                        className="w-full sm:w-auto px-7 py-3 rounded-full bg-gradient-to-r from-[#D91A2A] to-[#840828] hover:from-[#B91C1C] hover:to-[#6B061F] text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
                       >
                         {submittingLibro ? (
                           <>
-                            <span className="material-symbols-outlined animate-spin text-base">refresh</span>
+                            <ArrowsClockwise size={16} weight="regular" className="animate-spin" />
                             <span>Registrando en INDECOPI...</span>
                           </>
                         ) : (
                           <>
-                            <span className="material-symbols-outlined text-base">send</span>
+                            <ArrowRight size={16} weight="bold" />
                             <span>Registrar Hoja de Reclamación</span>
                           </>
                         )}
@@ -924,20 +941,20 @@ Por favor confirmar recepción. Gracias.`;
             {/* ──────────────────────────────────────────────────────── */}
             {activeTopic === 'privacidad-web' && (
               <div className="space-y-6 text-xs text-zinc-300 leading-relaxed">
-                <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#E2C285]">security</span>
-                    <h3 className="font-['Cormorant_Garamond',Georgia,serif] text-xl font-bold text-white">
+                    <ShieldCheck size={20} weight="regular" className="text-[#E2C285]" />
+                    <h3 className="text-xl font-bold text-white">
                       Política de Privacidad del Sitio Web
                     </h3>
                   </div>
-                  <p className="text-[11px] text-zinc-400">
+                  <p className="text-xs text-zinc-400">
                     Conforme a la Ley N° 29733 (Ley de Protección de Datos Personales) y su Reglamento aprobado por
                     Decreto Supremo N° 003-2013-JUS.
                   </p>
                 </div>
 
-                <div className="space-y-4 rounded-2xl bg-[#14161D] border border-white/[0.08] p-6">
+                <div className="space-y-4 rounded-2xl bg-[#181818] border border-white/10 p-6">
                   <div>
                     <h4 className="text-white font-bold text-sm mb-1">1. Responsable del Tratamiento de Datos</h4>
                     <p>
@@ -987,7 +1004,7 @@ Por favor confirmar recepción. Gracias.`;
                       <button
                         type="button"
                         onClick={() => setActiveTopic('derechos-arco')}
-                        className="text-[#D91A2A] hover:underline font-semibold"
+                        className="text-[#D91A2A] hover:underline font-semibold cursor-pointer"
                       >
                         Derechos ARCO
                       </button>{' '}
@@ -1006,10 +1023,10 @@ Por favor confirmar recepción. Gracias.`;
             {/* ──────────────────────────────────────────────────────── */}
             {activeTopic === 'derechos-arco' && (
               <div className="space-y-6">
-                <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#E2C285]">verified_user</span>
-                    <h3 className="font-['Cormorant_Garamond',Georgia,serif] text-xl font-bold text-white">
+                    <ShieldCheck size={20} weight="regular" className="text-[#E2C285]" />
+                    <h3 className="text-xl font-bold text-white">
                       Ejercicio de Derechos ARCO (Ley N° 29733)
                     </h3>
                   </div>
@@ -1019,21 +1036,21 @@ Por favor confirmar recepción. Gracias.`;
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2">
-                    <div className="bg-[#0D0E12] p-3 rounded-xl border border-white/5 space-y-1">
+                    <div className="bg-[#000000] p-3 rounded-xl border border-white/10 space-y-1">
                       <span className="text-[#E2C285] font-bold text-xs block">ACCESO (8 días)</span>
-                      <p className="text-[11px] text-zinc-400">Conocer qué datos personales suyos tratamos y su origen.</p>
+                      <p className="text-xs text-zinc-400">Conocer qué datos personales suyos tratamos y su origen.</p>
                     </div>
-                    <div className="bg-[#0D0E12] p-3 rounded-xl border border-white/5 space-y-1">
+                    <div className="bg-[#000000] p-3 rounded-xl border border-white/10 space-y-1">
                       <span className="text-[#E2C285] font-bold text-xs block">RECTIFICACIÓN (20 días)</span>
-                      <p className="text-[11px] text-zinc-400">Actualizar, modificar o completar datos inexactos o erróneos.</p>
+                      <p className="text-xs text-zinc-400">Actualizar, modificar o completar datos inexactos o erróneos.</p>
                     </div>
-                    <div className="bg-[#0D0E12] p-3 rounded-xl border border-white/5 space-y-1">
+                    <div className="bg-[#000000] p-3 rounded-xl border border-white/10 space-y-1">
                       <span className="text-[#E2C285] font-bold text-xs block">CANCELACIÓN (10 días)</span>
-                      <p className="text-[11px] text-zinc-400">Suprimir o eliminar sus datos cuando hayan cumplido su fin.</p>
+                      <p className="text-xs text-zinc-400">Suprimir o eliminar sus datos cuando hayan cumplido su fin.</p>
                     </div>
-                    <div className="bg-[#0D0E12] p-3 rounded-xl border border-white/5 space-y-1">
+                    <div className="bg-[#000000] p-3 rounded-xl border border-white/10 space-y-1">
                       <span className="text-[#E2C285] font-bold text-xs block">OPOSICIÓN (10 días)</span>
-                      <p className="text-[11px] text-zinc-400">Oponerse al tratamiento por motivos fundados y legítimos.</p>
+                      <p className="text-xs text-zinc-400">Oponerse al tratamiento por motivos fundados y legítimos.</p>
                     </div>
                   </div>
                 </div>
@@ -1042,7 +1059,7 @@ Por favor confirmar recepción. Gracias.`;
                   <div className="rounded-2xl bg-emerald-950/30 border border-emerald-500/40 p-6 space-y-5 shadow-2xl">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-2xl">check_circle</span>
+                        <CheckCircle size={24} weight="regular" />
                       </div>
                       <div>
                         <h3 className="text-lg font-bold text-white">Solicitud ARCO Registrada con Éxito</h3>
@@ -1054,15 +1071,15 @@ Por favor confirmar recepción. Gracias.`;
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-black/40 border border-white/10 text-xs">
                       <div>
-                        <span className="text-zinc-400 block text-[10px] uppercase font-bold">Folio ARCO</span>
-                        <span className="text-emerald-400 font-mono text-base font-bold">{constanciaArco.codigo}</span>
+                        <span className="text-zinc-400 block text-xs uppercase font-bold">Folio ARCO</span>
+                        <span className="text-emerald-400 font-mono-ui text-base font-bold">{constanciaArco.codigo}</span>
                       </div>
                       <div>
-                        <span className="text-zinc-400 block text-[10px] uppercase font-bold">Derecho Solicitado</span>
+                        <span className="text-zinc-400 block text-xs uppercase font-bold">Derecho Solicitado</span>
                         <span className="text-[#E2C285] font-bold">{constanciaArco.tipo_reclamacion}</span>
                       </div>
                       <div>
-                        <span className="text-zinc-400 block text-[10px] uppercase font-bold">Canal de Seguimiento</span>
+                        <span className="text-zinc-400 block text-xs uppercase font-bold">Canal de Seguimiento</span>
                         <span className="text-zinc-200 truncate block">{correoLegal}</span>
                       </div>
                     </div>
@@ -1071,17 +1088,17 @@ Por favor confirmar recepción. Gracias.`;
                       <button
                         type="button"
                         onClick={() => descargarConstanciaHtml(constanciaArco, config)}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shadow-md cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">download</span>
+                        <DownloadSimple size={16} weight="regular" />
                         <span>Descargar Constancia (.html)</span>
                       </button>
 
                       <a
                         href={generarMailtoUrl(constanciaArco, config)}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">mail</span>
+                        <EnvelopeSimple size={16} weight="regular" />
                         <span>Enviar por Correo</span>
                       </a>
 
@@ -1089,48 +1106,48 @@ Por favor confirmar recepción. Gracias.`;
                         href={getWhatsAppConstanciaUrl(constanciaArco)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shadow-md cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">chat</span>
+                        <ChatCircleDots size={16} weight="regular" />
                         <span>WhatsApp Legal</span>
                       </a>
 
                       <button
                         type="button"
                         onClick={() => copiarConstanciaTexto(constanciaArco)}
-                        className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">content_copy</span>
+                        <Copy size={16} weight="regular" />
                         <span>Copiar</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm">print</span>
+                        <Printer size={16} weight="regular" />
                         <span>Imprimir</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setConstanciaArco(null)}
-                        className="ml-auto text-xs text-zinc-400 hover:text-white underline cursor-pointer"
+                        className="ml-auto text-xs text-zinc-400 hover:text-white underline transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                       >
                         Registrar otra solicitud ARCO
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleEnviarArco} className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-4">
-                    <h4 className="text-sm font-bold uppercase tracking-wider text-white border-b border-white/[0.06] pb-2">
+                  <form onSubmit={handleEnviarArco} className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-4">
+                    <h4 className="text-sm font-bold uppercase tracking-wider text-white border-b border-white/10 pb-2">
                       Formulario Virtual de Ejercicio de Derechos ARCO
                     </h4>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Derecho que desea ejercer *
                         </label>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1139,10 +1156,10 @@ Por favor confirmar recepción. Gracias.`;
                               key={tipo}
                               type="button"
                               onClick={() => setArcoForm({ ...arcoForm, tipo_reclamacion: tipo })}
-                              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                              className={`py-2 px-2 rounded-xl text-xs font-bold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                                 arcoForm.tipo_reclamacion === tipo
                                   ? 'bg-[#D91A2A] text-white shadow-md'
-                                  : 'bg-[#0D0E12] text-zinc-400 hover:text-white border border-white/5'
+                                  : 'bg-[#000000] text-zinc-400 hover:text-white border border-white/10'
                               }`}
                             >
                               {tipo}
@@ -1152,7 +1169,7 @@ Por favor confirmar recepción. Gracias.`;
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Nombres y Apellidos del Titular *
                         </label>
                         <input
@@ -1161,12 +1178,12 @@ Por favor confirmar recepción. Gracias.`;
                           value={arcoForm.nombres_completos}
                           onChange={(e) => setArcoForm({ ...arcoForm, nombres_completos: e.target.value })}
                           placeholder="Nombre completo"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Documento de Identidad *
                         </label>
                         <div className="flex gap-2">
@@ -1178,7 +1195,7 @@ Por favor confirmar recepción. Gracias.`;
                                 tipo_documento: e.target.value as 'DNI' | 'CE' | 'PASAPORTE',
                               })
                             }
-                            className="w-24 px-2 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none"
+                            className="w-24 px-2 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none"
                           >
                             <option value="DNI">DNI</option>
                             <option value="CE">CE</option>
@@ -1190,13 +1207,13 @@ Por favor confirmar recepción. Gracias.`;
                             value={arcoForm.numero_documento}
                             onChange={(e) => setArcoForm({ ...arcoForm, numero_documento: e.target.value })}
                             placeholder="Número"
-                            className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                            className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Correo Electrónico de Notificación *
                         </label>
                         <input
@@ -1205,12 +1222,12 @@ Por favor confirmar recepción. Gracias.`;
                           value={arcoForm.correo}
                           onChange={(e) => setArcoForm({ ...arcoForm, correo: e.target.value })}
                           placeholder="tu-correo@ejemplo.com"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Teléfono de Contacto *
                         </label>
                         <input
@@ -1219,12 +1236,12 @@ Por favor confirmar recepción. Gracias.`;
                           value={arcoForm.telefono}
                           onChange={(e) => setArcoForm({ ...arcoForm, telefono: e.target.value })}
                           placeholder="999 999 999"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Domicilio *
                         </label>
                         <input
@@ -1233,7 +1250,7 @@ Por favor confirmar recepción. Gracias.`;
                           value={arcoForm.domicilio}
                           onChange={(e) => setArcoForm({ ...arcoForm, domicilio: e.target.value })}
                           placeholder="Dirección para efectos de notificación"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A]"
                         />
                       </div>
 
@@ -1246,7 +1263,7 @@ Por favor confirmar recepción. Gracias.`;
                             onChange={(e) =>
                               setArcoForm({ ...arcoForm, es_representante_legal: e.target.checked })
                             }
-                            className="w-4 h-4 rounded text-[#D91A2A] focus:ring-0 bg-[#0D0E12] border-white/20"
+                            className="w-4 h-4 rounded text-[#D91A2A] focus:ring-0 bg-[#000000] border-white/20"
                           />
                           <span className="text-xs text-zinc-300 font-medium">
                             ¿Actúa mediante representante legal o apoderado debidamente acreditado?
@@ -1257,7 +1274,7 @@ Por favor confirmar recepción. Gracias.`;
                       {arcoForm.es_representante_legal && (
                         <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-white/[0.02] border border-white/10">
                           <div>
-                            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                               Nombre Completo del Representante *
                             </label>
                             <input
@@ -1266,11 +1283,11 @@ Por favor confirmar recepción. Gracias.`;
                               value={arcoForm.apoderado_nombre || ''}
                               onChange={(e) => setArcoForm({ ...arcoForm, apoderado_nombre: e.target.value })}
                               placeholder="Nombre del apoderado"
-                              className="w-full px-3.5 py-2 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none"
+                              className="w-full px-3.5 py-2 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none"
                             />
                           </div>
                           <div>
-                            <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                            <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                               Documento del Representante *
                             </label>
                             <input
@@ -1279,14 +1296,14 @@ Por favor confirmar recepción. Gracias.`;
                               value={arcoForm.apoderado_documento || ''}
                               onChange={(e) => setArcoForm({ ...arcoForm, apoderado_documento: e.target.value })}
                               placeholder="DNI o poder"
-                              className="w-full px-3.5 py-2 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none"
+                              className="w-full px-3.5 py-2 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none"
                             />
                           </div>
                         </div>
                       )}
 
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Detalle de los Datos y Motivos de la Solicitud *
                         </label>
                         <textarea
@@ -1295,12 +1312,12 @@ Por favor confirmar recepción. Gracias.`;
                           value={arcoForm.detalle}
                           onChange={(e) => setArcoForm({ ...arcoForm, detalle: e.target.value })}
                           placeholder="Indique claramente los datos personales objeto de la solicitud y las razones que motivan su ejercicio..."
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1">
+                        <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-1">
                           Petición Concreta *
                         </label>
                         <textarea
@@ -1309,7 +1326,7 @@ Por favor confirmar recepción. Gracias.`;
                           value={arcoForm.pedido_consumidor}
                           onChange={(e) => setArcoForm({ ...arcoForm, pedido_consumidor: e.target.value })}
                           placeholder="¿Qué acción específica requiere que realice el responsable del banco de datos?"
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#0D0E12] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#000000] border border-white/10 text-white text-xs outline-none focus:border-[#D91A2A] resize-none"
                         />
                       </div>
                     </div>
@@ -1318,16 +1335,16 @@ Por favor confirmar recepción. Gracias.`;
                       <button
                         type="submit"
                         disabled={submittingArco}
-                        className="w-full sm:w-auto px-7 py-3 rounded-full bg-gradient-to-r from-[#D91A2A] to-[#840828] hover:from-[#B91C1C] hover:to-[#6B061F] text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all active:scale-95 cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                        className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white font-bold text-xs uppercase tracking-wider shadow-lg transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-50 disabled:active:scale-100 flex items-center justify-center gap-2"
                       >
                         {submittingArco ? (
                           <>
-                            <span className="material-symbols-outlined animate-spin text-base">refresh</span>
+                            <ArrowsClockwise size={16} weight="regular" className="animate-spin" />
                             <span>Enviando...</span>
                           </>
                         ) : (
                           <>
-                            <span className="material-symbols-outlined text-base">send</span>
+                            <ArrowRight size={16} weight="bold" />
                             <span>Enviar Solicitud ARCO</span>
                           </>
                         )}
@@ -1343,19 +1360,19 @@ Por favor confirmar recepción. Gracias.`;
             {/* ──────────────────────────────────────────────────────── */}
             {activeTopic === 'privacidad-redes' && (
               <div className="space-y-6 text-xs text-zinc-300 leading-relaxed">
-                <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#E2C285]">public</span>
-                    <h3 className="font-['Cormorant_Garamond',Georgia,serif] text-xl font-bold text-white">
+                    <Globe size={20} weight="regular" className="text-[#E2C285]" />
+                    <h3 className="text-xl font-bold text-white">
                       Política de Privacidad en Redes Sociales Oficiales
                     </h3>
                   </div>
-                  <p className="text-[11px] text-zinc-400">
+                  <p className="text-xs text-zinc-400">
                     Directrices de transparencia y protección de datos para nuestros perfiles y comunidades digitales oficiales.
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-6 space-y-5">
+                <div className="rounded-2xl bg-[#181818] border border-white/10 p-6 space-y-5">
                   <div>
                     <h4 className="text-white font-bold text-sm mb-2">Canales Oficiales y Verificados de Umashi Makibar</h4>
                     <p className="mb-3 text-zinc-400">
@@ -1366,7 +1383,7 @@ Por favor confirmar recepción. Gracias.`;
                         href="https://www.facebook.com/share/1NpZXErynj/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-3.5 rounded-xl bg-[#0D0E12] hover:bg-[#181A24] border border-white/5 hover:border-white/20 flex items-center gap-3 transition-all group cursor-pointer"
+                        className="p-3.5 rounded-xl bg-[#000000] hover:bg-[#1F1F1F] border border-white/10 hover:border-white/20 flex items-center gap-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-[#1877F2]/10 text-[#1877F2] flex items-center justify-center shrink-0">
                           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -1377,7 +1394,7 @@ Por favor confirmar recepción. Gracias.`;
                           <span className="text-white font-bold text-xs block group-hover:text-[#1877F2] transition-colors">
                             Facebook
                           </span>
-                          <span className="text-[10px] text-zinc-500 truncate block">Umashi Makibar</span>
+                          <span className="text-xs text-zinc-500 truncate block">Umashi Makibar</span>
                         </div>
                       </a>
 
@@ -1385,7 +1402,7 @@ Por favor confirmar recepción. Gracias.`;
                         href="https://www.instagram.com/umashi.makibar?psln=MTJpNHgwN2QzMGx6ZA=="
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-3.5 rounded-xl bg-[#0D0E12] hover:bg-[#181A24] border border-white/5 hover:border-white/20 flex items-center gap-3 transition-all group cursor-pointer"
+                        className="p-3.5 rounded-xl bg-[#000000] hover:bg-[#1F1F1F] border border-white/10 hover:border-white/20 flex items-center gap-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-[#E1306C]/10 text-[#E1306C] flex items-center justify-center shrink-0">
                           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -1396,7 +1413,7 @@ Por favor confirmar recepción. Gracias.`;
                           <span className="text-white font-bold text-xs block group-hover:text-[#E1306C] transition-colors">
                             Instagram
                           </span>
-                          <span className="text-[10px] text-zinc-500 truncate block">@umashi.makibar</span>
+                          <span className="text-xs text-zinc-500 truncate block">@umashi.makibar</span>
                         </div>
                       </a>
 
@@ -1404,7 +1421,7 @@ Por favor confirmar recepción. Gracias.`;
                         href="https://www.tiktok.com/@umashi.makibar?_r=1&_t=ZS-9BNWWK1KAnH"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-3.5 rounded-xl bg-[#0D0E12] hover:bg-[#181A24] border border-white/5 hover:border-white/20 flex items-center gap-3 transition-all group cursor-pointer"
+                        className="p-3.5 rounded-xl bg-[#000000] hover:bg-[#1F1F1F] border border-white/10 hover:border-white/20 flex items-center gap-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group cursor-pointer"
                       >
                         <div className="w-8 h-8 rounded-lg bg-white/10 text-white flex items-center justify-center shrink-0">
                           <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -1415,7 +1432,7 @@ Por favor confirmar recepción. Gracias.`;
                           <span className="text-white font-bold text-xs block group-hover:text-white transition-colors">
                             TikTok
                           </span>
-                          <span className="text-[10px] text-zinc-500 truncate block">@umashi.makibar</span>
+                          <span className="text-xs text-zinc-500 truncate block">@umashi.makibar</span>
                         </div>
                       </a>
                     </div>
@@ -1423,10 +1440,10 @@ Por favor confirmar recepción. Gracias.`;
 
                   <div className="p-4 rounded-xl bg-red-950/20 border border-red-500/20 space-y-1 text-red-200">
                     <strong className="text-white flex items-center gap-1.5 text-xs">
-                      <span className="material-symbols-outlined text-sm text-[#D91A2A]">warning</span>
+                      <WarningCircle size={16} weight="regular" className="text-[#D91A2A]" />
                       Aviso de Ciberseguridad a nuestros Clientes
                     </strong>
-                    <p className="text-[11px] leading-relaxed">
+                    <p className="text-xs leading-relaxed">
                       Umashi Makibar <strong>NUNCA</strong> solicitará claves bancarias, contraseñas, números de tarjeta o transferencias
                       a cuentas de terceros a través de mensajes directos en redes sociales. Nuestros medios de pago válidos son coordinados
                       únicamente a través de nuestra Carta Online y nuestro número oficial de WhatsApp.
@@ -1450,19 +1467,19 @@ Por favor confirmar recepción. Gracias.`;
             {/* ──────────────────────────────────────────────────────── */}
             {activeTopic === 'videovigilancia' && (
               <div className="space-y-6 text-xs text-zinc-300 leading-relaxed">
-                <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-5 space-y-2">
+                <div className="rounded-2xl bg-[#181818] border border-white/10 p-5 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[#E2C285]">videocam</span>
-                    <h3 className="font-['Cormorant_Garamond',Georgia,serif] text-xl font-bold text-white">
+                    <VideoCamera size={20} weight="regular" className="text-[#E2C285]" />
+                    <h3 className="text-xl font-bold text-white">
                       Política de Seguridad y Videovigilancia en Local
                     </h3>
                   </div>
-                  <p className="text-[11px] text-zinc-400">
+                  <p className="text-xs text-zinc-400">
                     Conforme a la Ley N° 29733 y la Directiva N° 01-2020-JUS/DGTAIPD (Tratamiento de Datos Personales mediante Sistemas de Videovigilancia).
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#14161D] border border-white/[0.08] p-6 space-y-4">
+                <div className="rounded-2xl bg-[#181818] border border-white/10 p-6 space-y-4">
                   <div>
                     <h4 className="text-white font-bold text-sm mb-1">1. Ubicación y Finalidad del Sistema</h4>
                     <p>
@@ -1507,14 +1524,14 @@ Por favor confirmar recepción. Gracias.`;
           </div>
 
           {/* ── FOOTER DEL MODAL ── */}
-          <div className="px-5 sm:px-7 py-3 border-t border-white/[0.08] bg-[#14161D] flex items-center justify-between text-[11px] text-zinc-400 shrink-0">
+          <div className="px-5 sm:px-7 py-3 border-t border-white/10 bg-[#181818] flex items-center justify-between text-xs text-zinc-400 shrink-0">
             <span>
               {razonSocial} · RUC: {rucValido}
             </span>
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white font-semibold transition-colors cursor-pointer"
+              className="px-4 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-white font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
             >
               Cerrar
             </button>

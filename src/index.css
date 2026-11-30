@@ -1,51 +1,282 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #dc2626;
-  --color-primary-dark: #b91c1c;
-  --color-black: #0b0c10;
-  --color-surface: #13151c;
-  --color-surface-2: #1b1e28;
-  --color-surface-3: #282c3a;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-muted: #9496a1;
-  --color-text-muted: #9496a1;
-  --color-text: #f4f4f5;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-info: #3b82f6;
+  --bg-canvas: #000000;
+  --bg-warm: #131209;
+  --bg-surface-1: #181818;
+  --bg-surface-2: #1F1F1F;
+  --bg-surface-3: #272727;
+  --bg-surface-4: #313131;
+  --color-primary: #D91A2A;
+  --color-primary-dark: #B91C1C;
+  --color-gold: #E2C285;
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
-  --color-primary: #dc2626;
-  --color-primary-dark: #b91c1c;
-  --color-black: #0b0c10;
-  --color-surface: #13151c;
-  --color-surface-2: #1b1e28;
-  --color-surface-3: #282c3a;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-text: #f4f4f5;
-  --color-text-muted: #9496a1;
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-info: #3b82f6;
-
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
-  --shadow-primary: 0 4px 16px rgba(220, 38, 38, 0.35);
+  --bg-canvas: #000000;
+  --bg-warm: #131209;
+  --bg-surface-1: #181818;
+  --bg-surface-2: #1F1F1F;
+  --bg-surface-3: #272727;
+  --bg-surface-4: #313131;
+  --color-primary: #D91A2A;
+  --color-primary-dark: #B91C1C;
+  --color-gold: #E2C285;
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
   margin: 0;
-  background-color: var(--color-black);
-  color: var(--color-text);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: #000000;
+  color: #F5F5F5;
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-size: 16px;
-  letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   Sistema Tipográfico B1 (Escala Tailwind estricta, sin cursiva, sin 900)
+   ========================================================================== */
+
+@layer components {
+  .heading-1 {
+    font-size: 3.75rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .heading-2 {
+    font-size: 3rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .heading-3 {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .heading-4 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .heading-5 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .heading-6 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .title-1 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .title-2 {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 500;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .title-3 {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .title-4 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .title-5 {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    font-style: normal;
+    text-wrap: balance;
+  }
+
+  .body-1 {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  .body-2 {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  .body-3 {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 400;
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  .body-4 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  .body-5 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  .body-6 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    font-style: normal;
+    text-wrap: pretty;
+  }
+
+  .button-lg {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .button-md {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .button-sm {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .button-xsm {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .caption-1 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  .caption-2 {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  .caption-3 {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    font-style: normal;
+  }
+
+  .caption-4 {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  .caption-5 {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 400;
+    font-style: normal;
+  }
+}
+
+@layer utilities {
+  .font-mono-ui {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hero-heading-gradient {
+    background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* ==========================================================================
+   Focus Ring Accesible (B9)
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid #E2C285;
+  outline-offset: 2px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 /* Scrollbars modernos */
@@ -59,13 +290,13 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-surface-3);
+  background: var(--bg-surface-3);
   border-radius: 10px;
 }
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-surface-3) transparent;
+  scrollbar-color: var(--bg-surface-3) transparent;
 }
 
 .hide-scrollbar {
@@ -79,29 +310,21 @@ body {
 
 /* Efecto Glass */
 .glass {
-  background: rgba(19, 21, 28, 0.85) !important;
+  background: rgba(24, 24, 24, 0.85) !important;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Animaciones */
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-up {
-  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 /* Inputs Premium */
 input, textarea, select {
-  transition: all 0.2s ease;
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 select option {
-  background-color: var(--color-surface-2);
-  color: white;
+  background-color: var(--bg-surface-2);
+  color: #F5F5F5;
 }
 
 input:focus, select:focus {
@@ -110,12 +333,14 @@ input:focus, select:focus {
 }
 
 .card-hover {
-  transition: all 0.2s ease;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .card-hover:active {
   transform: scale(0.97);
-  background: var(--color-surface-3) !important;
+  background: var(--bg-surface-3) !important;
 }
 
 /* Ocultar flechas de campos numéricos (Chrome, Safari, Edge, Opera) */
@@ -131,15 +356,24 @@ input[type='number'] {
 }
 
 /* ==========================================================================
-   Motion Editorial Nikkei (AKARI × Maido) - Página Pública /carta
+   Motion System (B7 - Únicamente transform y opacity con --ease-base)
    ========================================================================== */
 
-/* Curva editorial: desaceleración sedosa */
-:root {
-  --nikkei-ease: cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-/* Keyframes GPU-friendly */
+.animate-up {
+  animation: slideUp 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @keyframes nikkeiFadeUp {
   from {
     opacity: 0;
@@ -226,7 +460,26 @@ input[type='number'] {
   }
 }
 
-/* Clases de animación */
+@keyframes mobileNavLinkEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nikkeiReducedFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .nikkei-hero-enter {
   opacity: 0;
   animation: nikkeiFadeUp 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0ms) both;
@@ -234,19 +487,19 @@ input[type='number'] {
 
 .nikkei-hero-image-enter {
   opacity: 0;
-  animation: nikkeiHeroImage 850ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  animation: nikkeiHeroImage 800ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
 }
 
 .nikkei-reveal {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
-  transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
-              transform 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  transform: translate3d(0, 32px, 0);
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+              transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
 }
 
 .nikkei-reveal[data-revealed='true'] {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
 }
 
 .nikkei-card-enter {
@@ -254,7 +507,7 @@ input[type='number'] {
 }
 
 .nikkei-backdrop-enter {
-  animation: nikkeiBackdropFade 240ms ease-out both;
+  animation: nikkeiBackdropFade 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .nikkei-drawer-left-enter {
@@ -289,32 +542,46 @@ input[type='number'] {
   animation: nikkeiFadeUp 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Smooth scrolling elegante en anclas */
+.mobile-nav-link-enter {
+  opacity: 0;
+  animation: mobileNavLinkEnter 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--nav-delay, 0ms) both;
+}
+
+/* Smooth scrolling en anclas */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
-/* Accesibilidad estricta para usuarios con reducción de movimiento */
+/* Accesibilidad: reemplaza movimiento por transición simple de opacidad sin transform */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
+
+  .nikkei-reveal {
+    transform: none !important;
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  .nikkei-reveal[data-revealed='true'] {
+    opacity: 1;
+    transform: none !important;
+  }
+
   .nikkei-hero-enter,
   .nikkei-hero-image-enter,
-  .nikkei-reveal,
-  .nikkei-reveal[data-revealed='true'],
   .nikkei-card-enter,
   .nikkei-backdrop-enter,
   .nikkei-drawer-left-enter,
   .nikkei-cart-drawer-enter,
   .nikkei-modal-enter,
   .nikkei-soft-reveal,
-  .nikkei-float-pill-enter {
-    opacity: 1 !important;
+  .nikkei-float-pill-enter,
+  .mobile-nav-link-enter,
+  .animate-up {
     transform: none !important;
-    animation: none !important;
-    transition: none !important;
+    animation: nikkeiReducedFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
 }

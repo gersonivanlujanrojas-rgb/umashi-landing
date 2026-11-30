@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
+import {
+  CalendarBlank,
+  ChatCircleDots,
+  Check,
+  Copy,
+  ForkKnife,
+  Sailboat,
+  WarningCircle,
+  X,
+} from '@phosphor-icons/react';
 import type { ConfiguracionWeb } from '../types/landing';
 
 export interface ReservaEventosModalProps {
@@ -122,26 +132,26 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#09090B]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
+        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
       />
       <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 pointer-events-none">
         <section
           role="dialog"
           aria-modal="true"
           aria-label="Reservas y Eventos Umashi"
-          className="pointer-events-auto nikkei-modal-enter w-full max-w-xl flex flex-col max-h-[92vh] md:max-h-[88vh] bg-[#111217] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_36px_rgba(0,0,0,0.9)] overflow-hidden border border-white/[0.08]"
+          className="pointer-events-auto nikkei-modal-enter w-full max-w-xl flex flex-col max-h-[92vh] md:max-h-[88vh] bg-[#181818] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_36px_rgba(0,0,0,0.9)] overflow-hidden border border-white/10"
         >
           {/* Header */}
-          <header className="px-5 sm:px-6 pt-4 pb-3.5 bg-[#14161D] border-b border-white/[0.08] flex items-center justify-between gap-3">
+          <header className="px-5 sm:px-6 pt-4 pb-3.5 bg-[#181818] border-b border-white/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#09090B] border border-[#E2C285]/35 flex items-center justify-center text-[#E2C285] shadow-inner">
-                <span className="material-symbols-outlined text-xl">calendar_month</span>
+              <div className="w-9 h-9 rounded-xl bg-[#000000] border border-[#E2C285]/35 flex items-center justify-center text-[#E2C285] shadow-inner">
+                <CalendarBlank size={20} weight="regular" />
               </div>
               <div className="flex flex-col">
-                <h2 className="font-['Cormorant_Garamond',Georgia,serif] text-[22px] sm:text-[24px] font-semibold text-[#F5F2EB] leading-none">
+                <h2 className="text-xl sm:text-2xl font-semibold text-[#F5F2EB] leading-none">
                   Reservas &amp; Eventos
                 </h2>
-                <span className="text-[10px] text-zinc-400 tracking-wider uppercase font-medium mt-1">
+                <span className="text-xs text-zinc-400 tracking-wider uppercase font-medium mt-1">
                   Umashi Makibar · Salaverry
                 </span>
               </div>
@@ -150,38 +160,38 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Cerrar modal"
-              className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <X size={18} weight="regular" />
             </button>
           </header>
 
           {/* Formulario */}
           <form onSubmit={handleSendWhatsApp} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 custom-scrollbar text-left">
             {/* Selector de Tipo: MESA vs EVENTO */}
-            <div className="grid grid-cols-2 gap-2 bg-[#09090B] p-1 rounded-xl border border-white/[0.06]">
+            <div className="grid grid-cols-2 gap-2 bg-[#000000] p-1 rounded-xl border border-white/10">
               <button
                 type="button"
                 onClick={() => setTipo('MESA')}
-                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                   tipo === 'MESA'
                     ? 'bg-[#D91A2A] text-white shadow'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-base">table_restaurant</span>
+                <ForkKnife size={16} weight="regular" />
                 <span>Reserva de Mesa</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTipo('EVENTO')}
-                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                className={`py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                   tipo === 'EVENTO'
                     ? 'bg-[#D91A2A] text-white shadow'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-base">sailing</span>
+                <Sailboat size={16} weight="regular" />
                 <span>Evento o Barco Grupal</span>
               </button>
             </div>
@@ -189,7 +199,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
             {/* Error banner si aplica */}
             {formError && (
               <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-300 text-xs flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm">error</span>
+                <WarningCircle size={16} weight="regular" className="shrink-0" />
                 <span>{formError}</span>
               </div>
             )}
@@ -197,7 +207,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
             {/* Nombre y Teléfono */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
                   Nombre y Apellido <span className="text-[#D91A2A]">*</span>
                 </label>
                 <input
@@ -209,12 +219,12 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                     if (formError) setFormError('');
                   }}
                   placeholder="Ej: Lucía Mendoza"
-                  className="w-full bg-[#09090B] border border-white/[0.08] focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors"
+                  className="w-full bg-[#000000] border border-white/10 focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
                   Celular / WhatsApp
                 </label>
                 <input
@@ -222,7 +232,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
                   placeholder="Ej: 987 654 321"
-                  className="w-full bg-[#09090B] border border-white/[0.08] focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors"
+                  className="w-full bg-[#000000] border border-white/10 focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
               </div>
             </div>
@@ -230,7 +240,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
             {/* Fecha y Hora */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
                   Fecha
                 </label>
                 <input
@@ -238,19 +248,19 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                   value={fecha}
                   min={getTodayLima()}
                   onChange={(e) => setFecha(e.target.value)}
-                  className="w-full bg-[#09090B] border border-white/[0.08] focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors"
+                  className="w-full bg-[#000000] border border-white/10 focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
                   Hora Estimada
                 </label>
                 <input
                   type="time"
                   value={hora}
                   onChange={(e) => setHora(e.target.value)}
-                  className="w-full bg-[#09090B] border border-white/[0.08] focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors"
+                  className="w-full bg-[#000000] border border-white/10 focus:border-[#E2C285]/50 text-zinc-200 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl outline-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
               </div>
             </div>
@@ -262,10 +272,10 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                   key={h}
                   type="button"
                   onClick={() => setHora(h)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+                  className={`font-mono-ui tabular-nums px-2.5 py-1 rounded-lg text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                     hora === h
-                      ? 'bg-[#E2C285] text-[#090A0D] font-bold shadow-sm'
-                      : 'bg-[#14161D] text-zinc-400 hover:text-white border border-white/[0.06]'
+                      ? 'bg-[#E2C285] text-[#000000] font-bold shadow-sm'
+                      : 'bg-[#1F1F1F] text-zinc-400 hover:text-white border border-white/10'
                   }`}
                 >
                   {h}
@@ -276,10 +286,10 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
             {/* Cantidad de Personas */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">
+                <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
                   Cantidad de Personas
                 </label>
-                <span className="text-[11px] text-[#E2C285] font-semibold">
+                <span className="text-xs text-[#E2C285] font-semibold">
                   {personas === '15+' ? '15 o más' : `${personas} comensales`}
                 </span>
               </div>
@@ -289,17 +299,17 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                     key={p}
                     type="button"
                     onClick={() => setPersonas(p)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                       personas === p
                         ? 'bg-[#D91A2A] text-white shadow-sm'
-                        : 'bg-[#14161D] text-zinc-300 border border-white/[0.06] hover:border-white/20'
+                        : 'bg-[#1F1F1F] text-zinc-300 border border-white/10 hover:border-white/20'
                     }`}
                   >
                     {p} {p !== '15+' && 'personas'}
                   </button>
                 ))}
                 <div className="flex items-center gap-1 ml-auto">
-                  <span className="text-[11px] text-zinc-500">Manual:</span>
+                  <span className="text-xs text-zinc-500">Manual:</span>
                   <input
                     type="number"
                     min="1"
@@ -307,7 +317,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                     value={personas === '15+' ? '' : personas}
                     onChange={(e) => setPersonas(e.target.value)}
                     placeholder="1-80"
-                    className="w-16 bg-[#09090B] border border-white/[0.08] text-center text-xs py-1 rounded-lg text-white outline-none"
+                    className="w-16 bg-[#000000] border border-white/10 text-center text-xs py-1 rounded-lg text-white outline-none"
                   />
                 </div>
               </div>
@@ -315,7 +325,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
 
             {/* Ocasión */}
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">
                 Ocasión o Motivo
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -324,10 +334,10 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                     key={chip}
                     type="button"
                     onClick={() => setOcasion(chip)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-medium transition-all cursor-pointer ${
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                       ocasion === chip
-                        ? 'bg-[#F5F2EB] text-[#09090B] font-semibold shadow-sm'
-                        : 'bg-[#14161D] text-zinc-400 hover:text-white border border-white/[0.06]'
+                        ? 'bg-[#F5F2EB] text-[#000000] font-semibold shadow-sm'
+                        : 'bg-[#1F1F1F] text-zinc-400 hover:text-white border border-white/10'
                     }`}
                   >
                     {chip}
@@ -338,7 +348,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
 
             {/* Notas Adicionales */}
             <div>
-              <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1">
+              <label className="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1">
                 Preferencias, Alergias o Barcos deseados (opcional)
               </label>
               <textarea
@@ -346,7 +356,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
                 placeholder="Ej: Deseamos Barco de 45 cortes + mesa cerca a la ventana..."
-                className="w-full bg-[#09090B] border border-white/[0.08] focus:border-[#E2C285]/50 text-zinc-200 text-xs px-3.5 py-2.5 rounded-xl outline-none resize-none transition-colors"
+                className="w-full bg-[#000000] border border-white/10 focus:border-[#E2C285]/50 text-zinc-200 text-xs px-3.5 py-2.5 rounded-xl outline-none resize-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
             </div>
 
@@ -354,20 +364,22 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
             <div className="pt-2 flex flex-col sm:flex-row items-center gap-2.5">
               <button
                 type="submit"
-                className="w-full sm:flex-1 py-3.5 px-5 rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(217,26,42,0.4)] active:scale-95 transition-all cursor-pointer"
+                className="w-full sm:flex-1 py-3.5 px-5 rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(217,26,42,0.4)] active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
               >
-                <span className="material-symbols-outlined text-base">chat</span>
+                <ChatCircleDots size={18} weight="regular" />
                 <span>Enviar Reserva por WhatsApp</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyMessage}
-                className="w-full sm:w-auto py-3.5 px-5 rounded-full bg-[#14161D] hover:bg-[#1A1D27] border border-white/[0.1] text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full sm:w-auto py-3.5 px-5 rounded-full bg-[#1F1F1F] hover:bg-[#272727] border border-white/10 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
               >
-                <span className="material-symbols-outlined text-base text-[#E2C285]">
-                  {copied ? 'check' : 'content_copy'}
-                </span>
+                {copied ? (
+                  <Check size={16} weight="bold" className="text-[#E2C285]" />
+                ) : (
+                  <Copy size={16} weight="regular" className="text-[#E2C285]" />
+                )}
                 <span>{copied ? '¡Copiado!' : 'Copiar Mensaje'}</span>
               </button>
             </div>

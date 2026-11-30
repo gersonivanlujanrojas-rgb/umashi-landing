@@ -1,4 +1,14 @@
 import React, { useState } from 'react';
+import {
+  ArrowSquareOut,
+  ArrowsClockwise,
+  CircleNotch,
+  Crosshair,
+  MapPin,
+  Moped,
+  Taxi,
+  WarningCircle,
+} from '@phosphor-icons/react';
 import type {
   DeliveryLatLng,
   DeliveryQuoteResult,
@@ -71,23 +81,21 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
   if (!coords) {
     return (
       <div
-        className={`rounded-xl bg-[#09090B] border p-3.5 flex flex-col gap-3 transition-colors ${
+        className={`rounded-xl bg-[#000000] border p-3.5 flex flex-col gap-3 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           error
             ? 'border-[#D91A2A] shadow-[0_0_0_1px_rgba(217,26,42,0.35)]'
-            : 'border-white/[0.08]'
+            : 'border-white/10'
         }`}
       >
         <div className="flex items-start gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-[#D91A2A]/15 border border-[#D91A2A]/35 flex items-center justify-center shrink-0 mt-0.5">
-            <span className="material-symbols-outlined text-[18px] text-[#D91A2A]">
-              my_location
-            </span>
+            <Crosshair size={18} weight="regular" className="text-[#D91A2A]" />
           </div>
           <div className="flex flex-col gap-1">
-            <h4 className="text-[13px] font-semibold text-[#F5F2EB] leading-snug">
+            <h4 className="text-sm font-semibold text-[#F5F2EB] leading-snug">
               Permiso de ubicación obligatorio
             </h4>
-            <p className="text-[11.5px] text-zinc-400 leading-relaxed">
+            <p className="text-xs text-zinc-400 leading-relaxed">
               Necesitamos acceso a tu ubicación para calcular el monto exacto de delivery. Sin este dato tu pedido no podrá procesarse.
             </p>
           </div>
@@ -97,15 +105,13 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
           type="button"
           onClick={handleRequestGps}
           disabled={isLocating}
-          className="w-full py-3 px-4 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white text-[12px] sm:text-[13px] font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.99] shadow-[0_4px_16px_rgba(217,26,42,0.35)] cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+          className="w-full py-3 px-4 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shadow-[0_4px_16px_rgba(217,26,42,0.35)] cursor-pointer disabled:opacity-60 disabled:cursor-wait disabled:active:scale-100"
         >
-          <span
-            className={`material-symbols-outlined text-[17px] shrink-0 ${
-              isLocating ? 'animate-spin' : ''
-            }`}
-          >
-            {isLocating ? 'progress_activity' : 'my_location'}
-          </span>
+          {isLocating ? (
+            <CircleNotch size={18} weight="bold" className="shrink-0 animate-spin" />
+          ) : (
+            <Crosshair size={18} weight="regular" className="shrink-0" />
+          )}
           <span>
             {isLocating
               ? 'Obteniendo tu ubicación...'
@@ -116,11 +122,9 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
         {error && (
           <div
             role="alert"
-            className="px-3 py-2 rounded-lg bg-[#D91A2A]/15 border border-[#D91A2A]/50 text-red-200 text-[11px] font-medium flex items-start gap-2"
+            className="px-3 py-2 rounded-lg bg-[#D91A2A]/15 border border-[#D91A2A]/50 text-red-200 text-xs font-medium flex items-start gap-2"
           >
-            <span className="material-symbols-outlined text-[15px] text-[#D91A2A] shrink-0 mt-0.5">
-              error
-            </span>
+            <WarningCircle size={16} weight="regular" className="text-[#D91A2A] shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
@@ -128,11 +132,9 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
         {geoError && (
           <div
             role="alert"
-            className="px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] leading-relaxed flex items-start gap-2"
+            className="px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed flex items-start gap-2"
           >
-            <span className="material-symbols-outlined text-[15px] text-amber-400 shrink-0 mt-0.5">
-              location_off
-            </span>
+            <MapPin size={16} weight="regular" className="text-amber-400 shrink-0 mt-0.5" />
             <span>{geoError}</span>
           </div>
         )}
@@ -152,15 +154,13 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
+              {quote.modalidad === 'LOCAL' ? (
+                <Moped size={18} weight="regular" className="shrink-0 text-emerald-400" />
+              ) : (
+                <Taxi size={18} weight="regular" className="shrink-0 text-amber-400" />
+              )}
               <span
-                className={`material-symbols-outlined text-[18px] shrink-0 ${
-                  quote.modalidad === 'LOCAL' ? 'text-emerald-400' : 'text-amber-400'
-                }`}
-              >
-                {quote.modalidad === 'LOCAL' ? 'two_wheeler' : 'local_taxi'}
-              </span>
-              <span
-                className={`text-[12px] font-bold leading-snug ${
+                className={`text-xs font-bold leading-snug ${
                   quote.modalidad === 'LOCAL' ? 'text-emerald-300' : 'text-amber-300'
                 }`}
               >
@@ -171,18 +171,18 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
             </div>
 
             {quote.modalidad === 'LOCAL' ? (
-              <span className="tabular-nums text-[12px] font-bold text-emerald-200 bg-emerald-500/20 border border-emerald-500/35 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+              <span className="font-mono-ui tabular-nums text-xs font-bold text-emerald-200 bg-emerald-500/20 border border-emerald-500/35 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                 S/ {(quote.costoEnvio ?? 0).toFixed(2)}
               </span>
             ) : (
-              <span className="tabular-nums text-[11px] font-semibold text-amber-200 bg-amber-500/20 border border-amber-500/35 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+              <span className="font-mono-ui tabular-nums text-xs font-semibold text-amber-200 bg-amber-500/20 border border-amber-500/35 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                 {quote.distanciaKm} km
               </span>
             )}
           </div>
 
           <p
-            className={`text-[11.5px] leading-relaxed ${
+            className={`text-xs leading-relaxed ${
               quote.modalidad === 'LOCAL' ? 'text-emerald-200/85' : 'text-amber-200/85'
             }`}
           >
@@ -191,56 +191,54 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
               : quote.mensaje}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
             <a
               href={buildGoogleMapsUrl(coords)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[11px] font-medium text-[#E2C285] hover:underline whitespace-nowrap"
+              className="text-xs font-medium text-[#E2C285] hover:underline whitespace-nowrap inline-flex items-center gap-1"
             >
-              Ver ubicación en Google Maps ↗
+              <span>Ver ubicación en Google Maps</span>
+              <ArrowSquareOut size={14} weight="regular" />
             </a>
 
             <button
               type="button"
               onClick={handleRequestGps}
               disabled={isLocating}
-              className="px-2.5 py-1 rounded-lg bg-[#14161D] hover:bg-[#1a1d27] border border-white/[0.1] text-zinc-200 text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              className="px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#1F1F1F] border border-white/10 text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:active:scale-100"
             >
-              <span
-                className={`material-symbols-outlined text-[14px] text-[#E2C285] ${
-                  isLocating ? 'animate-spin' : ''
-                }`}
-              >
-                {isLocating ? 'progress_activity' : 'refresh'}
-              </span>
+              {isLocating ? (
+                <CircleNotch size={14} weight="bold" className="text-[#E2C285] animate-spin" />
+              ) : (
+                <ArrowsClockwise size={14} weight="regular" className="text-[#E2C285]" />
+              )}
               <span>{isLocating ? 'Actualizando...' : 'Actualizar ubicación'}</span>
             </button>
           </div>
         </div>
       ) : (
-        <div className="px-3.5 py-3 rounded-xl bg-[#09090B] border border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+        <div className="px-3.5 py-3 rounded-xl bg-[#000000] border border-white/10 flex flex-wrap items-center justify-between gap-2">
           <a
             href={buildGoogleMapsUrl(coords)}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[11px] font-medium text-[#E2C285] hover:underline whitespace-nowrap"
+            className="text-xs font-medium text-[#E2C285] hover:underline whitespace-nowrap inline-flex items-center gap-1"
           >
-            Ver ubicación en Google Maps ↗
+            <span>Ver ubicación en Google Maps</span>
+            <ArrowSquareOut size={14} weight="regular" />
           </a>
           <button
             type="button"
             onClick={handleRequestGps}
             disabled={isLocating}
-            className="px-2.5 py-1 rounded-lg bg-[#14161D] hover:bg-[#1a1d27] border border-white/[0.1] text-zinc-200 text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+            className="px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#1F1F1F] border border-white/10 text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:active:scale-100"
           >
-            <span
-              className={`material-symbols-outlined text-[14px] text-[#E2C285] ${
-                isLocating ? 'animate-spin' : ''
-              }`}
-            >
-              {isLocating ? 'progress_activity' : 'refresh'}
-            </span>
+            {isLocating ? (
+              <CircleNotch size={14} weight="bold" className="text-[#E2C285] animate-spin" />
+            ) : (
+              <ArrowsClockwise size={14} weight="regular" className="text-[#E2C285]" />
+            )}
             <span>{isLocating ? 'Actualizando...' : 'Actualizar ubicación'}</span>
           </button>
         </div>
@@ -249,11 +247,9 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
       {geoError && (
         <div
           role="alert"
-          className="px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] leading-relaxed flex items-start gap-2"
+          className="px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed flex items-start gap-2"
         >
-          <span className="material-symbols-outlined text-[15px] text-amber-400 shrink-0 mt-0.5">
-            location_off
-          </span>
+          <MapPin size={16} weight="regular" className="text-amber-400 shrink-0 mt-0.5" />
           <span>{geoError}</span>
         </div>
       )}
