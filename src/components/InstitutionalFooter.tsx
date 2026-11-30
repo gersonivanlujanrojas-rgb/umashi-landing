@@ -317,7 +317,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
         </div>
       </RevealBox>
 
-      {/* Copyright Institucional y Crédito Gersystem */}
+      {/* Copyright Institucional y Crédito GerLabs */}
       <div className="pt-6 border-t border-white/10 max-w-7xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
         <span className="caption-5 text-zinc-500">
           © 2026 {config.razon_social || 'UMASHI MAKIBAR'}
@@ -326,7 +326,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
 
         <a
           href={`https://wa.me/51969530731?text=${encodeURIComponent(
-            'Hola Gersystem, vi la web de Umashi Makibar y me gustaría cotizar una página web o sistema para mi negocio.'
+            'Hola GerLabs, vi la web de Umashi Makibar y me gustaría cotizar una página web o sistema para mi negocio.'
           )}`}
           target="_blank"
           rel="noopener noreferrer"
@@ -336,7 +336,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
           <span className="caption-5 text-zinc-400">
             Sistema y web por{' '}
             <strong className="text-white font-semibold group-hover:text-[#E2C285] transition-colors duration-300">
-              Gersystem
+              GerLabs
             </strong>
           </span>
           <span className="text-zinc-600">·</span>
