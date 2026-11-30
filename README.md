@@ -1,77 +1,94 @@
-# Umashi Makibar — Carta Online & Landing Híbrida 24/7
+# 🍣 Umashi Makibar — Carta Online & Landing Web
 
-Landing page y Carta Online de producción de **Umashi Makibar** (`umashimakibar.com`, Salaverry — Perú). Diseñada con estética editorial Nikkei (AKARI × Maido) sobre arquitectura **Híbrida 24/7 (Sincronización en vivo + Respaldo Estático)** desplegada en Cloudflare Pages.
+[![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-24%2F7-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 
----
+Aplicación web de producción de **Umashi Makibar** (Salaverry, La Libertad — Perú): experiencia editorial Nikkei orientada a conversión rápida desde móvil, cálculo automático de tarifas de delivery por polígonos GPS y cumplimiento normativo peruano 24/7.
 
-## 🚀 Características Principales
-
-1. **Arquitectura Híbrida 24/7 (Alta Disponibilidad):**
-   - Abre al instante desde el catálogo estático (`src/data/cartaPublica.json`) + caché local, garantizando disponibilidad 24/7 sin errores `502`.
-   - Sincroniza automáticamente en segundo plano con la API pública del sistema POS cuando está en línea para reflejar precios, platos, banners y horarios en tiempo real.
-2. **Cálculo Automático de Delivery por Zonas GPS:**
-   - Solicita geolocalización nativa del navegador (`Permissions-Policy: geolocation=(self)`) para evaluar polígonos tarifarios (Ray Casting + Haversine) y asignar tarifa local o ruta InDrive automáticamente.
-3. **Módulo Legal & Libro de Reclamaciones (Perú):**
-   - Cumplimiento de la Ley N° 29571, D.S. 011-2011-PCM y Ley N° 31435 (plazo legal de 15 días hábiles) + Derechos ARCO (Ley N° 29733).
-   - Registro directo al buzón oficial del POS cuando está en línea, con respaldo automático 24/7 (folio oficial, constancia HTML saneada imprimible, Web3Forms y WhatsApp).
-4. **Checkout Express por WhatsApp (`UMA-...`):**
-   - Generador de código compacto con detalle del pedido, tarifa de delivery y enlace directo a Google Maps para recepción inmediata en caja y cocina.
-5. **Seguridad y Hardening Frontend:**
-   - Cero credenciales o llaves privadas en el repositorio, cabeceras de seguridad en `public/_headers` (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`) y `0` vulnerabilidades en dependencias de producción (`npm audit`).
+🌐 **Sitio en producción:** [umashimakibar.com](https://umashimakibar.com)
 
 ---
 
-## 🛠️ Tecnologías
+## ✨ Funcionalidades Principales
 
-- **React 19** + **TypeScript**
-- **Vite 8** (Compilador ESM ultrarrápido)
-- **Tailwind CSS 4** (`@tailwindcss/vite`)
-- **React Router 7**
-- **React Hot Toast**
+- **Arquitectura Híbrida 24/7 (Instant-Load + Live Sync):** Renderiza de forma inmediata desde un snapshot estático y caché local, mientras sincroniza silenciosamente en segundo plano con la API pública del sistema POS para reflejar precios, platos, banners y horarios en tiempo real sin interrupciones ni errores `502` si el servidor local está desconectado.
+- **Motor Geoespacial de Delivery por Zonas:** Solicita geolocalización nativa del navegador (`Permissions-Policy: geolocation=(self)`) y evalúa la ubicación del cliente mediante algoritmos de **Ray Casting** (punto en polígono), **área proyectada (Shoelace)** para priorizar zonas concéntricas y **Haversine** para enrutamiento automático hacia tarifa local o InDrive.
+- **Personalizador de Platos y Combos:** Flujo interactivo por pasos para selección de sabores, piezas y notas de cocina, con búsqueda en tiempo real (`debounce`), filtrado por categorías y carrito persistente.
+- **Checkout Express (`UMA-...`):** Genera un código compacto codificado con el detalle del pedido, tarifa de envío calculada y enlace directo a Google Maps listo para recepción inmediata por WhatsApp y decodificación en caja.
+- **Cumplimiento Legal Perú (24/7):**
+  - **Libro de Reclamaciones Virtual** conforme a la Ley N° 29571, D.S. 011-2011-PCM y Ley N° 31435 (cálculo automático de 15 días hábiles).
+  - **Canal de Derechos ARCO** conforme a la Ley N° 29733.
+  - Registro directo en el buzón oficial cuando el backend está en línea, con respaldo automático offline (folio numerado, constancia `.html` imprimible y envío por correo/WhatsApp).
+- **Horarios y Festividades Locales:** Evaluación automática de apertura/cierre en zona horaria `America/Lima` y banners dinámicos de festividades peruanas.
 
 ---
 
-## 💻 Desarrollo Local
+## 🏗️ Arquitectura Híbrida
+
+```mermaid
+flowchart LR
+    U[Cliente Web / Móvil] --> CF[Cloudflare Pages Edge]
+    CF --> APP[SPA React + Snapshot Estático]
+    APP -->|Carga instantánea 0ms| UI[Carta Online 24/7]
+    APP -.->|Sync silencioso en segundo plano| API[API Pública POS]
+    API -.->|Online: actualiza catálogo y caché| UI
+    API -.->|Offline / Timeout: fallback invisible| UI
+```
+
+---
+
+## 📁 Estructura del Proyecto
+
+```text
+umashi-landing/
+├── public/
+│   ├── _headers              # Cabeceras de seguridad HTTP y Permissions-Policy (GPS)
+│   ├── _redirects            # Enrutamiento SPA para Cloudflare Pages
+│   └── images/               # Activos optimizados de portada y categorías
+├── src/
+│   ├── components/           # Hero, Catálogo, Personalizador, Carrito, GPS y Modal Legal
+│   ├── data/                 # Snapshot estático del catálogo y normalizador tipado
+│   ├── hooks/                # useDebounce, useScrollReveal
+│   ├── pages/                # Vista principal de Carta Online y rutas legales
+│   ├── services/             # Cliente HTTP resiliente con timeout y módulo legal 24/7
+│   ├── types/                # Contratos TypeScript de catálogo, zonas y registros legales
+│   └── utils/                # Motor geoespacial (Ray Casting/Haversine), códigos UMA y horarios
+└── vite.config.ts
+```
+
+---
+
+## 🛡️ Seguridad
+
+- **Cero secretos en el cliente:** El repositorio no contiene llaves privadas, credenciales ni lógica interna del POS; cualquier campo sensible es omitido antes de construir el snapshot público.
+- **Cabeceras endurecidas (`public/_headers`):** `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y `Permissions-Policy: camera=(), microphone=(), geolocation=(self)`.
+- **Prevención XSS en constancias:** Todo contenido ingresado por el usuario es saneado antes de generar constancias HTML descargables.
+- **Dependencias limpias:** `0` vulnerabilidades en producción (`npm audit --omit=dev`).
+
+---
+
+## 💻 Ejecución Local
 
 ```bash
-# 1. Instalar dependencias
+# Clonar el repositorio
+git clone https://github.com/gersonivanlujanrojas-rgb/umashi-landing.git
+cd umashi-landing
+
+# Instalar dependencias
 npm install
 
-# 2. Iniciar servidor de desarrollo
+# Iniciar entorno de desarrollo
 npm run dev
 
-# 3. Compilar para producción (Type-check + Vite build)
+# Verificar tipos y compilar para producción
 npm run build
-
-# 4. Previsualizar la compilación de producción
-npm run preview
 ```
+
+> **Variable opcional (`.env`):** `VITE_API_BASE_URL` permite apuntar el sincronizador en vivo a una instancia personalizada del endpoint público (`/api/public/catalogo`). Si no se define, utiliza el endpoint público de producción con fallback estático automático.
 
 ---
 
-## 🌐 Despliegue en Cloudflare Pages
-
-### Paso 1: Subir a GitHub
-
-```bash
-git remote add origin https://github.com/TU_USUARIO/umashi-landing.git
-git branch -M main
-git push -u origin main
-```
-
-### Paso 2: Conectar en Cloudflare Pages
-
-1. Inicia sesión en el panel de **Cloudflare**.
-2. Dirígete a **Workers & Pages** > **Create application** > **Pages** > **Connect to Git**.
-3. Selecciona el repositorio `umashi-landing`.
-4. Configura los parámetros de compilación:
-   - **Framework preset**: `Vite` (o `None`)
-   - **Build command**: `npm run build`
-   - **Build output directory**: `dist`
-   - **Node.js version**: `20` o superior (en Environment Variables: `NODE_VERSION = 20`)
-5. Haz clic en **Save and Deploy**.
-
-### Paso 3: Configurar Dominio Personalizado
-
-- En la pestaña **Custom domains** de tu proyecto en Cloudflare Pages, agrega `umashimakibar.com` y `www.umashimakibar.com`.
-- Cloudflare gestionará automáticamente los certificados SSL/TLS y el enrutamiento estático mediante los archivos `public/_redirects` y `public/_headers` ya incluidos en el proyecto.
+Desarrollado por **Gerson Luján** para **Umashi Makibar**.
