@@ -8,9 +8,20 @@ import type {
   TipoServicio,
   LegalTopicId,
   FestividadPublica,
+  DeliveryLatLng,
 } from '../types/landing';
-import { CARTA_PUBLICA } from '../data/cartaPublicaLoader';
+import {
+  CARTA_PUBLICA,
+  parseCartaPublicaPayload,
+  type CartaPublicaPayload,
+} from '../data/cartaPublicaLoader';
+import { fetchLivePublicCatalogo } from '../services/publicApi';
 import { encodeUmashiOrderCode } from '../utils/umashiOrderCode';
+import {
+  buildGoogleMapsUrl,
+  evaluateDeliveryLocation,
+  normalizeDeliveryZonasConfig,
+} from '../utils/deliveryZones';
 import { useDebounce } from '../hooks/useDebounce';
 import { obtenerFestividadPublicaPeru } from '../utils/festividadPublica';
 
@@ -34,6 +45,7 @@ import { InstitutionalFooter } from '../components/InstitutionalFooter';
 import { LegalComplianceModal } from '../components/LegalComplianceModal';
 
 const CACHE_KEY_CART = 'umashi_web_cart_v2';
+const CACHE_KEY_CATALOGO = 'umashi_landing_catalogo_cache_v1';
 
 export interface CartaOnlinePageProps {
   initialLegalTopic?: LegalTopicId;
@@ -69,10 +81,82 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     setLegalModalOpen(true);
   };
 
-  // ── 1. Catálogo 100% Estático y Standalone desde cartaPublicaLoader ──
-  const config = CARTA_PUBLICA.config;
-  const categorias = CARTA_PUBLICA.categorias;
-  const productos = CARTA_PUBLICA.productos;
+  // ── 1. Catálogo Híbrido (Respaldo Estático 24/7 + Sincronización en vivo con POS) ──
+  const [catalogo, setCatalogo] = useState<CartaPublicaPayload>(() => {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return CARTA_PUBLICA;
+      const rawCache = localStorage.getItem(CACHE_KEY_CATALOGO);
+      if (!rawCache) return CARTA_PUBLICA;
+
+      const parsed = JSON.parse(rawCache) as Partial<CartaPublicaPayload> & { syncedAt?: string };
+      const cachedSyncMs = parsed?.syncedAt ? Date.parse(parsed.syncedAt) : NaN;
+      const staticGenMs = Date.parse(CARTA_PUBLICA.generatedAt);
+      const isFresherThanStatic =
+        Number.isFinite(cachedSyncMs) &&
+        (!Number.isFinite(staticGenMs) || cachedSyncMs > staticGenMs);
+
+      if (
+        isFresherThanStatic &&
+        Array.isArray(parsed.productos) &&
+        parsed.productos.length > 0 &&
+        Array.isArray(parsed.categorias) &&
+        parsed.categorias.length > 0
+      ) {
+        const normalized = parseCartaPublicaPayload(parsed, parsed.syncedAt);
+        if (normalized.productos.length > 0 && normalized.categorias.length > 0) {
+          return normalized;
+        }
+      }
+    } catch {
+      // ignore corrupted cache
+    }
+    return CARTA_PUBLICA;
+  });
+
+  const { config, categorias, productos } = catalogo;
+  const [liveFestividad, setLiveFestividad] = useState<FestividadPublica | null>(null);
+  const lastSyncAttemptRef = useRef<number>(0);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const syncCatalogo = async () => {
+      lastSyncAttemptRef.current = Date.now();
+      const result = await fetchLivePublicCatalogo(2800);
+      if (cancelled || !result) return;
+
+      setCatalogo(result.payload);
+      if (result.festividadActual !== undefined) {
+        setLiveFestividad(result.festividadActual);
+      }
+
+      try {
+        localStorage.setItem(
+          CACHE_KEY_CATALOGO,
+          JSON.stringify({ ...result.payload, syncedAt: result.syncedAt })
+        );
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    void syncCatalogo();
+
+    const handleResumeSync = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastSyncAttemptRef.current < 60_000) return;
+      void syncCatalogo();
+    };
+
+    window.addEventListener('focus', handleResumeSync);
+    document.addEventListener('visibilitychange', handleResumeSync);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('focus', handleResumeSync);
+      document.removeEventListener('visibilitychange', handleResumeSync);
+    };
+  }, []);
 
   // ── 2. Estado del Local y Festividad (recalculado cada 60s en hora de Perú) ──
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
@@ -83,8 +167,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   const estadoLocal = useMemo(() => getEstadoLocalLima(config, currentTime), [config, currentTime]);
   const festividadActual = useMemo<FestividadPublica | null>(
-    () => obtenerFestividadPublicaPeru(currentTime),
-    [currentTime]
+    () => liveFestividad ?? obtenerFestividadPublicaPeru(currentTime),
+    [liveFestividad, currentTime]
   );
 
   // ── 3. Carrito y Modalidad ──
@@ -107,6 +191,28 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [mesaNumeroWeb, setMesaNumeroWeb] = useState('Mesa 1');
   const [serviceError, setServiceError] = useState('');
   const serviceInputRef = useRef<HTMLInputElement>(null);
+  const [deliveryCoords, setDeliveryCoords] = useState<DeliveryLatLng | null>(null);
+  const [locationError, setLocationError] = useState('');
+
+  const deliveryConfig = useMemo(
+    () => normalizeDeliveryZonasConfig(config.delivery_zonas_config),
+    [config.delivery_zonas_config]
+  );
+
+  const deliveryQuote = useMemo(
+    () =>
+      orderMode === 'DELIVERY' && deliveryConfig.activo && deliveryCoords
+        ? evaluateDeliveryLocation(deliveryCoords, deliveryConfig)
+        : null,
+    [orderMode, deliveryConfig, deliveryCoords]
+  );
+
+  const handleChangeDeliveryCoords = useCallback((next: DeliveryLatLng | null) => {
+    setDeliveryCoords(next);
+    if (next) {
+      setLocationError('');
+    }
+  }, []);
 
   const activeServiceType: TipoServicio =
     orderMode === 'DELIVERY' ? 'DELIVERY' : orderMode === 'RECOJO' ? 'TAKEAWAY' : 'LOCAL';
@@ -475,9 +581,25 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       {
         tipoServicio: activeServiceType,
         detalleServicio: activeServiceDetail || undefined,
+        ...(orderMode === 'DELIVERY' && deliveryQuote
+          ? {
+              costoEnvio:
+                deliveryQuote.modalidad === 'LOCAL'
+                  ? deliveryQuote.costoEnvio
+                  : 0,
+              repartidorTipo: deliveryQuote.modalidad,
+            }
+          : {}),
       }
     );
-  }, [cart, notasCocinaGeneral, activeServiceType, activeServiceDetail]);
+  }, [
+    cart,
+    notasCocinaGeneral,
+    activeServiceType,
+    activeServiceDetail,
+    orderMode,
+    deliveryQuote,
+  ]);
 
   const handleCopyCode = async () => {
     if (!umashiFastCode || cart.length === 0) return;
@@ -506,13 +628,42 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       return;
     }
 
+    if (
+      orderMode === 'DELIVERY' &&
+      deliveryConfig.activo &&
+      deliveryConfig.requerir_ubicacion_mapa &&
+      !deliveryCoords
+    ) {
+      setLocationError(
+        'Sin acceso a tu ubicación no podemos calcular el delivery ni procesar tu pedido. Pulsa "Permitir acceso a mi ubicación".'
+      );
+      return;
+    }
+
     const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
     const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
 
     const modalidadLines: string[] = [];
     if (orderMode === 'DELIVERY') {
-      modalidadLines.push(`*Modalidad:* Delivery a Domicilio`);
-      modalidadLines.push(`*Dirección:* ${activeServiceDetail}`);
+      if (deliveryCoords && deliveryQuote) {
+        modalidadLines.push(
+          `*Modalidad:* ${
+            deliveryQuote.modalidad === 'LOCAL'
+              ? 'Delivery a Domicilio (Repartidor Local)'
+              : 'Delivery vía InDrive'
+          }`
+        );
+        modalidadLines.push(`*Dirección:* ${activeServiceDetail}`);
+        modalidadLines.push(
+          `*Zona / Distancia:* ${deliveryQuote.zonaNombre} (${deliveryQuote.distanciaKm} km)`
+        );
+        modalidadLines.push(
+          `*Ubicación Google Maps:* ${buildGoogleMapsUrl(deliveryCoords)}`
+        );
+      } else {
+        modalidadLines.push(`*Modalidad:* Delivery a Domicilio`);
+        modalidadLines.push(`*Dirección:* ${activeServiceDetail}`);
+      }
     } else if (orderMode === 'RECOJO') {
       modalidadLines.push(`*Modalidad:* Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`);
       modalidadLines.push(`*Quién recoge:* ${activeServiceDetail}`);
@@ -521,12 +672,26 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       modalidadLines.push(`*Mesa:* ${activeServiceDetail}`);
     }
 
-    const costoEnvioStr =
-      orderMode === 'DELIVERY'
-        ? 'POR CONFIRMAR'
-        : orderMode === 'RECOJO'
-        ? 'S/ 0.00 (Recojo en local)'
-        : 'S/ 0.00 (Consumo en mesa)';
+    const hasDeliveryQuote = orderMode === 'DELIVERY' && deliveryCoords && deliveryQuote;
+    const costoEnvioStr = hasDeliveryQuote
+      ? deliveryQuote.modalidad === 'LOCAL'
+        ? `S/ ${(deliveryQuote.costoEnvio ?? 0).toFixed(2)}`
+        : 'VÍA INDRIVE (Por confirmar)'
+      : orderMode === 'DELIVERY'
+      ? 'POR CONFIRMAR'
+      : orderMode === 'RECOJO'
+      ? 'S/ 0.00 (Recojo en local)'
+      : 'S/ 0.00 (Consumo en mesa)';
+
+    const shippingCostValue =
+      hasDeliveryQuote && deliveryQuote.modalidad === 'LOCAL' && deliveryQuote.costoEnvio
+        ? deliveryQuote.costoEnvio
+        : 0;
+    const totalEstimadoValue = subtotalCart + shippingCostValue;
+    const totalEstimadoSuffix =
+      hasDeliveryQuote && deliveryQuote.modalidad === 'INDRIVE'
+        ? ' (+ envío InDrive)'
+        : '';
 
     const lines: string[] = [
       `*NUEVO PEDIDO - UMASHI MAKIBAR* 🍣🔥`,
@@ -554,7 +719,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     if (notasCocinaGeneral.trim()) lines.push(`*Notas para cocina:* ${notasCocinaGeneral.trim()}`);
     lines.push(`*Subtotal Productos:* S/ ${subtotalCart.toFixed(2)}`);
     lines.push(`*Costo de Envío:* ${costoEnvioStr}`);
-    lines.push(`*TOTAL ESTIMADO:* S/ ${subtotalCart.toFixed(2)}`);
+    lines.push(`*TOTAL ESTIMADO:* S/ ${totalEstimadoValue.toFixed(2)}${totalEstimadoSuffix}`);
     lines.push(`*Medio de pago:* Solo Yape (no Plin), Tarjeta o Efectivo`);
     lines.push(``);
     lines.push(`_Hola Umashi, envío mi pedido con mi código rápido para atención inmediata._`);
@@ -769,6 +934,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         onEditCartItem={handleEditCartItem}
         config={config}
         estadoLocal={estadoLocal}
+        deliveryConfig={deliveryConfig}
+        deliveryCoords={deliveryCoords}
+        onChangeDeliveryCoords={handleChangeDeliveryCoords}
+        deliveryQuote={deliveryQuote}
+        locationError={locationError}
       />
 
       {/* Modal de Reservas y Eventos */}

@@ -1,4 +1,5 @@
 import type { ConfiguracionWeb, Producto } from '../types/landing';
+import { DEFAULT_DELIVERY_ZONAS_CONFIG } from '../utils/deliveryZones';
 
 export const UMASHI_IMAGES = {
   logo: '/umashi-app-icon-192.png',
@@ -109,6 +110,7 @@ export const DEFAULT_CONFIG_WEB: ConfiguracionWeb = {
   hora_apertura: '19:00',
   hora_cierre: '23:15',
   web3forms_access_key: null,
+  delivery_zonas_config: DEFAULT_DELIVERY_ZONAS_CONFIG,
 };
 
 /**

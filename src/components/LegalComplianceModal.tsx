@@ -181,7 +181,9 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
     try {
       const { record, deliveryMethod } = await enviarLibroReclamaciones247(libroForm, config);
       setConstanciaLibro(record);
-      if (deliveryMethod === 'EMAIL_Y_CONSTANCIA') {
+      if (deliveryMethod === 'POS_Y_CONSTANCIA') {
+        toast.success(`¡Reclamación registrada en nuestro sistema oficial! Folio: ${record.codigo}`);
+      } else if (deliveryMethod === 'EMAIL_Y_CONSTANCIA') {
         toast.success(`¡Reclamación registrada y enviada formalmente! Folio: ${record.codigo}`);
       } else {
         toast.success(`¡Constancia oficial generada exitosamente! Folio: ${record.codigo}`);
@@ -233,7 +235,9 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
     try {
       const { record, deliveryMethod } = await enviarSolicitudArco247(arcoForm, config);
       setConstanciaArco(record);
-      if (deliveryMethod === 'EMAIL_Y_CONSTANCIA') {
+      if (deliveryMethod === 'POS_Y_CONSTANCIA') {
+        toast.success(`¡Solicitud ARCO registrada en nuestro sistema oficial! Folio: ${record.codigo}`);
+      } else if (deliveryMethod === 'EMAIL_Y_CONSTANCIA') {
         toast.success(`¡Solicitud ARCO registrada y enviada formalmente! Folio: ${record.codigo}`);
       } else {
         toast.success(`¡Constancia ARCO generada exitosamente! Folio: ${record.codigo}`);

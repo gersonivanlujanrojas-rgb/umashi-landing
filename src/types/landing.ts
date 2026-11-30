@@ -46,6 +46,40 @@ export interface Producto {
   opciones?: OpcionProducto[];
 }
 
+export interface DeliveryLatLng {
+  lat: number;
+  lng: number;
+}
+
+export interface DeliveryZona {
+  id: string;
+  nombre: string;
+  tipo: 'LOCAL' | 'INDRIVE';
+  precio: number;
+  color: string;
+  activo: boolean;
+  poligono: DeliveryLatLng[];
+}
+
+export interface DeliveryZonasConfig {
+  activo: boolean;
+  requerir_ubicacion_mapa: boolean;
+  local_coords: DeliveryLatLng;
+  distancia_indrive_km: number | null;
+  nota_indrive: string;
+  zonas: DeliveryZona[];
+}
+
+export interface DeliveryQuoteResult {
+  modalidad: 'LOCAL' | 'INDRIVE';
+  costoEnvio: number | null;
+  zonaId: string | null;
+  zonaNombre: string;
+  distanciaKm: number;
+  mensaje: string;
+  motivoIndrive?: 'DISTANCIA' | 'ZONA_INDRIVE' | 'FUERA_DE_ZONAS';
+}
+
 export interface ConfiguracionWeb {
   id?: number;
   abierto_manual: boolean | null;
@@ -69,6 +103,7 @@ export interface ConfiguracionWeb {
   hora_apertura?: string | null;
   hora_cierre?: string | null;
   web3forms_access_key?: string | null;
+  delivery_zonas_config?: DeliveryZonasConfig | null;
 }
 
 export type TipoServicio = 'LOCAL' | 'TAKEAWAY' | 'DELIVERY';

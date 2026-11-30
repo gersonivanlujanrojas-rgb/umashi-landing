@@ -4,10 +4,11 @@ import type {
   CreateLibroReclamacionPayload,
   CreateDerechosArcoPayload,
 } from '../types/landing';
+import { postLiveLegalRecord } from './publicApi';
 
 const STORAGE_KEY_LEGAL = 'umashi_legal_constancias_v1';
 
-export type DeliveryMethod = 'LOCAL_CONSTANCIA' | 'EMAIL_Y_CONSTANCIA';
+export type DeliveryMethod = 'POS_Y_CONSTANCIA' | 'EMAIL_Y_CONSTANCIA' | 'LOCAL_CONSTANCIA';
 
 export interface LegalStandaloneResult {
   record: LegalRecord;
@@ -174,12 +175,44 @@ async function intentarEnvioWeb3Forms(record: LegalRecord, config: Configuracion
 }
 
 /**
- * Envío 100% Standalone 24/7 de Libro de Reclamaciones
+ * Envío Híbrido (POS en vivo + Respaldo Standalone 24/7) de Libro de Reclamaciones
  */
 export async function enviarLibroReclamaciones247(
   payload: CreateLibroReclamacionPayload,
   config: ConfiguracionWeb
 ): Promise<LegalStandaloneResult> {
+  const montoSanitizado =
+    payload.monto_reclamado != null && !Number.isNaN(Number(payload.monto_reclamado))
+      ? Number(payload.monto_reclamado)
+      : null;
+
+  const cleanBody: Record<string, unknown> = {
+    tipo_reclamacion: payload.tipo_reclamacion,
+    nombres_completos: payload.nombres_completos.trim(),
+    tipo_documento: payload.tipo_documento,
+    numero_documento: payload.numero_documento.trim(),
+    domicilio: payload.domicilio.trim(),
+    correo: payload.correo.trim(),
+    telefono: payload.telefono.trim(),
+    es_menor_edad: Boolean(payload.es_menor_edad),
+    apoderado_nombre: payload.apoderado_nombre?.trim() || null,
+    apoderado_documento: payload.apoderado_documento?.trim() || null,
+    tipo_bien: payload.tipo_bien,
+    monto_reclamado: montoSanitizado,
+    descripcion_bien: payload.descripcion_bien.trim(),
+    detalle: payload.detalle.trim(),
+    pedido_consumidor: payload.pedido_consumidor.trim(),
+  };
+
+  const liveResult = await postLiveLegalRecord('/api/public/libro-reclamaciones', cleanBody, 4000);
+  if (liveResult.status === 'validation_error') {
+    throw new Error(liveResult.message);
+  }
+  if (liveResult.status === 'ok') {
+    guardarEnLocalStorage(liveResult.record);
+    return { record: liveResult.record, deliveryMethod: 'POS_Y_CONSTANCIA' };
+  }
+
   const { isoString, ymd } = getFechaPeru();
   const fechaLimite = calcularFechaLimite15DiasHabiles();
   const codigo = `LR-${ymd}-${getRandom4()}`;
@@ -199,7 +232,7 @@ export async function enviarLibroReclamaciones247(
     apoderado_nombre: payload.apoderado_nombre?.trim() || null,
     apoderado_documento: payload.apoderado_documento?.trim() || null,
     tipo_bien: payload.tipo_bien,
-    monto_reclamado: payload.monto_reclamado != null ? Number(payload.monto_reclamado) : null,
+    monto_reclamado: montoSanitizado,
     descripcion_bien: payload.descripcion_bien.trim(),
     detalle: payload.detalle.trim(),
     pedido_consumidor: payload.pedido_consumidor.trim(),
@@ -220,12 +253,37 @@ export async function enviarLibroReclamaciones247(
 }
 
 /**
- * Envío 100% Standalone 24/7 de Derechos ARCO
+ * Envío Híbrido (POS en vivo + Respaldo Standalone 24/7) de Derechos ARCO
  */
 export async function enviarSolicitudArco247(
   payload: CreateDerechosArcoPayload,
   config: ConfiguracionWeb
 ): Promise<LegalStandaloneResult> {
+  const cleanBody: Record<string, unknown> = {
+    tipo_reclamacion: payload.tipo_reclamacion,
+    nombres_completos: payload.nombres_completos.trim(),
+    tipo_documento: payload.tipo_documento,
+    numero_documento: payload.numero_documento.trim(),
+    domicilio: payload.domicilio.trim(),
+    correo: payload.correo.trim(),
+    telefono: payload.telefono.trim(),
+    es_menor_edad: Boolean(payload.es_menor_edad),
+    apoderado_nombre: payload.apoderado_nombre?.trim() || null,
+    apoderado_documento: payload.apoderado_documento?.trim() || null,
+    es_representante_legal: Boolean(payload.es_representante_legal),
+    detalle: payload.detalle.trim(),
+    pedido_consumidor: payload.pedido_consumidor.trim(),
+  };
+
+  const liveResult = await postLiveLegalRecord('/api/public/derechos-arco', cleanBody, 4000);
+  if (liveResult.status === 'validation_error') {
+    throw new Error(liveResult.message);
+  }
+  if (liveResult.status === 'ok') {
+    guardarEnLocalStorage(liveResult.record);
+    return { record: liveResult.record, deliveryMethod: 'POS_Y_CONSTANCIA' };
+  }
+
   const { isoString, ymd } = getFechaPeru();
   const fechaLimite = calcularFechaLimite15DiasHabiles();
   const codigo = `ARCO-${ymd}-${getRandom4()}`;

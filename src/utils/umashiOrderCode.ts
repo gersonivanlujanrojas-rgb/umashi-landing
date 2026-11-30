@@ -3,6 +3,8 @@ import type { Producto, TipoServicio } from '../types/landing';
 export interface UmashiOrderMeta {
   tipoServicio?: TipoServicio; // 'DELIVERY' | 'TAKEAWAY' | 'LOCAL'
   detalleServicio?: string; // Dirección (Delivery), Quién recoge (Takeaway), Mesa N° / ref (Local)
+  costoEnvio?: number | null;
+  repartidorTipo?: 'LOCAL' | 'INDRIVE';
 }
 
 export interface UmashiCartItemInput {
@@ -29,6 +31,8 @@ export interface DecodedUmashiOrder {
   warnings: string[];
   tipoServicio?: TipoServicio;
   detalleServicio?: string;
+  costoEnvio?: number | null;
+  repartidorTipo?: 'LOCAL' | 'INDRIVE';
 }
 
 function toBase64UrlUtf8(str: string): string {
@@ -111,7 +115,18 @@ export function encodeUmashiOrderCode(
   else if (meta?.tipoServicio === 'LOCAL') sCode = 'M';
 
   const cleanDetalle = meta?.detalleServicio ? meta.detalleServicio.trim().slice(0, 140) : undefined;
-  const hasMeta = Boolean(sCode || cleanDetalle);
+  const rCode: 'L' | 'I' | undefined =
+    meta?.repartidorTipo === 'LOCAL'
+      ? 'L'
+      : meta?.repartidorTipo === 'INDRIVE'
+      ? 'I'
+      : undefined;
+  const eVal =
+    typeof meta?.costoEnvio === 'number' && Number.isFinite(meta.costoEnvio) && meta.costoEnvio >= 0
+      ? Math.round(meta.costoEnvio * 100) / 100
+      : undefined;
+
+  const hasMeta = Boolean(sCode || cleanDetalle || rCode || eVal !== undefined);
 
   if (cleanGeneralNote || hasItemNotes || hasMeta) {
     const payload: {
@@ -119,11 +134,15 @@ export function encodeUmashiOrderCode(
       i?: Record<number, string>;
       s?: 'D' | 'R' | 'M';
       d?: string;
+      e?: number;
+      r?: 'L' | 'I';
     } = {};
     if (cleanGeneralNote) payload.g = cleanGeneralNote;
     if (hasItemNotes) payload.i = itemNotes;
     if (sCode) payload.s = sCode;
     if (cleanDetalle) payload.d = cleanDetalle;
+    if (eVal !== undefined) payload.e = eVal;
+    if (rCode) payload.r = rCode;
 
     const encodedPayload = toBase64UrlUtf8(JSON.stringify(payload));
     if (encodedPayload) {
@@ -169,6 +188,8 @@ export function decodeUmashiOrderCode(
   let itemNotesMap: Record<number, string> = {};
   let tipoServicio: TipoServicio | undefined;
   let detalleServicio: string | undefined;
+  let costoEnvio: number | null | undefined;
+  let repartidorTipo: 'LOCAL' | 'INDRIVE' | undefined;
 
   if (notesSegment) {
     const jsonStr = fromBase64UrlUtf8(notesSegment);
@@ -190,6 +211,14 @@ export function decodeUmashiOrderCode(
         }
         if (typeof parsed?.d === 'string' && parsed.d.trim()) {
           detalleServicio = parsed.d.trim();
+        }
+        if (typeof parsed?.e === 'number' && Number.isFinite(parsed.e) && parsed.e >= 0) {
+          costoEnvio = Math.round(parsed.e * 100) / 100;
+        }
+        if (parsed?.r === 'L') {
+          repartidorTipo = 'LOCAL';
+        } else if (parsed?.r === 'I') {
+          repartidorTipo = 'INDRIVE';
         }
       } catch {
         // Ignorar si la nota no pudo decodificarse
@@ -266,5 +295,7 @@ export function decodeUmashiOrderCode(
     warnings,
     tipoServicio,
     detalleServicio,
+    ...(costoEnvio !== undefined ? { costoEnvio } : {}),
+    ...(repartidorTipo !== undefined ? { repartidorTipo } : {}),
   };
 }

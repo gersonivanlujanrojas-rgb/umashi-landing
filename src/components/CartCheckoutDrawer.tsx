@@ -1,7 +1,13 @@
 import React from 'react';
-import type { ConfiguracionWeb } from '../types/landing';
+import type {
+  ConfiguracionWeb,
+  DeliveryLatLng,
+  DeliveryQuoteResult,
+  DeliveryZonasConfig,
+} from '../types/landing';
 import type { WebCartItem, OrderMode, EstadoLocalLima } from './cartaTypes';
 import { getChoiceGroups } from './cartaUtils';
+import { CustomerLocationMapPicker } from './CustomerLocationMapPicker';
 
 export interface CartCheckoutDrawerProps {
   isOpen: boolean;
@@ -31,6 +37,11 @@ export interface CartCheckoutDrawerProps {
   onEditCartItem: (item: WebCartItem) => void;
   config: ConfiguracionWeb;
   estadoLocal: EstadoLocalLima;
+  deliveryConfig: DeliveryZonasConfig;
+  deliveryCoords: DeliveryLatLng | null;
+  onChangeDeliveryCoords: (coords: DeliveryLatLng | null) => void;
+  deliveryQuote: DeliveryQuoteResult | null;
+  locationError: string;
 }
 
 export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
@@ -61,10 +72,32 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   onEditCartItem,
   config,
   estadoLocal,
+  deliveryConfig,
+  deliveryCoords,
+  onChangeDeliveryCoords,
+  deliveryQuote,
+  locationError,
 }) => {
   if (!isOpen) return null;
 
   const tiempoEntrega = config.tiempo_entrega_texto || '25 - 35 min';
+  const shippingAmount =
+    orderMode === 'DELIVERY' &&
+    deliveryConfig.activo &&
+    deliveryQuote?.modalidad === 'LOCAL' &&
+    deliveryQuote.costoEnvio != null
+      ? deliveryQuote.costoEnvio
+      : 0;
+  const estimatedTotal = subtotalCart + shippingAmount;
+  const isIndriveMode =
+    orderMode === 'DELIVERY' &&
+    deliveryConfig.activo &&
+    deliveryQuote?.modalidad === 'INDRIVE';
+  const isMissingRequiredLocation =
+    orderMode === 'DELIVERY' &&
+    deliveryConfig.activo &&
+    deliveryConfig.requerir_ubicacion_mapa &&
+    !deliveryCoords;
 
   return (
     <>
@@ -319,33 +352,57 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 {/* Detalle según modalidad */}
                 <div key={orderMode} className="nikkei-soft-reveal">
                   {orderMode === 'DELIVERY' && (
-                    <div className="flex flex-col gap-1.5 pt-0.5">
-                      <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">
-                          Dirección y referencia <span className="text-[#D91A2A]">*</span>
-                        </label>
-                        <span className="text-[10px] text-[#E2C285] font-medium">
-                          Tiempo aprox: {tiempoEntrega}
-                        </span>
+                    <div className="flex flex-col gap-2.5 pt-0.5">
+                      <div className="flex flex-col gap-1.5">
+                        <div className="flex items-center justify-between">
+                          <label className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider">
+                            1. Dirección y referencia (para cocina){' '}
+                            <span className="text-[#D91A2A]">*</span>
+                          </label>
+                          <span className="text-[10px] text-[#E2C285] font-medium">
+                            Tiempo aprox: {tiempoEntrega}
+                          </span>
+                        </div>
+                        <input
+                          ref={serviceInputRef}
+                          type="text"
+                          value={deliveryAddress}
+                          onChange={(e) => {
+                            setDeliveryAddress(e.target.value);
+                            if (serviceError) setServiceError('');
+                          }}
+                          placeholder="Ej: Calle Gamarra 358 / Frente al parque..."
+                          className={`w-full bg-[#09090B] border text-zinc-200 text-[13px] px-3 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors ${
+                            serviceError ? 'border-[#D91A2A]' : 'border-white/[0.08] focus:border-white/[0.25]'
+                          }`}
+                        />
+                        {serviceError && (
+                          <span className="text-red-400 text-[11px] font-medium flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[13px]">error</span>
+                            <span>{serviceError}</span>
+                          </span>
+                        )}
                       </div>
-                      <input
-                        ref={serviceInputRef}
-                        type="text"
-                        value={deliveryAddress}
-                        onChange={(e) => {
-                          setDeliveryAddress(e.target.value);
-                          if (serviceError) setServiceError('');
-                        }}
-                        placeholder="Ej: Calle Gamarra 358 / Frente al parque..."
-                        className={`w-full bg-[#09090B] border text-zinc-200 text-[13px] px-3 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors ${
-                          serviceError ? 'border-[#D91A2A]' : 'border-white/[0.08] focus:border-white/[0.25]'
-                        }`}
-                      />
-                      {serviceError && (
-                        <span className="text-red-400 text-[11px] font-medium flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px]">error</span>
-                          <span>{serviceError}</span>
-                        </span>
+
+                      {deliveryConfig.activo && (
+                        <div className="flex flex-col gap-1.5 pt-2 border-t border-white/[0.06]">
+                          <label className="text-[11px] font-semibold text-zinc-300 uppercase tracking-wider flex items-center justify-between">
+                            <span>
+                              2. Acceso a tu ubicación (obligatorio){' '}
+                              <span className="text-[#D91A2A]">*</span>
+                            </span>
+                            <span className="text-[10px] text-zinc-500 font-normal lowercase">
+                              tarifa automática
+                            </span>
+                          </label>
+                          <CustomerLocationMapPicker
+                            deliveryConfig={deliveryConfig}
+                            coords={deliveryCoords}
+                            onChangeCoords={onChangeDeliveryCoords}
+                            quote={deliveryQuote}
+                            error={locationError}
+                          />
+                        </div>
                       )}
                     </div>
                   )}
@@ -502,32 +559,73 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 </div>
                 <div className="flex items-center justify-between text-[12px] text-zinc-400">
                   <span>Costo de Envío</span>
-                  <span className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider">
-                    {orderMode === 'DELIVERY' ? 'POR CONFIRMAR' : 'GRATIS'}
-                  </span>
+                  {orderMode !== 'DELIVERY' ? (
+                    <span className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider">
+                      GRATIS
+                    </span>
+                  ) : !deliveryConfig.activo ? (
+                    <span className="text-[11px] text-emerald-400 font-semibold uppercase tracking-wider">
+                      POR CONFIRMAR
+                    </span>
+                  ) : !deliveryCoords || !deliveryQuote ? (
+                    <span className="text-[11px] text-amber-400 font-semibold uppercase tracking-wider">
+                      {deliveryConfig.requerir_ubicacion_mapa
+                        ? 'REQUIERE UBICACIÓN'
+                        : 'POR CONFIRMAR'}
+                    </span>
+                  ) : deliveryQuote.modalidad === 'LOCAL' ? (
+                    <span className="tabular-nums text-[13px] text-emerald-400 font-semibold">
+                      S/ {(deliveryQuote.costoEnvio ?? 0).toFixed(2)}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-amber-400 font-semibold uppercase tracking-wider text-right">
+                      VÍA INDRIVE (Por confirmar)
+                    </span>
+                  )}
                 </div>
                 <div className="w-full h-px bg-white/[0.08] my-1" />
                 <div className="flex items-end justify-between">
                   <span className="text-[12px] uppercase tracking-wider text-zinc-400 font-semibold">
                     Total Estimado
                   </span>
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[16px] text-zinc-400 font-medium">
-                      S/
-                    </span>
-                    <span className="tabular-nums text-[28px] text-[#E2C285] font-bold leading-none">
-                      {subtotalCart.toFixed(2)}
-                    </span>
+                  <div className="flex flex-col items-end">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-[16px] text-zinc-400 font-medium">
+                        S/
+                      </span>
+                      <span className="tabular-nums text-[28px] text-[#E2C285] font-bold leading-none">
+                        {estimatedTotal.toFixed(2)}
+                      </span>
+                    </div>
+                    {isIndriveMode && (
+                      <span className="text-[10px] text-amber-300 font-medium mt-1">
+                        (+ envío InDrive)
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
 
               {/* BOTÓN WHATSAPP */}
               <div className="pb-6 flex flex-col gap-2">
+                {isMissingRequiredLocation && (
+                  <div className="px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11.5px] leading-relaxed flex items-start gap-2">
+                    <span className="material-symbols-outlined text-[16px] text-amber-400 shrink-0 mt-0.5">
+                      warning
+                    </span>
+                    <span>
+                      Sin acceso a tu ubicación tu pedido Delivery no puede procesarse. Comparte tu ubicación arriba para calcular el monto de envío.
+                    </span>
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={onSendWhatsApp}
-                  className="w-full py-4 px-4 rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white flex items-center justify-center gap-2 shadow-[0_6px_24px_rgba(217,26,42,0.4)] active:scale-[0.99] transition-all cursor-pointer"
+                  className={`w-full py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    isMissingRequiredLocation
+                      ? 'bg-zinc-800 text-zinc-400 border border-white/10'
+                      : 'bg-[#D91A2A] hover:bg-[#B91C1C] text-white shadow-[0_6px_24px_rgba(217,26,42,0.4)] active:scale-[0.99]'
+                  }`}
                 >
                   <svg aria-hidden="true" className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
                     <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.42 0-2.82-.37-4.06-1.07l-.29-.17-3.12.82.83-3.04-.19-.3a8.21 8.21 0 0 1-1.26-4.48c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.35-.77-1.85c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.12.17 1.78 2.72 4.31 3.81.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.29z" />
