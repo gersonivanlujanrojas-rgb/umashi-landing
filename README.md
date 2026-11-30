@@ -1,25 +1,23 @@
-# Umashi Makibar — Carta Online & Landing 24/7 (Standalone)
+# Umashi Makibar — Carta Online & Landing Híbrida 24/7
 
-Repositorio estático, ultraligero e independiente de la Carta Online y presencia institucional de **Umashi Makibar** (Salaverry, Perú). Diseñado con arquitectura Jamstack editorial (AKARI × Maido), cero dependencias del servidor POS y operatividad 24/7 de alta resiliencia.
+Landing page y Carta Online de producción de **Umashi Makibar** (`umashimakibar.com`, Salaverry — Perú). Diseñada con estética editorial Nikkei (AKARI × Maido) sobre arquitectura **Híbrida 24/7 (Sincronización en vivo + Respaldo Estático)** desplegada en Cloudflare Pages.
 
 ---
 
 ## 🚀 Características Principales
 
-1. **Cero Conexión al Servidor POS (100% Standalone 24/7):**
-   - No depende de APIs backend ni sockets del sistema operativo del restaurante.
-   - Si el POS se apaga, reinicia o desconecta, la carta y los pedidos siguen funcionando de forma ininterrumpida.
-2. **Fuente Única de Datos Estática:**
-   - Lee directamente el catálogo estructurado desde `src/data/cartaPublica.json` con optimizador automático de imágenes fallback en `src/data/cartaPublicaLoader.ts`.
-3. **Módulo Legal & Libro de Reclamaciones 24/7:**
-   - Cumplimiento estricto de la Ley N° 29571, D.S. 011-2011-PCM y Ley N° 31435 (plazo legal máximo de 15 días hábiles improrrogables).
-   - Generación de folios oficiales numerados (`LR-YYYYMMDD-XXXX` y `ARCO-YYYYMMDD-XXXX`).
-   - Envío serverless vía Web3Forms (si está configurada la llave de acceso) + respaldo automático en `localStorage`.
-   - Generador y descarga instantánea de constancia en archivo `.html` interactivo e imprimible, envío por correo (`mailto:`) y envío por WhatsApp.
-4. **Checkout por WhatsApp con Código Rápido (`UMA-...`):**
-   - Generador de código compacto para atención express en caja o salón.
-   - Soporte para modalidades Delivery, Recojo en local y Consumo en mesa.
-   - Cálculo dinámico de horario de atención oficial de Lima (America/Lima) y festividades peruanas.
+1. **Arquitectura Híbrida 24/7 (Alta Disponibilidad):**
+   - Abre al instante desde el catálogo estático (`src/data/cartaPublica.json`) + caché local, garantizando disponibilidad 24/7 sin errores `502`.
+   - Sincroniza automáticamente en segundo plano con la API pública del sistema POS cuando está en línea para reflejar precios, platos, banners y horarios en tiempo real.
+2. **Cálculo Automático de Delivery por Zonas GPS:**
+   - Solicita geolocalización nativa del navegador (`Permissions-Policy: geolocation=(self)`) para evaluar polígonos tarifarios (Ray Casting + Haversine) y asignar tarifa local o ruta InDrive automáticamente.
+3. **Módulo Legal & Libro de Reclamaciones (Perú):**
+   - Cumplimiento de la Ley N° 29571, D.S. 011-2011-PCM y Ley N° 31435 (plazo legal de 15 días hábiles) + Derechos ARCO (Ley N° 29733).
+   - Registro directo al buzón oficial del POS cuando está en línea, con respaldo automático 24/7 (folio oficial, constancia HTML saneada imprimible, Web3Forms y WhatsApp).
+4. **Checkout Express por WhatsApp (`UMA-...`):**
+   - Generador de código compacto con detalle del pedido, tarifa de delivery y enlace directo a Google Maps para recepción inmediata en caja y cocina.
+5. **Seguridad y Hardening Frontend:**
+   - Cero credenciales o llaves privadas en el repositorio, cabeceras de seguridad en `public/_headers` (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`) y `0` vulnerabilidades en dependencias de producción (`npm audit`).
 
 ---
 
