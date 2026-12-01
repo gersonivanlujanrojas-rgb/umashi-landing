@@ -809,11 +809,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
               : 'Delivery vía InDrive'
           }`
         );
-        modalidadLines.push(`Dirección: ${activeServiceDetail}`);
+        modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
         modalidadLines.push(`Ubicación Google Maps: ${buildGoogleMapsUrl(deliveryCoords)}`);
       } else {
         modalidadLines.push(`Modalidad: Delivery a Domicilio`);
-        modalidadLines.push(`Dirección: ${activeServiceDetail}`);
+        modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
       }
     } else if (orderMode === 'RECOJO') {
       modalidadLines.push(
