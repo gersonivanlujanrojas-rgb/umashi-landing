@@ -63,10 +63,26 @@ function fromBase64UrlUtf8(b64url: string): string {
   }
 }
 
+function sanitizeControlSeparators(str: string): string {
+  return str.replace(/[\u001e\u001f]/g, ' ');
+}
+
+function appendFixedSabores(producto: Producto, sabores: string[]): void {
+  if (!Array.isArray(producto.opciones)) return;
+  for (const op of producto.opciones) {
+    if (op.es_fijo && op.producto_nombre) {
+      const fixedCount = Math.max(1, Number(op.cantidad_max) || 1);
+      for (let k = 0; k < fixedCount; k++) {
+        sabores.push(op.producto_nombre);
+      }
+    }
+  }
+}
+
 /**
- * Genera el código compacto de pedido Umashi:
- * Formato: UMA-<prodId>.<qty>.<saborId>x<cant>_<saborId2>x<cant2>-<prodId2>.<qty>~N<base64>
- * Ejemplo: UMA-570.1.544x2_547x1-565.1.586x1_588x1-623.1
+ * Genera el código ultracompacto de pedido Umashi (formato UMA2-):
+ * Formato: UMA2-<pid_b36>[:<qty_b36>][.<sid1_b36>[:<cnt1_b36>],<sid2_b36>...]-...[/<flags>][/<textB64>]
+ * Si no hay flags de servicio pero sí texto, usa //<textB64>.
  */
 export function encodeUmashiOrderCode(
   items: UmashiCartItemInput[],
@@ -82,6 +98,9 @@ export function encodeUmashiOrderCode(
     const pid = Math.max(0, Math.floor(Number(item.producto_id) || 0));
     const qty = Math.max(1, Math.floor(Number(item.cantidad) || 1));
 
+    const pidB36 = pid.toString(36);
+    const header = qty === 1 ? pidB36 : `${pidB36}:${qty.toString(36)}`;
+
     const flavorParts: string[] = [];
     if (item.sabores_counts) {
       const entries = Object.entries(item.sabores_counts)
@@ -89,32 +108,25 @@ export function encodeUmashiOrderCode(
         .filter(([sid, count]) => sid > 0 && count > 0);
 
       for (const [sid, count] of entries) {
-        flavorParts.push(`${sid}x${count}`);
+        const sidB36 = sid.toString(36);
+        flavorParts.push(count === 1 ? sidB36 : `${sidB36}:${count.toString(36)}`);
       }
     }
 
-    if (flavorParts.length > 0) {
-      blocks.push(`${pid}.${qty}.${flavorParts.join('_')}`);
-    } else {
-      blocks.push(`${pid}.${qty}`);
-    }
+    blocks.push(flavorParts.length > 0 ? `${header}.${flavorParts.join(',')}` : header);
 
     if (item.observacion && item.observacion.trim()) {
-      itemNotes[index] = item.observacion.trim();
+      itemNotes[index] = sanitizeControlSeparators(item.observacion.trim());
     }
   });
 
-  let code = `UMA-${blocks.join('-')}`;
-
-  const cleanGeneralNote = notasCocina?.trim() || '';
-  const hasItemNotes = Object.keys(itemNotes).length > 0;
+  let code = `UMA2-${blocks.join('-')}`;
 
   let sCode: 'D' | 'R' | 'M' | undefined;
   if (meta?.tipoServicio === 'DELIVERY') sCode = 'D';
   else if (meta?.tipoServicio === 'TAKEAWAY') sCode = 'R';
   else if (meta?.tipoServicio === 'LOCAL') sCode = 'M';
 
-  const cleanDetalle = meta?.detalleServicio ? meta.detalleServicio.trim().slice(0, 140) : undefined;
   const rCode: 'L' | 'I' | undefined =
     meta?.repartidorTipo === 'LOCAL'
       ? 'L'
@@ -126,48 +138,194 @@ export function encodeUmashiOrderCode(
       ? Math.round(meta.costoEnvio * 100) / 100
       : undefined;
 
-  const hasMeta = Boolean(sCode || cleanDetalle || rCode || eVal !== undefined);
+  const flagsSegment = `${sCode || ''}${rCode || ''}${eVal !== undefined ? String(eVal) : ''}`;
 
-  if (cleanGeneralNote || hasItemNotes || hasMeta) {
-    const payload: {
-      g?: string;
-      i?: Record<number, string>;
-      s?: 'D' | 'R' | 'M';
-      d?: string;
-      e?: number;
-      r?: 'L' | 'I';
-    } = {};
-    if (cleanGeneralNote) payload.g = cleanGeneralNote;
-    if (hasItemNotes) payload.i = itemNotes;
-    if (sCode) payload.s = sCode;
-    if (cleanDetalle) payload.d = cleanDetalle;
-    if (eVal !== undefined) payload.e = eVal;
-    if (rCode) payload.r = rCode;
+  const cleanDetalle = meta?.detalleServicio
+    ? sanitizeControlSeparators(meta.detalleServicio.trim().slice(0, 140))
+    : '';
+  const cleanGeneralNote = notasCocina?.trim()
+    ? sanitizeControlSeparators(notasCocina.trim())
+    : '';
+  const itemNoteEntries = Object.entries(itemNotes);
+  const hasItemNotes = itemNoteEntries.length > 0;
+  const itemNotesStr = hasItemNotes
+    ? itemNoteEntries.map(([idx, note]) => `${idx}=${note}`).join('\u001e')
+    : '';
 
-    const encodedPayload = toBase64UrlUtf8(JSON.stringify(payload));
-    if (encodedPayload) {
-      code += `~N${encodedPayload}`;
-    }
+  let textB64 = '';
+  if (cleanDetalle || cleanGeneralNote || hasItemNotes) {
+    const rawText = [cleanDetalle, cleanGeneralNote, itemNotesStr]
+      .join('\u001f')
+      .replace(/\u001f+$/, '');
+    textB64 = toBase64UrlUtf8(rawText);
+  }
+
+  if (flagsSegment && textB64) {
+    code += `/${flagsSegment}/${textB64}`;
+  } else if (flagsSegment) {
+    code += `/${flagsSegment}`;
+  } else if (textB64) {
+    code += `//${textB64}`;
   }
 
   return code;
 }
 
 /**
- * Extrae el código UMA-... desde cualquier texto (incluso si pegan todo el mensaje de WhatsApp)
+ * Extrae el código UMA2-... o UMA-... desde cualquier texto (incluso si pegan todo el mensaje de WhatsApp)
  */
 export function extractUmashiCode(rawText: string): string | null {
   if (!rawText) return null;
-  const match = rawText.match(/UMA-[A-Za-z0-9._~-]+/i);
-  if (!match) return null;
-  const candidate = match[0].replace(/[.,;:!?)]+$/, '');
+
+  const v2Match = rawText.match(/UMA2-[0-9a-zA-Z.:,/_\-]+/i);
+  if (v2Match) {
+    const candidate = v2Match[0].replace(/[.,;:!?)]+$/, '');
+    if (/^UMA2-[0-9a-z]+/i.test(candidate)) {
+      return candidate;
+    }
+  }
+
+  const v1Match = rawText.match(/UMA-[A-Za-z0-9._~-]+/i);
+  if (!v1Match) return null;
+  const candidate = v1Match[0].replace(/[.,;:!?)]+$/, '');
   if (candidate.toUpperCase() === 'UMA-VACIO') return null;
   if (!/^UMA-\d+\.\d+/i.test(candidate)) return null;
   return candidate;
 }
 
+function decodeUmashiV2(
+  code: string,
+  productMap: Map<number, Producto>
+): DecodedUmashiOrder | null {
+  const withoutPrefix = code.replace(/^UMA2-/i, '');
+  const [itemsSegment = '', flagsSegment = '', textB64Segment = ''] = withoutPrefix.split('/');
+
+  let notasCocina: string | undefined;
+  let itemNotesMap: Record<number, string> = {};
+  let tipoServicio: TipoServicio | undefined;
+  let detalleServicio: string | undefined;
+  let costoEnvio: number | null | undefined;
+  let repartidorTipo: 'LOCAL' | 'INDRIVE' | undefined;
+
+  if (flagsSegment) {
+    const flagMatch = flagsSegment.match(/^([DRM])?([LI])?(\d+(?:\.\d+)?)?$/i);
+    if (flagMatch) {
+      const sChar = flagMatch[1]?.toUpperCase();
+      const rChar = flagMatch[2]?.toUpperCase();
+      const eStr = flagMatch[3];
+
+      if (sChar === 'D') tipoServicio = 'DELIVERY';
+      else if (sChar === 'R') tipoServicio = 'TAKEAWAY';
+      else if (sChar === 'M') tipoServicio = 'LOCAL';
+
+      if (rChar === 'L') repartidorTipo = 'LOCAL';
+      else if (rChar === 'I') repartidorTipo = 'INDRIVE';
+
+      if (eStr !== undefined) {
+        const parsedE = Number(eStr);
+        if (Number.isFinite(parsedE) && parsedE >= 0) {
+          costoEnvio = Math.round(parsedE * 100) / 100;
+        }
+      }
+    }
+  }
+
+  if (textB64Segment) {
+    const rawText = fromBase64UrlUtf8(textB64Segment);
+    if (rawText) {
+      const [detallePart = '', generalNotePart = '', itemNotesPart = ''] = rawText.split('\u001f');
+      if (detallePart.trim()) {
+        detalleServicio = detallePart.trim();
+      }
+      if (generalNotePart.trim()) {
+        notasCocina = generalNotePart.trim();
+      }
+      if (itemNotesPart) {
+        for (const entry of itemNotesPart.split('\u001e')) {
+          const eqIdx = entry.indexOf('=');
+          if (eqIdx > 0) {
+            const idx = Number(entry.slice(0, eqIdx));
+            const note = entry.slice(eqIdx + 1);
+            if (Number.isInteger(idx) && idx >= 0 && note) {
+              itemNotesMap[idx] = note;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const rawBlocks = itemsSegment.split('-').filter(Boolean);
+  const decodedItems: DecodedUmashiOrderItem[] = [];
+  const warnings: string[] = [];
+
+  rawBlocks.forEach((block, index) => {
+    const dotIdx = block.indexOf('.');
+    const headerPart = dotIdx >= 0 ? block.slice(0, dotIdx) : block;
+    const flavorsPart = dotIdx >= 0 ? block.slice(dotIdx + 1) : '';
+
+    const [pidStr, qtyStr] = headerPart.split(':');
+    if (!pidStr || !/^[0-9a-z]+$/i.test(pidStr)) return;
+    const prodId = parseInt(pidStr, 36);
+    if (!Number.isFinite(prodId) || prodId < 0) return;
+
+    const rawQty = qtyStr ? parseInt(qtyStr, 36) : 1;
+    const cantidad = Math.max(1, Math.min(99, Number.isFinite(rawQty) ? rawQty : 1));
+
+    const producto = productMap.get(prodId);
+    if (!producto) {
+      warnings.push(`Producto #${prodId} no encontrado en catálogo`);
+      return;
+    }
+
+    const sabores: string[] = [];
+    appendFixedSabores(producto, sabores);
+
+    if (flavorsPart) {
+      const flavorTokens = flavorsPart.split(',').filter(Boolean);
+      for (const token of flavorTokens) {
+        const [sidStr, cntStr] = token.split(':');
+        if (!sidStr || !/^[0-9a-z]+$/i.test(sidStr)) continue;
+        const sid = parseInt(sidStr, 36);
+        const rawCnt = cntStr ? parseInt(cntStr, 36) : 1;
+        const count = Math.max(1, Math.min(50, Number.isFinite(rawCnt) ? rawCnt : 1));
+        const flavorProd = productMap.get(sid);
+        if (flavorProd) {
+          for (let c = 0; c < count; c++) {
+            sabores.push(flavorProd.nombre);
+          }
+        } else {
+          warnings.push(`Sabor #${sid} no encontrado`);
+        }
+      }
+    }
+
+    const observacion = itemNotesMap[index];
+
+    decodedItems.push({
+      producto,
+      cantidad,
+      sabores,
+      observacion,
+    });
+  });
+
+  if (decodedItems.length === 0) return null;
+
+  return {
+    code,
+    items: decodedItems,
+    notasCocina,
+    warnings,
+    tipoServicio,
+    detalleServicio,
+    ...(costoEnvio !== undefined ? { costoEnvio } : {}),
+    ...(repartidorTipo !== undefined ? { repartidorTipo } : {}),
+  };
+}
+
 /**
- * Decodifica un código UMA-... contra el catálogo de productos
+ * Decodifica un código UMA2-... o UMA-... (legado v1) contra el catálogo de productos
  */
 export function decodeUmashiOrderCode(
   rawInput: string,
@@ -179,6 +337,10 @@ export function decodeUmashiOrderCode(
   const productMap = new Map<number, Producto>();
   for (const p of catalogo) {
     productMap.set(Number(p.id), p);
+  }
+
+  if (/^UMA2-/i.test(code)) {
+    return decodeUmashiV2(code, productMap);
   }
 
   const withoutPrefix = code.replace(/^UMA-/i, '');
@@ -245,20 +407,9 @@ export function decodeUmashiOrderCode(
     }
 
     const sabores: string[] = [];
+    appendFixedSabores(producto, sabores);
 
-    // 1. Incluir primero los productos fijos si el combo los tiene
-    if (Array.isArray(producto.opciones)) {
-      for (const op of producto.opciones) {
-        if (op.es_fijo && op.producto_nombre) {
-          const fixedCount = Math.max(1, Number(op.cantidad_max) || 1);
-          for (let k = 0; k < fixedCount; k++) {
-            sabores.push(op.producto_nombre);
-          }
-        }
-      }
-    }
-
-    // 2. Decodificar los sabores elegidos por el cliente
+    // Decodificar los sabores elegidos por el cliente
     if (flavorsPart) {
       const flavorTokens = flavorsPart.split('_').filter(Boolean);
       for (const token of flavorTokens) {

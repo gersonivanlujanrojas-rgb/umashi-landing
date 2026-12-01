@@ -273,12 +273,12 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         : 'bg-[#181818] border-white/10 hover:border-white/20'
                     }`}
                   >
-                    {/* Móvil (< sm): Horizontal Compacto / Tablet y Desktop (sm+): Vertical */}
-                    <div className="flex sm:flex-col gap-3.5 sm:gap-4">
+                    {/* Móvil (< sm): Fila superior (miniatura + título/descripción sin botones) / Tablet y Desktop (sm+): Vertical */}
+                    <div className="flex sm:flex-col gap-3 sm:gap-4 items-start sm:items-stretch">
                       {/* Miniatura del plato (outer 24px - p-4 16px = 8px rounded-lg) */}
                       <div
                         onClick={() => onProductAction(producto)}
-                        className="w-24 h-24 sm:w-full sm:aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#000000] relative cursor-pointer group"
+                        className="w-20 h-20 sm:w-full sm:aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#000000] relative cursor-pointer group"
                       >
                         <img
                           className="w-full h-full object-cover scale-[1.03] group-hover:scale-[1.07] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -288,91 +288,103 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         />
 
                         {badgeCorner && (
-                          <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-[#000000]/90 border border-white/10 text-[#E2C285] caption-3 font-mono-ui">
+                          <span className="absolute bottom-1 right-1 sm:bottom-1.5 sm:right-1.5 px-1.5 py-0.5 sm:px-2 text-[10px] leading-none sm:text-xs rounded bg-[#000000]/90 border border-white/10 text-[#E2C285] font-mono-ui">
                             {badgeCorner}
                           </span>
                         )}
                         {qtyEnCarrito > 0 && (
-                          <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-[#D91A2A] text-white caption-3 font-mono-ui">
+                          <span className="absolute top-1 left-1 sm:top-1.5 sm:left-1.5 px-1.5 py-0.5 sm:px-2 text-[10px] leading-none sm:text-xs rounded bg-[#D91A2A] text-white font-mono-ui">
                             {qtyEnCarrito}×
                           </span>
                         )}
                       </div>
 
-                      {/* Título de ancho completo sin recortes */}
-                      <div className="flex flex-col flex-1 min-w-0 justify-between sm:justify-start">
-                        <div>
-                          <div className="flex items-start justify-between gap-1.5">
-                            <h3 className="title-4 sm:title-3 font-semibold text-white line-clamp-2">
-                              {producto.nombre}
-                            </h3>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onShareProduct(producto);
-                              }}
-                              aria-label={`Compartir ${producto.nombre}`}
-                              className="text-zinc-400 hover:text-[#E2C285] p-1.5 -mr-1 rounded-lg hover:bg-[#272727] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer shrink-0"
-                            >
-                              <ShareNetwork size={16} weight="bold" />
-                            </button>
-                          </div>
-
-                          {resumenReal.trim().toUpperCase() !== (producto.categoria || '').trim().toUpperCase() && (
-                            <p className="caption-5 sm:caption-2 text-zinc-400 mt-1 line-clamp-2">
-                              {resumenReal}
-                            </p>
-                          )}
+                      {/* Título de ancho completo sin recortes ni botones compitiendo en móvil */}
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-1.5">
+                          <h3 className="title-4 sm:title-3 font-semibold text-white line-clamp-2 break-words">
+                            {producto.nombre}
+                          </h3>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onShareProduct(producto);
+                            }}
+                            aria-label={`Compartir ${producto.nombre}`}
+                            className="hidden sm:inline-flex text-zinc-400 hover:text-[#E2C285] p-1.5 -mr-1 rounded-lg hover:bg-[#272727] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer shrink-0"
+                          >
+                            <ShareNetwork size={16} weight="bold" />
+                          </button>
                         </div>
 
-                        {/* En Móvil (< sm): Precio inline con botón */}
-                        <div className="sm:hidden mt-3 flex items-center justify-between gap-2">
-                          <span className="font-mono-ui title-4 font-semibold text-[#E2C285]">
-                            S/ {Number(producto.precio).toFixed(2)}
-                          </span>
+                        {resumenReal.trim().toUpperCase() !== (producto.categoria || '').trim().toUpperCase() && (
+                          <p className="caption-5 sm:caption-2 text-zinc-400 mt-1 line-clamp-2">
+                            {resumenReal}
+                          </p>
+                        )}
+                      </div>
+                    </div>
 
-                          {tieneEleccion ? (
+                    {/* Fila inferior solo móvil (< sm): Precio + Compartir + Acción */}
+                    <div className="sm:hidden mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2">
+                      <span className="font-mono-ui title-4 font-semibold text-[#E2C285]">
+                        S/ {Number(producto.precio).toFixed(2)}
+                      </span>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onShareProduct(producto);
+                          }}
+                          aria-label={`Compartir ${producto.nombre}`}
+                          className="text-zinc-400 hover:text-[#E2C285] p-1.5 rounded-lg bg-[#272727]/60 hover:bg-[#272727] border border-white/10 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer shrink-0"
+                        >
+                          <ShareNetwork size={15} weight="bold" />
+                        </button>
+
+                        {tieneEleccion ? (
+                          <button
+                            type="button"
+                            onClick={() => onProductAction(producto)}
+                            className="px-3 py-1.5 rounded-lg bg-[#272727] hover:bg-[#313131] border border-[#D91A2A]/50 text-white button-xsm flex items-center gap-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                          >
+                            <span>{producto.nombre.toLowerCase().includes('barco') ? 'Armar' : 'Elegir'}</span>
+                          </button>
+                        ) : qtyEnCarrito > 0 ? (
+                          <div className="flex items-center bg-[#000000] border border-white/10 rounded-lg p-0.5">
                             <button
                               type="button"
-                              onClick={() => onProductAction(producto)}
-                              className="px-3 py-1.5 rounded-lg bg-[#272727] hover:bg-[#313131] border border-[#D91A2A]/50 text-white button-xsm flex items-center gap-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                              onClick={() => onAdjustDirectProductQty(producto, -1)}
+                              aria-label={`Disminuir ${producto.nombre}`}
+                              className="w-7 h-7 rounded-md flex items-center justify-center bg-[#181818] text-zinc-300 hover:text-white active:scale-[0.98] transition-colors duration-300 cursor-pointer"
                             >
-                              <span>{producto.nombre.toLowerCase().includes('barco') ? 'Armar' : 'Elegir'}</span>
+                              <Minus size={12} weight="bold" />
                             </button>
-                          ) : qtyEnCarrito > 0 ? (
-                            <div className="flex items-center bg-[#000000] border border-white/10 rounded-lg p-0.5">
-                              <button
-                                type="button"
-                                onClick={() => onAdjustDirectProductQty(producto, -1)}
-                                aria-label={`Disminuir ${producto.nombre}`}
-                                className="w-7 h-7 rounded-md flex items-center justify-center bg-[#181818] text-zinc-300 hover:text-white active:scale-[0.98] transition-colors duration-300 cursor-pointer"
-                              >
-                                <Minus size={12} weight="bold" />
-                              </button>
-                              <span className="w-6 text-center font-mono-ui caption-3 text-[#E2C285]">
-                                {qtyEnCarrito}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => onAdjustDirectProductQty(producto, 1)}
-                                aria-label={`Aumentar ${producto.nombre}`}
-                                className="w-7 h-7 rounded-md flex items-center justify-center bg-[#D91A2A] hover:bg-[#B91C1C] text-white active:scale-[0.98] transition-colors duration-300 cursor-pointer"
-                              >
-                                <Plus size={12} weight="bold" />
-                              </button>
-                            </div>
-                          ) : (
+                            <span className="w-6 text-center font-mono-ui caption-3 text-[#E2C285]">
+                              {qtyEnCarrito}
+                            </span>
                             <button
                               type="button"
-                              onClick={() => onProductAction(producto)}
-                              className="px-3 py-1.5 rounded-lg bg-[#D91A2A] hover:bg-[#B91C1C] text-white button-xsm flex items-center gap-1 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                              onClick={() => onAdjustDirectProductQty(producto, 1)}
+                              aria-label={`Aumentar ${producto.nombre}`}
+                              className="w-7 h-7 rounded-md flex items-center justify-center bg-[#D91A2A] hover:bg-[#B91C1C] text-white active:scale-[0.98] transition-colors duration-300 cursor-pointer"
                             >
                               <Plus size={12} weight="bold" />
-                              <span>Agregar</span>
                             </button>
-                          )}
-                        </div>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onProductAction(producto)}
+                            className="px-3 py-1.5 rounded-lg bg-[#D91A2A] hover:bg-[#B91C1C] text-white button-xsm flex items-center gap-1 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                          >
+                            <Plus size={12} weight="bold" />
+                            <span>Agregar</span>
+                          </button>
+                        )}
                       </div>
                     </div>
 

@@ -89,15 +89,15 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`Personalizar ${customizingProduct.nombre}`}
-          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-xl flex flex-col max-h-[88vh] md:max-h-[85vh] bg-[#181818] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.85)] overflow-hidden border border-white/10"
+          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-xl flex flex-col max-h-[85dvh] bg-[#181818] rounded-t-3xl md:rounded-3xl shadow-[0_-8px_32px_rgba(0,0,0,0.85)] overflow-hidden border border-white/10"
         >
           {/* Drag Handle (móvil) */}
-          <div className="w-full flex items-center justify-center pt-3 pb-1 md:hidden">
+          <div className="w-full flex items-center justify-center pt-3 pb-1 md:hidden shrink-0">
             <div className="w-12 h-1.5 rounded-full bg-white/20" />
           </div>
 
           {/* Cabecera del Modal */}
-          <header className="px-5 pt-3 pb-3 bg-[#181818] flex flex-col gap-1.5 border-b border-white/10">
+          <header className="px-5 pt-3 pb-3 bg-[#181818] flex flex-col gap-1.5 border-b border-white/10 shrink-0">
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-col">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -212,7 +212,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
           {/* Lista Desplazable de Sabores Reales */}
           <div
             key={activeGroupIdx}
-            className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 custom-scrollbar nikkei-soft-reveal"
+            className="flex-1 min-h-0 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 custom-scrollbar nikkei-soft-reveal"
           >
             {currentGroupCandidates.map((saborProd) => {
               const sid = Number(saborProd.id);
@@ -247,7 +247,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
 
                     <div className="flex flex-col min-w-0 pr-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="text-base font-semibold text-white truncate">
+                        <h3 className="text-sm sm:text-base font-semibold text-white line-clamp-2 leading-snug break-words">
                           {displayName}
                         </h3>
                         {saborProd.etiqueta_web && (

@@ -917,7 +917,10 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         activeSection={activeSection}
       />
 
-      <main id="contenido-principal" className="flex-1 w-full flex flex-col">
+      <main
+        id="contenido-principal"
+        className={`flex-1 w-full flex flex-col ${totalCartItems > 0 ? 'pb-24 md:pb-0' : ''}`}
+      >
         {/* 1. Banner Festivo Superior */}
         <FestiveAnnouncementBanner
           config={config}
@@ -988,17 +991,17 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         !isNavDrawerOpen &&
         !legalModalOpen &&
         !isReservaModalOpen && (
-          <aside className="md:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30 pointer-events-none nikkei-float-pill-enter">
+          <aside className="md:hidden fixed bottom-3 left-3 right-3 z-30 pointer-events-none nikkei-float-pill-enter">
             <button
               type="button"
               onClick={() => setIsCartDrawerOpen(true)}
-              className="pointer-events-auto rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white px-6 py-3.5 border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center gap-3 whitespace-nowrap active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer button-sm font-mono-ui"
+              className="pointer-events-auto w-full max-w-sm mx-auto rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white px-4 py-3 text-xs sm:text-sm font-semibold border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center justify-center gap-2.5 whitespace-nowrap active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer font-mono-ui"
             >
-              <ShoppingBag size={18} weight="bold" />
+              <ShoppingBag size={16} weight="bold" className="shrink-0" />
               <span>
                 Ver pedido · {totalCartItems} · S/ {subtotalCart.toFixed(2)}
               </span>
-              <ArrowRight size={16} weight="bold" />
+              <ArrowRight size={15} weight="bold" className="shrink-0" />
             </button>
           </aside>
         )}
