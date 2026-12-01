@@ -162,21 +162,6 @@ const DeliveryLocationMapModal: React.FC<DeliveryLocationMapModalProps> = ({
       maxZoom: 19,
     }).addTo(map);
 
-    safeConfig.zonas
-      .filter((z) => z.activo && z.poligono.length >= 3)
-      .forEach((z) => {
-        L.polygon(
-          z.poligono.map((p) => [p.lat, p.lng] as L.LatLngExpression),
-          {
-            color: z.color,
-            weight: 1.5,
-            fillColor: z.color,
-            fillOpacity: 0.12,
-            interactive: false,
-          }
-        ).addTo(map);
-      });
-
     L.marker([safeConfig.local_coords.lat, safeConfig.local_coords.lng], {
       icon: createLocalStoreIcon(),
       interactive: false,
