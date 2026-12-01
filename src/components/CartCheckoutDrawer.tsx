@@ -2,14 +2,11 @@ import React from 'react';
 import {
   ArrowRight,
   BellRinging,
-  Check,
   Clock,
-  Copy,
   ForkKnife,
   Minus,
   Moped,
   Plus,
-  QrCode,
   ShoppingBag,
   Storefront,
   Trash,
@@ -46,9 +43,9 @@ export interface CartCheckoutDrawerProps {
   serviceInputRef: React.RefObject<HTMLInputElement | null>;
   notasCocinaGeneral: string;
   setNotasCocinaGeneral: (val: string) => void;
-  umashiFastCode: string;
-  codeCopied: boolean;
-  onCopyCode: () => void;
+  umashiFastCode?: string;
+  codeCopied?: boolean;
+  onCopyCode?: () => void;
   onSendWhatsApp: () => void;
   onUpdateCartQty: (cartItemId: string, delta: number) => void;
   onRemoveCartItem: (cartItemId: string) => void;
@@ -81,9 +78,6 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   serviceInputRef,
   notasCocinaGeneral,
   setNotasCocinaGeneral,
-  umashiFastCode,
-  codeCopied,
-  onCopyCode,
   onSendWhatsApp,
   onUpdateCartQty,
   onRemoveCartItem,
@@ -500,36 +494,6 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     </div>
                   )}
                 </div>
-              </div>
-
-              {/* TARJETA DISCRETA DEL CÓDIGO RÁPIDO PARA CAJA (UMA-...) */}
-              <div className="bg-[#181818] border border-white/10 p-4 rounded-xl shadow-md flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-zinc-300 text-xs font-semibold">
-                    <QrCode size={16} weight="regular" className="text-[#E2C285]" />
-                    <span>Código de atención rápida</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onCopyCode}
-                    className="px-2.5 py-1 rounded-lg bg-[#1F1F1F] hover:bg-[#272727] border border-white/10 text-zinc-200 text-xs font-medium flex items-center gap-1 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
-                  >
-                    {codeCopied ? (
-                      <Check size={14} weight="bold" className="text-[#E2C285]" />
-                    ) : (
-                      <Copy size={14} weight="regular" className="text-[#E2C285]" />
-                    )}
-                    <span className={codeCopied ? 'text-[#E2C285]' : ''}>
-                      {codeCopied ? '¡Copiado!' : 'Copiar'}
-                    </span>
-                  </button>
-                </div>
-                <div className="bg-[#000000] px-3 py-2 rounded-lg font-mono-ui text-xs text-[#E2C285] font-bold break-all select-all border border-white/10">
-                  {umashiFastCode}
-                </div>
-                <p className="text-xs text-zinc-400">
-                  Este código se envía en tu mensaje para cargar tu pedido automáticamente en caja sin esperas.
-                </p>
               </div>
 
               {/* NOTAS PARA COCINA */}
