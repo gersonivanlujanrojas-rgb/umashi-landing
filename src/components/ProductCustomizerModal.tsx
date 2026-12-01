@@ -154,7 +154,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
             <div className="flex items-center justify-between">
               <p className="text-xs text-zinc-400">
                 {activeChoiceGroups.length > 0
-                  ? 'Elige tus sabores favoritos (puedes repetir los que más te gusten).'
+                  ? 'Elige tus sabores favoritos.'
                   : 'Elige si deseas tu bebida helada o sin helar.'}
               </p>
               <span className="font-mono-ui tabular-nums text-base text-[#E2C285] font-semibold tracking-tight shrink-0 ml-2">
