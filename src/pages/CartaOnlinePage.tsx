@@ -32,6 +32,11 @@ import {
   getFixedOptions,
   cleanFlavorDisplayName,
   getEstadoLocalLima,
+  getBeverageTempRequirement,
+  parseBeverageTempFromNote,
+  formatNoteWithBeverageTemp,
+  type BeverageTemp,
+  type BeverageTempRequirement,
 } from '../components/cartaUtils';
 
 import { FestiveAnnouncementBanner } from '../components/FestiveAnnouncementBanner';
@@ -278,6 +283,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [activeGroupIdx, setActiveGroupIdx] = useState(0);
   const [groupSelections, setGroupSelections] = useState<Record<number, Record<number, number>>>({});
   const [itemModalNote, setItemModalNote] = useState('');
+  const [itemBeverageTemp, setItemBeverageTemp] = useState<BeverageTemp | null>(null);
 
   // ── 6. Drawer de Pedido ──
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
@@ -432,49 +438,72 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     [productos]
   );
 
-  const handleProductAction = useCallback((producto: Producto) => {
-    const choiceGroups = getChoiceGroups(producto);
-    if (choiceGroups.length === 0) {
-      const pid = Number(producto.id);
-      const fixedList = getFixedOptions(producto);
-      setCart((prev) => {
-        const existingIdx = prev.findIndex(
-          (item) =>
-            Number(item.producto.id) === pid &&
-            Object.keys(item.saboresCounts).length === 0 &&
-            !item.observacion
-        );
-        if (existingIdx !== -1) {
-          return prev.map((item, idx) =>
-            idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
-          );
-        }
-        return [
-          ...prev,
-          {
-            cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            producto,
-            cantidad: 1,
-            seleccionesPorGrupo: {},
-            saboresCounts: {},
-            saboresDetalle: [],
-            incluidosFijos: fixedList,
-          },
-        ];
-      });
-      return;
-    }
+  const handleOpenCustomizer = useCallback(
+    (producto: Producto, existingCartItem?: WebCartItem) => {
+      const choiceGroups = getChoiceGroups(producto);
+      setCustomizingProduct(producto);
+      setEditingCartItemId(existingCartItem ? existingCartItem.cartItemId : null);
+      setActiveGroupIdx(0);
 
-    setCustomizingProduct(producto);
-    setEditingCartItemId(null);
-    setActiveGroupIdx(0);
-    const initialGroups: Record<number, Record<number, number>> = {};
-    choiceGroups.forEach((_, idx) => {
-      initialGroups[idx] = {};
-    });
-    setGroupSelections(initialGroups);
-    setItemModalNote('');
-  }, []);
+      if (existingCartItem) {
+        setGroupSelections(
+          JSON.parse(JSON.stringify(existingCartItem.seleccionesPorGrupo || {}))
+        );
+        const parsedNote = parseBeverageTempFromNote(existingCartItem.observacion);
+        setItemBeverageTemp(parsedNote.temp);
+        setItemModalNote(parsedNote.cleanNote);
+      } else {
+        const initialGroups: Record<number, Record<number, number>> = {};
+        choiceGroups.forEach((_, idx) => {
+          initialGroups[idx] = {};
+        });
+        setGroupSelections(initialGroups);
+        setItemBeverageTemp(null);
+        setItemModalNote('');
+      }
+    },
+    []
+  );
+
+  const handleProductAction = useCallback(
+    (producto: Producto) => {
+      const choiceGroups = getChoiceGroups(producto);
+      const beverageReq = getBeverageTempRequirement(producto, productos);
+      if (choiceGroups.length === 0 && !beverageReq.required) {
+        const pid = Number(producto.id);
+        const fixedList = getFixedOptions(producto);
+        setCart((prev) => {
+          const existingIdx = prev.findIndex(
+            (item) =>
+              Number(item.producto.id) === pid &&
+              Object.keys(item.saboresCounts).length === 0 &&
+              !item.observacion
+          );
+          if (existingIdx !== -1) {
+            return prev.map((item, idx) =>
+              idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
+            );
+          }
+          return [
+            ...prev,
+            {
+              cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              producto,
+              cantidad: 1,
+              seleccionesPorGrupo: {},
+              saboresCounts: {},
+              saboresDetalle: [],
+              incluidosFijos: fixedList,
+            },
+          ];
+        });
+        return;
+      }
+
+      handleOpenCustomizer(producto);
+    },
+    [productos, handleOpenCustomizer]
+  );
 
   const handleUpdateCartQty = (cartItemId: string, delta: number) => {
     setCart((prev) =>
@@ -501,12 +530,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   const handleEditCartItem = (item: WebCartItem) => {
     const choiceGroups = getChoiceGroups(item.producto);
-    if (choiceGroups.length === 0) return;
-    setCustomizingProduct(item.producto);
-    setEditingCartItemId(item.cartItemId);
-    setActiveGroupIdx(0);
-    setGroupSelections(JSON.parse(JSON.stringify(item.seleccionesPorGrupo || {})));
-    setItemModalNote(item.observacion || '');
+    const beverageReq = getBeverageTempRequirement(item.producto, productos);
+    if (choiceGroups.length === 0 && !beverageReq.required) return;
+    handleOpenCustomizer(item.producto, item);
     setIsCartDrawerOpen(false);
   };
 
@@ -548,6 +574,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     });
   };
 
+  const customizingBeverageTempReq = useMemo<BeverageTempRequirement>(() => {
+    if (!customizingProduct) {
+      return { required: false, label: '', isCombo: false };
+    }
+    return getBeverageTempRequirement(customizingProduct, productos);
+  }, [customizingProduct, productos]);
+
   const modalValidation = useMemo(() => {
     if (!customizingProduct) {
       return { isComplete: false, totalSelected: 0, totalRequired: 0, remainingInActive: 0, firstIncompleteIdx: 0 };
@@ -570,19 +603,31 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     const activeSum = Object.values(groupSelections[activeGroupIdx] || {}).reduce((a, b) => a + b, 0);
     const remainingInActive = activeGroup ? Math.max(0, Number(activeGroup.cantidad_max) - activeSum) : 0;
 
+    const groupsComplete = totalSelected === totalRequired;
+    const beverageComplete = !customizingBeverageTempReq.required || itemBeverageTemp !== null;
+    const hasAnyRequirement = totalRequired > 0 || customizingBeverageTempReq.required;
+
     return {
-      isComplete: totalSelected === totalRequired && totalRequired > 0,
+      isComplete: hasAnyRequirement && groupsComplete && beverageComplete,
       totalSelected,
       totalRequired,
       remainingInActive,
       firstIncompleteIdx: firstIncompleteIdx === -1 ? 0 : firstIncompleteIdx,
     };
-  }, [customizingProduct, groupSelections, activeGroupIdx]);
+  }, [
+    customizingProduct,
+    groupSelections,
+    activeGroupIdx,
+    customizingBeverageTempReq.required,
+    itemBeverageTemp,
+  ]);
 
   const handleConfirmCustomProduct = () => {
     if (!customizingProduct) return;
     if (!modalValidation.isComplete) {
-      setActiveGroupIdx(modalValidation.firstIncompleteIdx);
+      if (modalValidation.totalSelected < modalValidation.totalRequired) {
+        setActiveGroupIdx(modalValidation.firstIncompleteIdx);
+      }
       return;
     }
 
@@ -605,7 +650,12 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     });
 
     const fixedList = getFixedOptions(customizingProduct);
-    const cleanNote = itemModalNote.trim() || undefined;
+    const formattedNote = formatNoteWithBeverageTemp(
+      customizingBeverageTempReq.required ? itemBeverageTemp : null,
+      itemModalNote,
+      customizingBeverageTempReq.isCombo
+    );
+    const cleanNote = formattedNote || undefined;
 
     if (editingCartItemId) {
       setCart((prev) =>
@@ -624,23 +674,41 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       );
       setCustomizingProduct(null);
       setEditingCartItemId(null);
+      setItemBeverageTemp(null);
       setIsCartDrawerOpen(true);
     } else {
       const pid = Number(customizingProduct.id);
-      setCart((prev) => [
-        ...prev,
-        {
-          cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          producto: customizingProduct,
-          cantidad: 1,
-          seleccionesPorGrupo: groupSelections,
-          saboresCounts: combinedCounts,
-          saboresDetalle: detalleList,
-          incluidosFijos: fixedList,
-          observacion: cleanNote,
-        },
-      ]);
+      const hasChoiceGroups = getChoiceGroups(customizingProduct).length > 0;
+      setCart((prev) => {
+        if (!hasChoiceGroups) {
+          const existingIdx = prev.findIndex(
+            (item) =>
+              Number(item.producto.id) === pid &&
+              Object.keys(item.saboresCounts).length === 0 &&
+              (item.observacion || undefined) === cleanNote
+          );
+          if (existingIdx !== -1) {
+            return prev.map((item, idx) =>
+              idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
+            );
+          }
+        }
+        return [
+          ...prev,
+          {
+            cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            producto: customizingProduct,
+            cantidad: 1,
+            seleccionesPorGrupo: groupSelections,
+            saboresCounts: combinedCounts,
+            saboresDetalle: detalleList,
+            incluidosFijos: fixedList,
+            observacion: cleanNote,
+          },
+        ];
+      });
       setCustomizingProduct(null);
+      setItemBeverageTemp(null);
     }
   };
 
@@ -735,64 +803,39 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     if (orderMode === 'DELIVERY') {
       if (deliveryCoords && deliveryQuote) {
         modalidadLines.push(
-          `*Modalidad:* ${
+          `Modalidad: ${
             deliveryQuote.modalidad === 'LOCAL'
               ? 'Delivery a Domicilio (Repartidor Local)'
               : 'Delivery vía InDrive'
           }`
         );
-        modalidadLines.push(`*Dirección:* ${activeServiceDetail}`);
-        modalidadLines.push(
-          `*Zona / Distancia:* ${deliveryQuote.zonaNombre} (${deliveryQuote.distanciaKm} km)`
-        );
-        modalidadLines.push(
-          `*Ubicación Google Maps:* ${buildGoogleMapsUrl(deliveryCoords)}`
-        );
+        modalidadLines.push(`Dirección: ${activeServiceDetail}`);
+        modalidadLines.push(`Ubicación Google Maps: ${buildGoogleMapsUrl(deliveryCoords)}`);
       } else {
-        modalidadLines.push(`*Modalidad:* Delivery a Domicilio`);
-        modalidadLines.push(`*Dirección:* ${activeServiceDetail}`);
+        modalidadLines.push(`Modalidad: Delivery a Domicilio`);
+        modalidadLines.push(`Dirección: ${activeServiceDetail}`);
       }
     } else if (orderMode === 'RECOJO') {
-      modalidadLines.push(`*Modalidad:* Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`);
-      modalidadLines.push(`*Quién recoge:* ${activeServiceDetail}`);
+      modalidadLines.push(
+        `Modalidad: Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`
+      );
+      modalidadLines.push(`Quién recoge: ${activeServiceDetail}`);
     } else {
-      modalidadLines.push('*Modalidad:* Consumo en mesa (mesa por asignar en local)');
+      modalidadLines.push(`Modalidad: Consumo en mesa (mesa por asignar en local)`);
       if (activeServiceDetail) {
-        modalidadLines.push(`*A nombre de:* ${activeServiceDetail}`);
+        modalidadLines.push(`A nombre de: ${activeServiceDetail}`);
       }
     }
 
-    const hasDeliveryQuote = orderMode === 'DELIVERY' && deliveryCoords && deliveryQuote;
-    const costoEnvioStr = hasDeliveryQuote
-      ? deliveryQuote.modalidad === 'LOCAL'
-        ? `S/ ${(deliveryQuote.costoEnvio ?? 0).toFixed(2)}`
-        : 'VÍA INDRIVE (Por confirmar)'
-      : orderMode === 'DELIVERY'
-      ? 'POR CONFIRMAR'
-      : orderMode === 'RECOJO'
-      ? 'S/ 0.00 (Recojo en local)'
-      : 'S/ 0.00 (Consumo en mesa)';
-
-    const shippingCostValue =
-      hasDeliveryQuote && deliveryQuote.modalidad === 'LOCAL' && deliveryQuote.costoEnvio
-        ? deliveryQuote.costoEnvio
-        : 0;
-    const totalEstimadoValue = subtotalCart + shippingCostValue;
-    const totalEstimadoSuffix =
-      hasDeliveryQuote && deliveryQuote.modalidad === 'INDRIVE'
-        ? ' (+ envío InDrive)'
-        : '';
-
     const lines: string[] = [
-      `*NUEVO PEDIDO - UMASHI MAKIBAR* 🍣🔥`,
+      `NUEVO PEDIDO - UMASHI MAKIBAR 🍣🔥`,
       `----------------------------------`,
-      `*Código Rápido:* ${umashiFastCode}`,
+      `Código Rápido: ${umashiFastCode}`,
       ...modalidadLines,
       `----------------------------------`,
     ];
 
     cart.forEach((item) => {
-      const lineTotal = (Number(item.producto.precio) * item.cantidad).toFixed(2);
       const specs: string[] = [];
       item.saboresDetalle.forEach((s) => {
         specs.push(s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre);
@@ -801,18 +844,17 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         specs.push(`Incluye: ${f}`);
       });
       const specsStr = specs.length > 0 ? ` (${specs.join(', ')})` : '';
-      lines.push(`• ${item.cantidad}x ${item.producto.nombre}${specsStr} - S/ ${lineTotal}`);
-      if (item.observacion) lines.push(`  _Nota: ${item.observacion}_`);
+      lines.push(`* ${item.cantidad}x ${item.producto.nombre}${specsStr}`);
+      if (item.observacion?.trim()) {
+        lines.push(`  Nota: ${item.observacion.trim()}`);
+      }
     });
 
     lines.push(`----------------------------------`);
-    if (notasCocinaGeneral.trim()) lines.push(`*Notas para cocina:* ${notasCocinaGeneral.trim()}`);
-    lines.push(`*Subtotal Productos:* S/ ${subtotalCart.toFixed(2)}`);
-    lines.push(`*Costo de Envío:* ${costoEnvioStr}`);
-    lines.push(`*TOTAL ESTIMADO:* S/ ${totalEstimadoValue.toFixed(2)}${totalEstimadoSuffix}`);
-    lines.push(`*Medio de pago:* Yape, Tarjeta o Efectivo`);
-    lines.push(``);
-    lines.push(`_Hola Umashi, envío mi pedido con mi código rápido para atención inmediata._`);
+    if (notasCocinaGeneral.trim()) {
+      lines.push(`Notas para cocina: ${notasCocinaGeneral.trim()}`);
+    }
+    lines.push(`Hola Umashi, envío mi pedido con mi código rápido para atención inmediata.`);
 
     const encodedText = encodeURIComponent(lines.join('\n'));
     window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank');
@@ -1015,9 +1057,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         groupSelections={groupSelections}
         itemModalNote={itemModalNote}
         setItemModalNote={setItemModalNote}
+        beverageTempReq={customizingBeverageTempReq}
+        beverageTemp={itemBeverageTemp}
+        setBeverageTemp={setItemBeverageTemp}
         onClose={() => {
           setCustomizingProduct(null);
           setEditingCartItemId(null);
+          setItemBeverageTemp(null);
         }}
         onAdjustOptionQty={handleAdjustOptionQty}
         onConfirmCustomProduct={handleConfirmCustomProduct}

@@ -24,7 +24,7 @@ import type {
   DeliveryZonasConfig,
 } from '../types/landing';
 import type { WebCartItem, OrderMode, EstadoLocalLima } from './cartaTypes';
-import { getChoiceGroups } from './cartaUtils';
+import { getChoiceGroups, getBeverageTempRequirement } from './cartaUtils';
 import { CustomerLocationMapPicker } from './CustomerLocationMapPicker';
 
 export interface CartCheckoutDrawerProps {
@@ -209,6 +209,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 {cart.map((item) => {
                   const lineTotal = Number(item.producto.precio) * item.cantidad;
                   const tieneOpciones = getChoiceGroups(item.producto).length > 0;
+                  const requiereTempBebida = getBeverageTempRequirement(item.producto).required;
 
                   return (
                     <div
@@ -283,13 +284,13 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                         </div>
 
                         <div className="flex items-center gap-4">
-                          {tieneOpciones && (
+                          {(tieneOpciones || requiereTempBebida) && (
                             <button
                               type="button"
                               onClick={() => onEditCartItem(item)}
                               className="text-xs font-semibold text-[#E2C285] hover:underline transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                             >
-                              Editar sabores
+                              {tieneOpciones ? 'Editar sabores' : 'Editar bebida'}
                             </button>
                           )}
                           <button

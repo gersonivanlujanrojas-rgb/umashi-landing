@@ -16,6 +16,124 @@ export function cleanFlavorDisplayName(name: string): string {
   return name.replace(/^Sabor\s+/i, '').trim();
 }
 
+export type BeverageTemp = 'Helada' | 'Sin helar';
+
+export interface BeverageTempRequirement {
+  required: boolean;
+  label: string;
+  isCombo: boolean;
+}
+
+const EXCLUDED_DRINK_CAT_RE = /(ALCOHOL|TRAGO|COCTEL)/;
+const EXCLUDED_DRINK_NAME_RE =
+  /(FROZEN|TRAGO|MOJITO|DAIQUIRI|CHILCANO|TEQUILA|CERVEZA|COCTEL|PISCO)/;
+const INCLUDED_FIXED_DRINK_NAME_RE =
+  /(MARACUYA|LIMONADA|GASEOSA|COCA|INCA|FANTA|SPRITE|AGUA|CHICHA|ALOE|JUGO)/;
+
+function normalizeBeverageText(value?: string | null): string {
+  return (value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .trim();
+}
+
+function isEligibleDrink(categoria?: string | null, nombre?: string | null): boolean {
+  const catNorm = normalizeBeverageText(categoria);
+  const nameNorm = normalizeBeverageText(nombre);
+
+  const isAlcoholCat =
+    !catNorm.includes('SIN ALCOHOL') && EXCLUDED_DRINK_CAT_RE.test(catNorm);
+
+  if (isAlcoholCat || EXCLUDED_DRINK_NAME_RE.test(nameNorm)) {
+    return false;
+  }
+
+  return (
+    catNorm === 'BEBIDAS SIN ALCOHOL' ||
+    catNorm === 'JUGOS' ||
+    catNorm === 'GASEOSAS' ||
+    catNorm.includes('BEBIDA') ||
+    catNorm.includes('GASEOSA') ||
+    catNorm.includes('JUGO')
+  );
+}
+
+export function getBeverageTempRequirement(
+  prod: Producto,
+  allProducts?: Producto[]
+): BeverageTempRequirement {
+  if (isEligibleDrink(prod.categoria, prod.nombre)) {
+    return { required: true, label: prod.nombre, isCombo: false };
+  }
+
+  if (prod.opciones && prod.opciones.length > 0) {
+    for (const op of prod.opciones) {
+      if (op.es_fijo && op.producto_nombre) {
+        const opNameNorm = normalizeBeverageText(op.producto_nombre);
+        const matched = allProducts?.find(
+          (p) =>
+            (op.fuente_producto_id != null &&
+              Number(p.id) === Number(op.fuente_producto_id)) ||
+            normalizeBeverageText(p.nombre) === opNameNorm
+        );
+
+        if (matched) {
+          if (isEligibleDrink(matched.categoria, matched.nombre)) {
+            return { required: true, label: op.producto_nombre, isCombo: true };
+          }
+        } else if (
+          !EXCLUDED_DRINK_NAME_RE.test(opNameNorm) &&
+          (opNameNorm.includes('SIN ALCOHOL') || !opNameNorm.includes('ALCOHOL')) &&
+          INCLUDED_FIXED_DRINK_NAME_RE.test(opNameNorm)
+        ) {
+          return { required: true, label: op.producto_nombre, isCombo: true };
+        }
+      }
+
+      if (!op.es_fijo && op.categoria_nombre && isEligibleDrink(op.categoria_nombre, '')) {
+        return { required: true, label: op.categoria_nombre, isCombo: true };
+      }
+    }
+  }
+
+  return { required: false, label: '', isCombo: false };
+}
+
+export function parseBeverageTempFromNote(note: string | undefined): {
+  temp: BeverageTemp | null;
+  cleanNote: string;
+} {
+  const trimmed = (note || '').trim();
+  if (!trimmed) {
+    return { temp: null, cleanNote: '' };
+  }
+
+  const match = trimmed.match(/^(?:Bebida:\s*)?(Helada|Sin helar)(?:\s*·\s*)?/i);
+  if (!match) {
+    return { temp: null, cleanNote: trimmed };
+  }
+
+  const rawTemp = match[1].toLowerCase();
+  const temp: BeverageTemp = rawTemp === 'helada' ? 'Helada' : 'Sin helar';
+  const cleanNote = trimmed.slice(match[0].length).trim();
+
+  return { temp, cleanNote };
+}
+
+export function formatNoteWithBeverageTemp(
+  temp: BeverageTemp | null,
+  cleanNote: string,
+  isCombo: boolean
+): string {
+  const trimmedNote = cleanNote.trim();
+  if (temp === 'Helada' || temp === 'Sin helar') {
+    const prefix = isCombo ? `Bebida: ${temp}` : temp;
+    return trimmedNote ? `${prefix} · ${trimmedNote}` : prefix;
+  }
+  return trimmedNote;
+}
+
 export function formatProductoDescripcion(producto: Producto): string {
   const resumen = getProductoResumenReal(producto);
   if (resumen.trim() === 'Tabla de 10 cortes preparados al momento.') {

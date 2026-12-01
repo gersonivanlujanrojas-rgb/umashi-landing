@@ -3,7 +3,11 @@ import { ShareNetwork } from '@phosphor-icons/react';
 import type { Producto } from '../types/landing';
 import { getProductoImagen } from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
-import { getChoiceGroups, formatProductoDescripcion } from './cartaUtils';
+import {
+  getChoiceGroups,
+  formatProductoDescripcion,
+  getBeverageTempRequirement,
+} from './cartaUtils';
 
 export interface ImperdiblesSectionProps {
   productosDestacados: Producto[];
@@ -40,6 +44,10 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
         {productosDestacados.map((promo, idx) => {
           const isEven = idx % 2 === 0;
           const tieneEleccion = getChoiceGroups(promo).length > 0;
+          const requiereTempBebida = getBeverageTempRequirement(
+            promo,
+            productosDestacados
+          ).required;
           const resumenReal = cleanDescriptionCopy(formatProductoDescripcion(promo));
           const imgSrc = getProductoImagen(promo);
 
@@ -114,6 +122,8 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
                       ? 'Armar barco'
                       : tieneEleccion
                       ? 'Elegir sabores'
+                      : requiereTempBebida
+                      ? 'Elegir'
                       : 'Agregar al pedido'}
                   </button>
                 </div>

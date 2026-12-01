@@ -8,11 +8,19 @@ import {
   Plus,
   ShareNetwork,
   ShoppingCartSimple,
+  Snowflake,
+  ThermometerSimple,
   X,
 } from '@phosphor-icons/react';
 import type { Producto, OpcionProducto } from '../types/landing';
 import { getProductoImagen } from '../data/umashiImagenes';
-import { getChoiceGroups, getFixedOptions, cleanFlavorDisplayName } from './cartaUtils';
+import {
+  getChoiceGroups,
+  getFixedOptions,
+  cleanFlavorDisplayName,
+  type BeverageTemp,
+  type BeverageTempRequirement,
+} from './cartaUtils';
 
 export interface ProductCustomizerModalProps {
   customizingProduct: Producto | null;
@@ -22,6 +30,9 @@ export interface ProductCustomizerModalProps {
   groupSelections: Record<number, Record<number, number>>;
   itemModalNote: string;
   setItemModalNote: (note: string) => void;
+  beverageTempReq: BeverageTempRequirement;
+  beverageTemp: BeverageTemp | null;
+  setBeverageTemp: (temp: BeverageTemp) => void;
   onClose: () => void;
   onAdjustOptionQty: (groupIdx: number, optionProdId: number, delta: number, maxAllowed: number) => void;
   onConfirmCustomProduct: () => void;
@@ -44,6 +55,9 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
   groupSelections,
   itemModalNote,
   setItemModalNote,
+  beverageTempReq,
+  beverageTemp,
+  setBeverageTemp,
   onClose,
   onAdjustOptionQty,
   onConfirmCustomProduct,
@@ -77,6 +91,11 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
     100,
     Math.round((currentGroupSelectedCount / Math.max(1, currentGroupMax)) * 100)
   );
+  const missingFlavors = Math.max(
+    0,
+    modalValidation.totalRequired - modalValidation.totalSelected
+  );
+  const missingBeverageTemp = beverageTempReq.required && !beverageTemp;
 
   return (
     <>
@@ -134,7 +153,9 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
 
             <div className="flex items-center justify-between">
               <p className="text-xs text-zinc-400">
-                Elige tus sabores favoritos (puedes repetir los que más te gusten).
+                {activeChoiceGroups.length > 0
+                  ? 'Elige tus sabores favoritos (puedes repetir los que más te gusten).'
+                  : 'Elige si deseas tu bebida helada o sin helar.'}
               </p>
               <span className="font-mono-ui tabular-nums text-base text-[#E2C285] font-semibold tracking-tight shrink-0 ml-2">
                 S/ {Number(customizingProduct.precio).toFixed(2)}
@@ -312,6 +333,59 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
               );
             })}
 
+            {/* Selector Obligatorio de Temperatura de Bebida (Helada / Sin helar) */}
+            {beverageTempReq.required && (
+              <div className="mt-1 p-3 rounded-2xl bg-[#1F1F1F] border border-white/10 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs text-zinc-200 uppercase tracking-wider font-semibold">
+                    {beverageTempReq.isCombo
+                      ? `¿Cómo deseas la bebida (${beverageTempReq.label})? *`
+                      : '¿Cómo deseas tu bebida? *'}
+                  </span>
+                  {!beverageTemp && (
+                    <span className="px-2 py-0.5 rounded bg-white/5 text-[#E2C285] border border-[#E2C285]/20 text-[10px] uppercase font-bold tracking-wider shrink-0">
+                      Obligatorio
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setBeverageTemp('Helada')}
+                    aria-pressed={beverageTemp === 'Helada'}
+                    className={`py-3 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
+                      beverageTemp === 'Helada'
+                        ? 'bg-[#1F1F1F] border-[#E2C285] text-[#E2C285] shadow-[0_0_16px_rgba(226,194,133,0.18)]'
+                        : 'bg-[#181818] border-white/10 text-zinc-300 hover:bg-[#272727] hover:text-white'
+                    }`}
+                  >
+                    <Snowflake
+                      size={18}
+                      weight={beverageTemp === 'Helada' ? 'fill' : 'regular'}
+                    />
+                    <span>Helada</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBeverageTemp('Sin helar')}
+                    aria-pressed={beverageTemp === 'Sin helar'}
+                    className={`py-3 px-3 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
+                      beverageTemp === 'Sin helar'
+                        ? 'bg-[#1F1F1F] border-[#E2C285] text-[#E2C285] shadow-[0_0_16px_rgba(226,194,133,0.18)]'
+                        : 'bg-[#181818] border-white/10 text-zinc-300 hover:bg-[#272727] hover:text-white'
+                    }`}
+                  >
+                    <ThermometerSimple
+                      size={18}
+                      weight={beverageTemp === 'Sin helar' ? 'fill' : 'regular'}
+                    />
+                    <span>Sin helar</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Campo de Nota Especial del Plato */}
             <div className="mt-2 pt-2 flex flex-col gap-1.5 pb-2">
               <label
@@ -326,7 +400,11 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                   id="item-kitchen-note"
                   value={itemModalNote}
                   onChange={(e) => setItemModalNote(e.target.value)}
-                  placeholder="Ej. sin ajonjolí, salsa acevichada aparte..."
+                  placeholder={
+                    activeChoiceGroups.length > 0
+                      ? 'Ej. sin ajonjolí, salsa acevichada aparte...'
+                      : 'Ej. con vaso adicional, poco hielo...'
+                  }
                   rows={2}
                   className="w-full bg-transparent text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none resize-none"
                 />
@@ -346,17 +424,21 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                 <span className="text-xs text-[#E2C285] flex items-center gap-1.5">
                   <Info size={16} weight="regular" />
                   <span>
-                    Falta elegir{' '}
-                    {modalValidation.totalRequired - modalValidation.totalSelected}{' '}
-                    {modalValidation.totalRequired - modalValidation.totalSelected === 1
-                      ? 'opción'
-                      : 'opciones'}
+                    {missingFlavors > 0
+                      ? `Falta elegir ${missingFlavors} ${
+                          missingFlavors === 1 ? 'opción' : 'opciones'
+                        }`
+                      : missingBeverageTemp
+                      ? 'Elige si deseas tu bebida Helada o Sin helar'
+                      : 'Completa las opciones requeridas'}
                   </span>
                 </span>
               )}
-              <span className="font-mono-ui tabular-nums text-xs text-zinc-400">
-                {modalValidation.totalSelected}/{modalValidation.totalRequired} total
-              </span>
+              {modalValidation.totalRequired > 0 && (
+                <span className="font-mono-ui tabular-nums text-xs text-zinc-400">
+                  {modalValidation.totalSelected}/{modalValidation.totalRequired} total
+                </span>
+              )}
             </div>
 
             <button
@@ -375,9 +457,9 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                     ? editingCartItemId
                       ? 'Guardar Cambios'
                       : 'Agregar al Pedido'
-                    : `Elegir ${
-                        modalValidation.totalRequired - modalValidation.totalSelected
-                      } más`}
+                    : missingFlavors > 0
+                    ? `Elegir ${missingFlavors} más`
+                    : 'Elige Helada o Sin helar'}
                 </span>
               </span>
               <span className="font-mono-ui tabular-nums text-base font-semibold">

@@ -11,7 +11,11 @@ import {
 import type { Producto } from '../types/landing';
 import { getProductoImagen } from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
-import { getChoiceGroups, formatProductoDescripcion } from './cartaUtils';
+import {
+  getChoiceGroups,
+  formatProductoDescripcion,
+  getBeverageTempRequirement,
+} from './cartaUtils';
 
 const INITIAL_VISIBLE_COUNT = 6;
 const LOAD_MORE_STEP = 9;
@@ -252,6 +256,11 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 const pid = Number(producto.id);
                 const choiceGroups = getChoiceGroups(producto);
                 const tieneEleccion = choiceGroups.length > 0;
+                const requiereTempBebida = getBeverageTempRequirement(
+                  producto,
+                  productosCarta
+                ).required;
+                const requierePersonalizar = tieneEleccion || requiereTempBebida;
                 const qtyEnCarrito = cantidadesPorProducto.get(pid) || 0;
                 const resumenReal = cleanDescriptionCopy(formatProductoDescripcion(producto));
                 const imgSrc = getProductoImagen(producto);
@@ -345,7 +354,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                           <ShareNetwork size={15} weight="bold" />
                         </button>
 
-                        {tieneEleccion ? (
+                        {requierePersonalizar ? (
                           <button
                             type="button"
                             onClick={() => onProductAction(producto)}
@@ -399,7 +408,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         </span>
                       </div>
 
-                      {tieneEleccion ? (
+                      {requierePersonalizar ? (
                         <button
                           type="button"
                           onClick={() => onProductAction(producto)}
@@ -413,7 +422,9 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                           <span>
                             {producto.nombre.toLowerCase().includes('barco')
                               ? 'Armar barco'
-                              : 'Elegir sabores'}
+                              : tieneEleccion
+                              ? 'Elegir sabores'
+                              : 'Elegir'}
                           </span>
                         </button>
                       ) : qtyEnCarrito > 0 ? (
