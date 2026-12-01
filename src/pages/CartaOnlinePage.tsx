@@ -858,6 +858,17 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
     const encodedText = encodeURIComponent(lines.join('\n'));
     window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank');
+
+    // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
+    setCart([]);
+    setNotasCocinaGeneral('');
+    setIsCartDrawerOpen(false);
+    try {
+      localStorage.removeItem(CACHE_KEY_CART);
+    } catch {
+      // ignore storage errors
+    }
+    toast.success('¡Pedido enviado a WhatsApp! Tu carrito quedó listo para un nuevo pedido.');
   };
 
   // ── 8. Compartir Producto Directo ──
