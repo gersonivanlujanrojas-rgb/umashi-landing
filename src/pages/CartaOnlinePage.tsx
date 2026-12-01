@@ -51,6 +51,12 @@ import { LegalComplianceModal } from '../components/LegalComplianceModal';
 const CACHE_KEY_CART = 'umashi_web_cart_v2';
 const CACHE_KEY_CATALOGO = 'umashi_landing_catalogo_cache_v1';
 
+const getStaticFreshMs = (): number =>
+  Math.max(
+    Date.parse(CARTA_PUBLICA.generatedAt || '') || 0,
+    Date.parse(CARTA_PUBLICA.config.actualizado_en || '') || 0
+  );
+
 export interface CartaOnlinePageProps {
   initialLegalTopic?: LegalTopicId;
 }
@@ -93,11 +99,16 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       if (!rawCache) return CARTA_PUBLICA;
 
       const parsed = JSON.parse(rawCache) as Partial<CartaPublicaPayload> & { syncedAt?: string };
+      const cachedConfigMs = parsed?.config?.actualizado_en
+        ? Date.parse(parsed.config.actualizado_en)
+        : NaN;
       const cachedSyncMs = parsed?.syncedAt ? Date.parse(parsed.syncedAt) : NaN;
-      const staticGenMs = Date.parse(CARTA_PUBLICA.generatedAt);
+      const cachedEffectiveMs =
+        Number.isFinite(cachedConfigMs) && cachedConfigMs > 0 ? cachedConfigMs : cachedSyncMs;
+      const staticFreshMs = getStaticFreshMs();
       const isFresherThanStatic =
-        Number.isFinite(cachedSyncMs) &&
-        (!Number.isFinite(staticGenMs) || cachedSyncMs > staticGenMs);
+        Number.isFinite(cachedEffectiveMs) &&
+        (staticFreshMs <= 0 || cachedEffectiveMs > staticFreshMs);
 
       if (
         isFresherThanStatic &&
@@ -129,10 +140,32 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       const result = await fetchLivePublicCatalogo(2800);
       if (cancelled || !result) return;
 
-      setCatalogo(result.payload);
+      const liveConfigMs = Date.parse(result.payload.config.actualizado_en || '');
+      const staticFreshMs = getStaticFreshMs();
+      const isLiveStaleVsStatic =
+        Number.isFinite(liveConfigMs) &&
+        Number.isFinite(staticFreshMs) &&
+        liveConfigMs > 0 &&
+        staticFreshMs > 0 &&
+        liveConfigMs + 5000 < staticFreshMs;
+
       if (result.festividadActual !== undefined) {
         setLiveFestividad(result.festividadActual);
       }
+
+      if (isLiveStaleVsStatic) {
+        const mergedPayload: CartaPublicaPayload = {
+          ...result.payload,
+          generatedAt: CARTA_PUBLICA.generatedAt,
+          config: CARTA_PUBLICA.config,
+          categorias: CARTA_PUBLICA.categorias,
+          productos: CARTA_PUBLICA.productos,
+        };
+        setCatalogo(mergedPayload);
+        return;
+      }
+
+      setCatalogo(result.payload);
 
       try {
         localStorage.setItem(
