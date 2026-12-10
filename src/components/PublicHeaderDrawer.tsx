@@ -117,24 +117,19 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
 
             <a
               href="#"
-              className="flex items-center gap-2.5 text-left cursor-pointer"
+              className="flex items-center gap-2.5 text-left cursor-pointer group"
             >
               <img
-                alt="UMASHI Logo"
-                className="h-8 w-8 rounded-full object-contain bg-[#000000] border border-white/10 p-0.5 shrink-0"
+                alt="UMĀSHI Maki Bar"
+                className="h-9 sm:h-10 w-auto rounded-lg object-contain bg-[#E51B1B] ring-1 ring-white/15 shadow-sm shadow-red-600/20 group-hover:opacity-95 transition-opacity shrink-0"
                 src={UMASHI_IMAGES.logo}
                 onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/umashi-app-icon-192.png';
+                  (e.currentTarget as HTMLImageElement).src = '/umashi-logo.jpg';
                 }}
               />
-              <div className="flex flex-col leading-none">
-                <span className="title-3 font-semibold text-white tracking-tight">
-                  UMASHI
-                </span>
-                <span className="caption-5 text-zinc-400 mt-0.5">
-                  Salaverry
-                </span>
-              </div>
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 caption-5 text-zinc-400">
+                Salaverry
+              </span>
             </a>
           </div>
 
@@ -228,17 +223,16 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <div className="flex items-center gap-2.5">
                 <img
-                  alt="UMASHI Logo"
-                  className="h-8 w-8 rounded-full object-contain bg-[#181818] border border-white/10 p-0.5"
+                  alt="UMĀSHI Maki Bar"
+                  className="h-9 w-auto rounded-lg object-contain bg-[#E51B1B] ring-1 ring-white/15 shrink-0"
                   src={UMASHI_IMAGES.logo}
                   onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = '/umashi-app-icon-192.png';
+                    (e.currentTarget as HTMLImageElement).src = '/umashi-logo.jpg';
                   }}
                 />
-                <div className="flex flex-col leading-none">
-                  <span className="title-3 font-semibold text-white">UMASHI</span>
-                  <span className="caption-5 text-zinc-400 mt-0.5">Salaverry</span>
-                </div>
+                <span className="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/10 caption-5 text-zinc-400">
+                  Salaverry
+                </span>
               </div>
 
               <button

@@ -2,7 +2,7 @@ import type { ConfiguracionWeb, Producto } from '../types/landing';
 import { DEFAULT_DELIVERY_ZONAS_CONFIG } from '../utils/deliveryZones';
 
 export const UMASHI_IMAGES = {
-  logo: '/umashi-app-icon-192.png',
+  logo: '/umashi-logo-oficial.png?v=4',
   hero: '/images/hero-nikkei.jpg',
   comboAntojo: '/images/combo-nikkei.jpg',
   barco32: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDC3qRxgfEYQBuWhZiDcREvUAjAXfu6sAykN4R30SKDtClugI-Rq5VulLImUHB0aa1TuzUztDs6irbjTn_0cn6IKAhD8M_QOug9PLdHdHZPrHmO365jn1_3oTvcTkF1UK7D-M7RfVArzPwbV_dDZWnxwkZxZm94vRM3M_7xlOnEZC0ikW-Jc8t5ayp8PWy9FuixCzVhL6AFd0BqovgId_x07FtW0ivuypSHDl2uIuc',

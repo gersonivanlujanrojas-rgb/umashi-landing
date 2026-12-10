@@ -14,7 +14,7 @@ import {
   WhatsappLogo,
 } from '@phosphor-icons/react';
 import type { ConfiguracionWeb, LegalTopicId } from '../types/landing';
-import { UMASHI_GOOGLE_MAPS, DEFAULT_CONFIG_WEB } from '../data/umashiImagenes';
+import { UMASHI_IMAGES, UMASHI_GOOGLE_MAPS, DEFAULT_CONFIG_WEB } from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
 
 export interface InstitutionalFooterProps {
@@ -67,9 +67,14 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
         <RevealBox delay={0} className="lg:col-span-6 flex flex-col justify-between gap-6">
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="heading-5 sm:heading-4 text-white tracking-tight">
-                UMASHI MAKIBAR
-              </span>
+              <img
+                src={UMASHI_IMAGES.logo}
+                alt="UMĀSHI Maki Bar"
+                className="h-11 sm:h-12 w-auto rounded-xl object-contain bg-[#E51B1B] ring-1 ring-white/15 shadow-md shadow-red-600/20"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/umashi-logo.jpg';
+                }}
+              />
               <span className="px-2.5 py-0.5 rounded-full bg-[#181818] border border-white/10 text-zinc-300 caption-3 uppercase">
                 Salaverry
               </span>
