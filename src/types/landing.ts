@@ -117,6 +117,7 @@ export interface FestividadPublica {
 
 export type LegalTopicId =
   | 'libro-reclamaciones'
+  | 'terminos-condiciones'
   | 'privacidad-web'
   | 'derechos-arco'
   | 'privacidad-redes'

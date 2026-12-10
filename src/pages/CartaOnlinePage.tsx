@@ -107,7 +107,14 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       const legalParam = params.get('legal') as LegalTopicId | null;
       if (
         legalParam &&
-        ['libro-reclamaciones', 'privacidad-web', 'derechos-arco', 'privacidad-redes', 'videovigilancia'].includes(legalParam)
+        [
+          'libro-reclamaciones',
+          'terminos-condiciones',
+          'privacidad-web',
+          'derechos-arco',
+          'privacidad-redes',
+          'videovigilancia',
+        ].includes(legalParam)
       ) {
         setSelectedLegalTopic(legalParam);
         setLegalModalOpen(true);
@@ -312,6 +319,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   // ── 6. Drawer de Pedido ──
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [termsError, setTermsError] = useState('');
 
   // ── 7. Deep Linking & Highlights ──
   const [highlightedProductId, setHighlightedProductId] = useState<number | null>(null);
@@ -884,6 +893,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       return;
     }
 
+    if (!acceptedTerms) {
+      setTermsError('Debes aceptar los Términos y Condiciones para enviar tu pedido.');
+      return;
+    }
+
     const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
     const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
 
@@ -950,6 +964,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
     setCart([]);
     setNotasCocinaGeneral('');
+    setAcceptedTerms(false);
+    setTermsError('');
     setIsCartDrawerOpen(false);
     try {
       localStorage.removeItem(CACHE_KEY_CART);
@@ -1205,6 +1221,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         onChangeDeliveryCoords={handleChangeDeliveryCoords}
         deliveryQuote={deliveryQuote}
         locationError={locationError}
+        acceptedTerms={acceptedTerms}
+        onToggleAcceptedTerms={(next) => {
+          setAcceptedTerms(next);
+          if (next && termsError) setTermsError('');
+        }}
+        termsError={termsError}
+        onOpenLegal={handleOpenLegal}
       />
 
       {/* Modal de Reservas y Eventos */}

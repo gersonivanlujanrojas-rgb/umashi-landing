@@ -2,6 +2,7 @@ import React from 'react';
 import {
   ArrowRight,
   BellRinging,
+  Check,
   Clock,
   ForkKnife,
   Minus,
@@ -19,6 +20,7 @@ import type {
   DeliveryLatLng,
   DeliveryQuoteResult,
   DeliveryZonasConfig,
+  LegalTopicId,
 } from '../types/landing';
 import type { WebCartItem, OrderMode, EstadoLocalLima } from './cartaTypes';
 import { getChoiceGroups, getBeverageTempRequirement } from './cartaUtils';
@@ -57,6 +59,10 @@ export interface CartCheckoutDrawerProps {
   onChangeDeliveryCoords: (coords: DeliveryLatLng | null) => void;
   deliveryQuote: DeliveryQuoteResult | null;
   locationError: string;
+  acceptedTerms: boolean;
+  onToggleAcceptedTerms: (next: boolean) => void;
+  termsError: string;
+  onOpenLegal: (topic: LegalTopicId) => void;
 }
 
 export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
@@ -89,6 +95,10 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   onChangeDeliveryCoords,
   deliveryQuote,
   locationError,
+  acceptedTerms,
+  onToggleAcceptedTerms,
+  termsError,
+  onOpenLegal,
 }) => {
   if (!isOpen) return null;
 
@@ -581,8 +591,8 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 </div>
               </div>
 
-              {/* BOTÓN WHATSAPP */}
-              <div className="pb-6 flex flex-col gap-2">
+              {/* TÉRMINOS Y CONDICIONES + BOTÓN WHATSAPP */}
+              <div className="pb-6 flex flex-col gap-2.5">
                 {isMissingRequiredLocation && (
                   <div className="px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed flex items-start gap-2">
                     <WarningCircle size={16} weight="regular" className="text-amber-400 shrink-0 mt-0.5" />
@@ -591,11 +601,75 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     </span>
                   </div>
                 )}
+
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="checkout-accept-terms"
+                    className={`min-h-11 rounded-xl p-3 border flex items-start gap-3 cursor-pointer select-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      termsError
+                        ? 'border-[#D91A2A]/70 bg-[#D91A2A]/5'
+                        : 'bg-[#1F1F1F]/60 border-white/10 hover:border-white/20'
+                    }`}
+                  >
+                    <input
+                      id="checkout-accept-terms"
+                      type="checkbox"
+                      checked={acceptedTerms}
+                      onChange={(e) => onToggleAcceptedTerms(e.target.checked)}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                        acceptedTerms
+                          ? 'bg-[#D91A2A] border-[#D91A2A]'
+                          : 'bg-[#000000] border-white/25'
+                      }`}
+                    >
+                      {acceptedTerms && <Check size={13} weight="bold" className="text-white" />}
+                    </span>
+                    <span className="text-xs text-zinc-300 leading-relaxed">
+                      He leído y acepto los{' '}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenLegal('terminos-condiciones');
+                        }}
+                        className="text-[#E2C285] underline underline-offset-2 hover:text-white cursor-pointer font-medium"
+                      >
+                        Términos y Condiciones
+                      </button>{' '}
+                      y la{' '}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onOpenLegal('privacidad-web');
+                        }}
+                        className="text-[#E2C285] underline underline-offset-2 hover:text-white cursor-pointer font-medium"
+                      >
+                        Política de Privacidad
+                      </button>
+                      .
+                    </span>
+                  </label>
+
+                  {termsError && (
+                    <span className="text-red-400 text-xs font-medium flex items-center gap-1.5 px-1">
+                      <WarningCircle size={15} weight="regular" className="shrink-0" />
+                      <span>{termsError}</span>
+                    </span>
+                  )}
+                </div>
+
                 <button
                   type="button"
                   onClick={onSendWhatsApp}
                   className={`w-full py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                    isMissingRequiredLocation
+                    isMissingRequiredLocation || !acceptedTerms
                       ? 'bg-[#272727] text-zinc-400 border border-white/10'
                       : 'bg-[#D91A2A] hover:bg-[#B91C1C] text-white shadow-[0_6px_24px_rgba(217,26,42,0.4)]'
                   }`}

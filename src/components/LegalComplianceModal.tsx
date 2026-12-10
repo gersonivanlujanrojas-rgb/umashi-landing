@@ -9,6 +9,7 @@ import {
   Copy,
   DownloadSimple,
   EnvelopeSimple,
+  FileText,
   Globe,
   Info,
   Printer,
@@ -124,10 +125,21 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
   });
 
   useEffect(() => {
-    if (initialTopic) {
+    if (isOpen && initialTopic) {
       setActiveTopic(initialTopic);
     }
-  }, [initialTopic]);
+  }, [initialTopic, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   useEffect(() => {
     if (isOpen) {
@@ -312,26 +324,26 @@ Por favor confirmar recepción. Gracias.`;
       {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
+        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-[70] nikkei-backdrop-enter"
       />
 
       {/* Modal Container */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 pointer-events-none overflow-y-auto">
+      <div className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 pointer-events-none overflow-y-auto">
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Cumplimiento Legal e Institucional Umashi Makibar"
-          className="pointer-events-auto nikkei-modal-enter w-full max-w-4xl bg-[#181818] text-[#F5F2EB] rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] border border-white/10 flex flex-col max-h-[92vh] overflow-hidden my-auto"
+          className="pointer-events-auto nikkei-modal-enter w-full max-w-4xl bg-[#181818] text-[#F5F2EB] rounded-3xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] border border-white/10 flex flex-col max-h-[88dvh] overflow-hidden my-auto"
         >
           {/* ── BARRA SUPERIOR CON PILLS NAVEGABLES ── */}
           <div className="px-5 sm:px-7 pt-5 pb-3.5 border-b border-white/10 bg-[#181818] flex flex-col gap-3 shrink-0">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#D91A2A]" />
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D91A2A] shrink-0" />
                 <span className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                   Marco Institucional & Cumplimiento Legal
                 </span>
-                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs uppercase font-semibold">
+                <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs uppercase font-semibold shrink-0">
                   Salaverry, Perú
                 </span>
               </div>
@@ -339,7 +351,7 @@ Por favor confirmar recepción. Gracias.`;
                 type="button"
                 onClick={onClose}
                 aria-label="Cerrar ventana"
-                className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
+                className="min-h-10 min-w-10 shrink-0 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
               >
                 <X size={18} weight="regular" />
               </button>
@@ -358,6 +370,19 @@ Por favor confirmar recepción. Gracias.`;
               >
                 <BookOpen size={16} weight="regular" />
                 <span>Libro de Reclamaciones</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTopic('terminos-condiciones')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                  activeTopic === 'terminos-condiciones'
+                    ? 'bg-[#D91A2A] text-white shadow-md'
+                    : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                }`}
+              >
+                <FileText size={16} weight="regular" />
+                <span>Términos y Condiciones</span>
               </button>
 
               <button
@@ -933,6 +958,91 @@ Por favor confirmar recepción. Gracias.`;
                     </div>
                   </form>
                 )}
+              </div>
+            )}
+
+            {/* ──────────────────────────────────────────────────────── */}
+            {/* 1B. TÉRMINOS Y CONDICIONES DE PEDIDO                    */}
+            {/* ──────────────────────────────────────────────────────── */}
+            {activeTopic === 'terminos-condiciones' && (
+              <div className="space-y-5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                <div className="rounded-2xl bg-[#1F1F1F] border border-white/10 p-5 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <FileText size={20} weight="regular" className="text-[#E2C285] shrink-0" />
+                    <h3 className="text-lg sm:text-xl font-bold text-white">
+                      Términos y Condiciones de Pedido
+                    </h3>
+                  </div>
+                  <p className="text-xs text-zinc-400">
+                    Condiciones aplicables a los pedidos realizados a través de la Carta Online de{' '}
+                    <strong className="text-zinc-200">{razonSocial}</strong>.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl bg-[#1F1F1F] border border-white/10 p-5 sm:p-6 space-y-4">
+                  <div className="space-y-1">
+                    <h4 className="text-white font-semibold text-sm">
+                      1. Confirmación del pedido
+                    </h4>
+                    <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
+                      Enviar tu pedido por WhatsApp inicia la coordinación con caja. La preparación en cocina comienza una vez confirmado por nuestro equipo y verificada la disponibilidad de insumos.
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-3.5 space-y-1">
+                    <h4 className="text-white font-semibold text-sm">
+                      2. Precios y tiempos estimados
+                    </h4>
+                    <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
+                      Los precios están expresados en soles (S/) según la carta vigente. El tiempo estimado de atención ({config.tiempo_entrega_texto || '25 a 35 min'}) es referencial y puede variar según demanda de cocina o clima.
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-3.5 space-y-1">
+                    <h4 className="text-white font-semibold text-sm">
+                      3. Delivery y ubicación
+                    </h4>
+                    <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
+                      La tarifa local aplica dentro de nuestra cobertura en Salaverry según el punto marcado en el mapa. Fuera de cobertura, el envío se coordina vía InDrive (costo asumido por el cliente). El cliente es responsable de ingresar una dirección y referencia exactas.
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-3.5 space-y-1">
+                    <h4 className="text-white font-semibold text-sm">
+                      4. Cambios, anulaciones y alergias
+                    </h4>
+                    <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
+                      Cada plato se prepara al momento; una vez confirmada la elaboración no aplican cancelaciones ni cambios. Si tienes alergia a algún ingrediente (mariscos, ajonjolí, lácteos, gluten, picante u otros), indícalo expresamente en &ldquo;Notas para cocina&rdquo; antes de enviar tu pedido.
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-3.5 space-y-1">
+                    <h4 className="text-white font-semibold text-sm">
+                      5. Medios de pago y privacidad
+                    </h4>
+                    <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
+                      Aceptamos Yape, tarjeta y efectivo (pagos con tarjeta pueden estar sujetos al recargo vigente en local). Tus datos de contacto y dirección se utilizan únicamente para gestionar tu pedido conforme a nuestra{' '}
+                      <button
+                        type="button"
+                        onClick={() => setActiveTopic('privacidad-web')}
+                        className="text-[#E2C285] underline underline-offset-2 hover:text-white cursor-pointer font-medium"
+                      >
+                        Política de Privacidad
+                      </button>{' '}
+                      (Ley N° 29733).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="w-full sm:w-auto min-h-11 px-7 py-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs uppercase tracking-wider transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                  >
+                    Entendido
+                  </button>
+                </div>
               </div>
             )}
 
