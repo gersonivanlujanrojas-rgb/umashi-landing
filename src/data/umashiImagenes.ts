@@ -185,7 +185,11 @@ export function cleanOptionGroupLabel(
  */
 export function getProductoResumenReal(producto: Producto): string {
   if (producto.descripcion && producto.descripcion.trim()) {
-    return producto.descripcion.trim();
+    return producto.descripcion.trim().replace(/\+(\d)/g, '+ $1');
+  }
+
+  if (Number(producto.id) === 583 || producto.nombre.trim().toLowerCase() === 'combo antojo') {
+    return '10 cortes de makis + 8 alitas (2 sabores) + 1 porción de papas + 1L de maracuyá';
   }
 
   const opciones = producto.opciones || [];
