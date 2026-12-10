@@ -63,7 +63,7 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
     },
     {
       pregunta: '¿Cuánto demora en estar listo o llegar mi pedido?',
-      respuesta: `Cada corte y alita se prepara al momento de confirmar tu orden. El tiempo estimado es de ${tiempoEntrega} para salón, recojo en local o delivery, según la demanda de cocina.`,
+      respuesta: `Cada corte y alita se prepara al momento de confirmar tu orden. El tiempo estimado es de ${tiempoEntrega} para salón, recojo en local o delivery, según la demanda de cocina. Siempre te avisamos por WhatsApp el tiempo exacto una vez confirmado tu pedido.`,
       conReserva: false,
     },
     {
