@@ -21,6 +21,7 @@ export interface InstitutionalFooterProps {
   config: ConfiguracionWeb;
   onOpenLegal: (topic: LegalTopicId) => void;
   onOpenReservaModal: () => void;
+  hideMapIframe?: boolean;
 }
 
 function cleanAddressText(value: string): string {
@@ -47,6 +48,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
   config,
   onOpenLegal,
   onOpenReservaModal,
+  hideMapIframe = false,
 }) => {
   const googlePlaceUrl =
     config.google_maps_place_url?.trim() || UMASHI_GOOGLE_MAPS.placeUrl;
@@ -226,14 +228,16 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
             </div>
 
             <div className="relative w-full h-[300px] sm:h-[340px] lg:flex-1 lg:min-h-[320px] rounded-lg overflow-hidden isolate border border-white/10 bg-[#000000]">
-              <iframe
-                title="Ubicación de Umashi Makibar en Google Maps"
-                src={googleEmbedUrl}
-                className="absolute inset-0 w-full h-full border-0"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
+              {!hideMapIframe && (
+                <iframe
+                  title="Ubicación de Umashi Makibar en Google Maps"
+                  src={googleEmbedUrl}
+                  className="absolute inset-0 w-full h-full border-0"
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              )}
             </div>
           </div>
         </div>

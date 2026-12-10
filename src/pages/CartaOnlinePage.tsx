@@ -1138,6 +1138,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           config={config}
           onOpenLegal={handleOpenLegal}
           onOpenReservaModal={() => setIsReservaModalOpen(true)}
+          hideMapIframe={
+            isReservaModalOpen ||
+            isCartDrawerOpen ||
+            legalModalOpen ||
+            Boolean(customizingProduct) ||
+            isNavDrawerOpen
+          }
         />
       </main>
 
