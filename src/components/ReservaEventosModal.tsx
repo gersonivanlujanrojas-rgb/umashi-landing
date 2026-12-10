@@ -355,7 +355,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
                 rows={2}
                 value={notas}
                 onChange={(e) => setNotas(e.target.value)}
-                placeholder="Ej: Deseamos Barco de 45 cortes + mesa cerca a la ventana..."
+                placeholder="Ej: Deseamos Barco de 48 cortes, celebración de cumpleaños o alguna alergia..."
                 className="w-full bg-[#000000] border border-white/10 focus:border-[#E2C285]/50 text-zinc-200 text-xs px-3.5 py-2.5 rounded-xl outline-none resize-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
               />
             </div>
