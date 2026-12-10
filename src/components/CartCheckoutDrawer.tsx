@@ -435,9 +435,8 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
 
                   {orderMode === 'RECOJO' && (
                     <div className="flex flex-col gap-1.5 pt-0.5">
-                      <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider flex items-center justify-between gap-2">
+                      <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
                         <span>¿Quién recoge? (Nombre y celular) <span className="text-[#D91A2A]">*</span></span>
-                        <span className="text-xs text-zinc-500 font-normal lowercase shrink-0">en local</span>
                       </label>
                       <input
                         ref={serviceInputRef}

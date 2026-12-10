@@ -592,5 +592,5 @@ export function generarWhatsAppLegalUrl(record: LegalRecord, config: Configuraci
   const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
   const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
   const texto = generarConstanciaTexto(record, config);
-  return `https://wa.me/${phone}?text=${encodeURIComponent(texto)}`;
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(texto)}`;
 }

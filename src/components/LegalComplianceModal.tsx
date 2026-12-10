@@ -316,7 +316,7 @@ Consumidor: *${rec.nombres_completos}* (${rec.tipo_documento} ${rec.numero_docum
 Detalle: ${rec.detalle.slice(0, 140)}...
 Pedido: ${rec.pedido_consumidor.slice(0, 140)}...
 Por favor confirmar recepción. Gracias.`;
-    return `https://wa.me/${whatsappLimpio}?text=${encodeURIComponent(texto)}`;
+    return `https://api.whatsapp.com/send?phone=${whatsappLimpio}&text=${encodeURIComponent(texto)}`;
   };
 
   return (
@@ -358,86 +358,88 @@ Por favor confirmar recepción. Gracias.`;
             </div>
 
             {/* Pills de Navegación Rápida */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-1">
-              <button
-                type="button"
-                onClick={() => setActiveTopic('libro-reclamaciones')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                  activeTopic === 'libro-reclamaciones'
-                    ? 'bg-[#D91A2A] text-white shadow-md'
-                    : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
-                }`}
-              >
-                <BookOpen size={16} weight="regular" />
-                <span>Libro de Reclamaciones</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTopic('terminos-condiciones')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                  activeTopic === 'terminos-condiciones'
-                    ? 'bg-[#D91A2A] text-white shadow-md'
-                    : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
-                }`}
-              >
-                <FileText size={16} weight="regular" />
-                <span>Términos y Condiciones</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTopic('privacidad-web')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                  activeTopic === 'privacidad-web'
-                    ? 'bg-[#D91A2A] text-white shadow-md'
-                    : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
-                }`}
-              >
-                <ShieldCheck size={16} weight="regular" />
-                <span>Privacidad Web</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTopic('derechos-arco')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                  activeTopic === 'derechos-arco'
-                    ? 'bg-[#D91A2A] text-white shadow-md'
-                    : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
-                }`}
-              >
-                <UserCircle size={16} weight="regular" />
-                <span>Derechos ARCO</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTopic('privacidad-redes')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                  activeTopic === 'privacidad-redes'
-                    ? 'bg-[#D91A2A] text-white shadow-md'
-                    : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
-                }`}
-              >
-                <Globe size={16} weight="regular" />
-                <span>Redes Sociales</span>
-              </button>
-
-              {config.videovigilancia_activa !== false && (
+            <div className="relative">
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto scrollbar-none py-1">
                 <button
                   type="button"
-                  onClick={() => setActiveTopic('videovigilancia')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                    activeTopic === 'videovigilancia'
+                  onClick={() => setActiveTopic('libro-reclamaciones')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs sm:px-3 sm:py-1.5 rounded-full font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    activeTopic === 'libro-reclamaciones'
                       ? 'bg-[#D91A2A] text-white shadow-md'
                       : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
                   }`}
                 >
-                  <VideoCamera size={16} weight="regular" />
-                  <span>Videovigilancia</span>
+                  <BookOpen size={16} weight="regular" />
+                  <span>Libro de Reclamaciones</span>
                 </button>
-              )}
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTopic('terminos-condiciones')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs sm:px-3 sm:py-1.5 rounded-full font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    activeTopic === 'terminos-condiciones'
+                      ? 'bg-[#D91A2A] text-white shadow-md'
+                      : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <FileText size={16} weight="regular" />
+                  <span>Términos y Condiciones</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTopic('privacidad-web')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs sm:px-3 sm:py-1.5 rounded-full font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    activeTopic === 'privacidad-web'
+                      ? 'bg-[#D91A2A] text-white shadow-md'
+                      : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <ShieldCheck size={16} weight="regular" />
+                  <span>Privacidad Web</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTopic('derechos-arco')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs sm:px-3 sm:py-1.5 rounded-full font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    activeTopic === 'derechos-arco'
+                      ? 'bg-[#D91A2A] text-white shadow-md'
+                      : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <UserCircle size={16} weight="regular" />
+                  <span>Derechos ARCO</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTopic('privacidad-redes')}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs sm:px-3 sm:py-1.5 rounded-full font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    activeTopic === 'privacidad-redes'
+                      ? 'bg-[#D91A2A] text-white shadow-md'
+                      : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <Globe size={16} weight="regular" />
+                  <span>Redes Sociales</span>
+                </button>
+
+                {config.videovigilancia_activa !== false && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTopic('videovigilancia')}
+                    className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] sm:text-xs sm:px-3 sm:py-1.5 rounded-full font-semibold whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                      activeTopic === 'videovigilancia'
+                        ? 'bg-[#D91A2A] text-white shadow-md'
+                        : 'bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white'
+                    }`}
+                  >
+                    <VideoCamera size={16} weight="regular" />
+                    <span>Videovigilancia</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 

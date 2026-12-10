@@ -125,16 +125,16 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
     const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
     const text = encodeURIComponent(buildReservaMessage());
 
-    window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, '_blank');
   };
 
   return (
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
+        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-[60] nikkei-backdrop-enter"
       />
-      <div className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 pointer-events-none">
+      <div className="fixed inset-0 z-[60] flex items-end md:items-center justify-center p-0 md:p-4 pointer-events-none">
         <section
           role="dialog"
           aria-modal="true"

@@ -1,7 +1,11 @@
 import React from 'react';
 import { ShareNetwork } from '@phosphor-icons/react';
 import type { Producto } from '../types/landing';
-import { getProductoImagen } from '../data/umashiImagenes';
+import {
+  getProductoImagen,
+  isDefaultProductImage,
+  UMASHI_IMAGES,
+} from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
 import {
   getChoiceGroups,
@@ -50,6 +54,7 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
           ).required;
           const resumenReal = cleanDescriptionCopy(formatProductoDescripcion(promo));
           const imgSrc = getProductoImagen(promo);
+          const isDefaultImg = isDefaultProductImage(imgSrc);
 
           return (
             <RevealBox
@@ -63,12 +68,26 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
                   onClick={() => onProductAction(promo)}
                   className="rounded-3xl bg-[#181818] border border-white/10 p-2 group cursor-pointer"
                 >
-                  <div className="rounded-2xl overflow-hidden aspect-[16/10] bg-[#000000]">
+                  <div
+                    className={`rounded-2xl overflow-hidden aspect-[16/10] ${
+                      isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#000000]'
+                    }`}
+                  >
                     <img
                       src={imgSrc}
                       alt={promo.nombre}
-                      className="w-full h-full object-cover scale-[1.03] group-hover:scale-[1.07] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isDefaultImg
+                          ? 'object-contain group-hover:scale-[1.03]'
+                          : 'object-cover scale-[1.03] group-hover:scale-[1.07]'
+                      }`}
                       loading="lazy"
+                      onError={(e) => {
+                        if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault)) return;
+                        e.currentTarget.src = UMASHI_IMAGES.productoDefault;
+                        e.currentTarget.style.objectFit = 'contain';
+                        e.currentTarget.style.backgroundColor = '#E51B1B';
+                      }}
                     />
                   </div>
                 </div>

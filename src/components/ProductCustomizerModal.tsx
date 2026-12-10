@@ -13,7 +13,11 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type { Producto, OpcionProducto } from '../types/landing';
-import { getProductoImagen } from '../data/umashiImagenes';
+import {
+  getProductoImagen,
+  isDefaultProductImage,
+  UMASHI_IMAGES,
+} from '../data/umashiImagenes';
 import {
   getChoiceGroups,
   getFixedOptions,
@@ -246,6 +250,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
               const isSelected = count > 0;
               const displayName = cleanFlavorDisplayName(saborProd.nombre);
               const imgSrc = getProductoImagen(saborProd);
+              const isDefaultImg = isDefaultProductImage(imgSrc);
 
               return (
                 <article
@@ -257,12 +262,22 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                    <div className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0 shadow-sm bg-[#000000]">
+                    <div
+                      className={`relative w-14 h-14 rounded-lg overflow-hidden shrink-0 shadow-sm ${
+                        isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#000000]'
+                      }`}
+                    >
                       <img
-                        className="w-full h-full object-cover"
+                        className={`w-full h-full ${isDefaultImg ? 'object-contain' : 'object-cover'}`}
                         src={imgSrc}
                         alt={displayName}
                         loading="lazy"
+                        onError={(e) => {
+                          if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault)) return;
+                          e.currentTarget.src = UMASHI_IMAGES.productoDefault;
+                          e.currentTarget.style.objectFit = 'contain';
+                          e.currentTarget.style.backgroundColor = '#E51B1B';
+                        }}
                       />
                       {isSelected && (
                         <span className="font-mono-ui tabular-nums absolute bottom-0 right-0 px-1.5 py-0.5 bg-[#D91A2A] text-white text-xs font-bold rounded-tl-md">

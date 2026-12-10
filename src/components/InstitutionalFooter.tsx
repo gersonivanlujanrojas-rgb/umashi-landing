@@ -31,6 +31,18 @@ function cleanScheduleText(value: string): string {
   return value.replace(/\s*[—–-]+\s*/g, ' a ').trim();
 }
 
+function resolveCleanEmbedUrl(raw?: string | null): string {
+  const trimmed = raw?.trim();
+  if (
+    !trimmed ||
+    trimmed.includes('0x91ad19005c950a2b') ||
+    trimmed.includes('UMAI%20MAKIS')
+  ) {
+    return UMASHI_GOOGLE_MAPS.embedUrl;
+  }
+  return trimmed;
+}
+
 export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
   config,
   onOpenLegal,
@@ -38,8 +50,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
 }) => {
   const googlePlaceUrl =
     config.google_maps_place_url?.trim() || UMASHI_GOOGLE_MAPS.placeUrl;
-  const googleEmbedUrl =
-    config.google_maps_embed_url?.trim() || UMASHI_GOOGLE_MAPS.embedUrl;
+  const googleEmbedUrl = resolveCleanEmbedUrl(config.google_maps_embed_url);
 
   const direccionLimpia = cleanAddressText(
     config.direccion_texto || UMASHI_GOOGLE_MAPS.address
@@ -60,7 +71,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
   return (
     <footer
       id="ubicacion-footer"
-      className="w-full scroll-mt-24 px-4 sm:px-8 pt-14 pb-28 lg:pb-16 bg-[#131209] border-t border-white/10 flex flex-col gap-10 mt-16"
+      className="relative z-0 w-full scroll-mt-24 px-4 sm:px-8 pt-14 pb-28 lg:pb-16 bg-[#131209] border-t border-white/10 flex flex-col gap-10 mt-16"
     >
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-stretch">
         {/* Columna Izquierda: Información de Contacto y Marca */}
@@ -330,7 +341,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
         </span>
 
         <a
-          href={`https://wa.me/51969530731?text=${encodeURIComponent(
+          href={`https://api.whatsapp.com/send?phone=51969530731&text=${encodeURIComponent(
             'Hola GerLabs, vi la web de Umashi Makibar y me gustaría cotizar una página web o sistema para mi negocio.'
           )}`}
           target="_blank"

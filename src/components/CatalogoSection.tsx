@@ -9,7 +9,11 @@ import {
   ForkKnife,
 } from '@phosphor-icons/react';
 import type { Producto } from '../types/landing';
-import { getProductoImagen } from '../data/umashiImagenes';
+import {
+  getProductoImagen,
+  isDefaultProductImage,
+  UMASHI_IMAGES,
+} from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
 import {
   getChoiceGroups,
@@ -264,6 +268,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 const qtyEnCarrito = cantidadesPorProducto.get(pid) || 0;
                 const resumenReal = cleanDescriptionCopy(formatProductoDescripcion(producto));
                 const imgSrc = getProductoImagen(producto);
+                const isDefaultImg = isDefaultProductImage(imgSrc);
                 const catUpper = (producto.categoria || '').toUpperCase();
                 const badgeCorner =
                   catUpper === 'MAKIS'
@@ -290,13 +295,25 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                       {/* Miniatura del plato (outer 24px - p-4 16px = 8px rounded-lg) */}
                       <div
                         onClick={() => onProductAction(producto)}
-                        className="w-20 h-20 sm:w-full sm:aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-[#000000] relative cursor-pointer group"
+                        className={`w-20 h-20 sm:w-full sm:aspect-[4/3] shrink-0 rounded-lg overflow-hidden relative cursor-pointer group ${
+                          isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#000000]'
+                        }`}
                       >
                         <img
-                          className="w-full h-full object-cover scale-[1.03] group-hover:scale-[1.07] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isDefaultImg
+                              ? 'object-contain group-hover:scale-[1.03]'
+                              : 'object-cover scale-[1.03] group-hover:scale-[1.07]'
+                          }`}
                           src={imgSrc}
                           alt={producto.nombre}
                           loading="lazy"
+                          onError={(e) => {
+                            if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault)) return;
+                            e.currentTarget.src = UMASHI_IMAGES.productoDefault;
+                            e.currentTarget.style.objectFit = 'contain';
+                            e.currentTarget.style.backgroundColor = '#E51B1B';
+                          }}
                         />
 
                         {badgeCorner && (

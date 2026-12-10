@@ -959,7 +959,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     lines.push(`Hola Umashi, envío mi pedido con mi código rápido para atención inmediata.`);
 
     const encodedText = encodeURIComponent(lines.join('\n'));
-    window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`, '_blank');
 
     // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
     setCart([]);

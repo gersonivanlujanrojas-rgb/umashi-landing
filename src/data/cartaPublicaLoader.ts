@@ -1,5 +1,9 @@
 import cartaPublicaRaw from './cartaPublica.json';
-import { getProductoImagen, DEFAULT_CONFIG_WEB } from './umashiImagenes';
+import {
+  getProductoImagen,
+  isValidProductImageUrl,
+  DEFAULT_CONFIG_WEB,
+} from './umashiImagenes';
 import type { Categoria, ConfiguracionWeb, Producto } from '../types/landing';
 import { normalizeDeliveryZonasConfig } from '../utils/deliveryZones';
 
@@ -64,7 +68,9 @@ export function parseCartaPublicaPayload(
         destacado_web: Boolean(p.destacado_web),
         etiqueta_web: p.etiqueta_web || null,
         imagen_url:
-          p.imagen_url && typeof p.imagen_url === 'string' && p.imagen_url.trim()
+          p.imagen_url &&
+          typeof p.imagen_url === 'string' &&
+          isValidProductImageUrl(p.imagen_url)
             ? p.imagen_url.trim()
             : null,
         creado_por_nombre: p.creado_por_nombre || null,
