@@ -264,10 +264,13 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 const qtyEnCarrito = cantidadesPorProducto.get(pid) || 0;
                 const resumenReal = cleanDescriptionCopy(formatProductoDescripcion(producto));
                 const imgSrc = getProductoImagen(producto);
-                const esMaki = (producto.categoria || '').toUpperCase() === 'MAKIS';
-                const badgeCorner = esMaki
-                  ? '10 pcs'
-                  : producto.nombre.match(/(\d+\s*Cortes|\d+\s*Alitas)/i)?.[0] || null;
+                const catUpper = (producto.categoria || '').toUpperCase();
+                const badgeCorner =
+                  catUpper === 'MAKIS'
+                    ? '10 pcs'
+                    : catUpper === 'COMBIMAKIS'
+                    ? '5+5 cortes'
+                    : producto.nombre.match(/(\d+\s*Cortes|\d+\s*Alitas)/i)?.[0] || null;
                 const isHighlighted = highlightedProductId === pid;
 
                 return (

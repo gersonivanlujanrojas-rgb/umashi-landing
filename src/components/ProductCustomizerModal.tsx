@@ -18,6 +18,7 @@ import {
   getChoiceGroups,
   getFixedOptions,
   cleanFlavorDisplayName,
+  cleanOptionGroupLabel,
   type BeverageTemp,
   type BeverageTempRequirement,
 } from './cartaUtils';
@@ -187,7 +188,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                       }`}
                     >
                       <span>
-                        {idx + 1}. {grp.nombre_grupo || 'Opciones'}
+                        {idx + 1}. {cleanOptionGroupLabel(grp.nombre_grupo, grp.categoria_nombre, grp.cantidad_max)}
                       </span>
                       <span className="font-mono-ui tabular-nums px-1.5 py-0.5 rounded bg-black/30 text-xs">
                         {gSum}/{gMax}
@@ -205,7 +206,11 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                   <div className="flex items-center gap-1.5">
                     <ForkKnife size={16} weight="regular" className="text-[#E2C285]" />
                     <span className="text-xs text-zinc-200 uppercase tracking-wider font-semibold">
-                      {currentOptionGroup.nombre_grupo || 'Selección de Sabores'}
+                      {cleanOptionGroupLabel(
+                        currentOptionGroup.nombre_grupo,
+                        currentOptionGroup.categoria_nombre,
+                        currentOptionGroup.cantidad_max
+                      )}
                     </span>
                   </div>
                   <div

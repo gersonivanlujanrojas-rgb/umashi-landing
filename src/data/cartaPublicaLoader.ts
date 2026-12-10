@@ -42,7 +42,7 @@ export function parseCartaPublicaPayload(
   const productosParsed: Producto[] = (
     Array.isArray(input.productos) ? input.productos : []
   )
-    .filter((p: any) => p && String(p.id) !== '657' && Boolean(p.activo))
+    .filter((p: any) => p && Boolean(p.activo))
     .map((p: any) => {
       const precioNum =
         typeof p.precio === 'number'

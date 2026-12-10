@@ -113,6 +113,72 @@ export const DEFAULT_CONFIG_WEB: ConfiguracionWeb = {
   delivery_zonas_config: DEFAULT_DELIVERY_ZONAS_CONFIG,
 };
 
+const OPTION_GROUP_LOWER_WORDS = new Set(['de', 'y', 'con', 'sin', 'del', 'la', 'el', 'los', 'las']);
+
+function formatCleanCategoryPhrase(raw: string): string {
+  const upper = raw.trim().toUpperCase();
+  if (upper === 'SABORES DE ALITAS') return 'Sabores de alitas';
+  if (upper === 'MAKIS') return 'Sabores de makis';
+  if (upper === 'SABORES Y SALSAS ADICIONALES') return 'Salsas';
+
+  return raw
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word, idx) =>
+      idx > 0 && OPTION_GROUP_LOWER_WORDS.has(word)
+        ? word
+        : word.charAt(0).toUpperCase() + word.slice(1)
+    )
+    .join(' ');
+}
+
+/**
+ * Limpia nombres técnicos de grupos de opciones (ej. "Sabores de SABORES DE ALITAS" -> "Sabores de alitas").
+ */
+export function cleanOptionGroupLabel(
+  nombreGrupo?: string | null,
+  categoriaNombre?: string | null,
+  cantidadMax?: number
+): string {
+  const rawGroup = (nombreGrupo || '').trim();
+  if (rawGroup) {
+    if (/^sabores\s+de\s+/i.test(rawGroup)) {
+      let rest = rawGroup.replace(/^sabores\s+de\s+/i, '').trim();
+      rest = rest.replace(/^sabores\s+de\s+/i, '').trim();
+      const restUpper = rest.toUpperCase();
+      if (restUpper === 'SABORES Y SALSAS ADICIONALES') {
+        return 'Salsas';
+      }
+      if (restUpper === 'ALITAS' || restUpper === 'SABORES DE ALITAS') {
+        return 'Sabores de alitas';
+      }
+      if (restUpper === 'MAKIS') {
+        return 'Sabores de makis';
+      }
+      return `Sabores de ${rest.toLowerCase()}`;
+    }
+
+    const rawUpper = rawGroup.toUpperCase();
+    if (
+      rawUpper === 'SABORES DE ALITAS' ||
+      rawUpper === 'MAKIS' ||
+      rawUpper === 'SABORES Y SALSAS ADICIONALES'
+    ) {
+      return formatCleanCategoryPhrase(rawGroup);
+    }
+
+    return rawGroup;
+  }
+
+  const rawCat = (categoriaNombre || '').trim();
+  if (rawCat) {
+    return formatCleanCategoryPhrase(rawCat);
+  }
+
+  return `Elige ${cantidadMax || 1} opciones`;
+}
+
 /**
  * Genera el subtítulo descriptivo real de un producto basado en su descripción real de BD
  * o en sus reglas de selección reales (sin inventar ingredientes que no existen en el negocio).
@@ -129,14 +195,17 @@ export function getProductoResumenReal(producto: Producto): string {
 
     for (const op of opciones) {
       if (op.es_fijo) {
-        if (op.producto_nombre) fijos.push(op.producto_nombre);
+        if (op.producto_nombre) {
+          const qty = Number(op.cantidad_max) || 1;
+          const name = String(op.producto_nombre).trim();
+          fijos.push(qty > 1 ? `${qty}x ${name}` : name);
+        }
       } else {
-        const label =
-          op.nombre_grupo && op.nombre_grupo.trim()
-            ? op.nombre_grupo.trim()
-            : op.categoria_nombre
-            ? `Elige ${op.cantidad_max} de ${op.categoria_nombre.toLowerCase()}`
-            : `Elige ${op.cantidad_max} opciones`;
+        const label = cleanOptionGroupLabel(
+          op.nombre_grupo,
+          op.categoria_nombre,
+          op.cantidad_max
+        );
         partes.push(label);
       }
     }

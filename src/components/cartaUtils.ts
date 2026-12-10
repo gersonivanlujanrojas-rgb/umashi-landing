@@ -1,6 +1,8 @@
 import type { Producto, OpcionProducto, ConfiguracionWeb } from '../types/landing';
-import { getProductoResumenReal } from '../data/umashiImagenes';
+import { getProductoResumenReal, cleanOptionGroupLabel } from '../data/umashiImagenes';
 import type { EstadoLocalLima } from './cartaTypes';
+
+export { cleanOptionGroupLabel };
 
 export function getChoiceGroups(producto: Producto): OpcionProducto[] {
   return (producto.opciones || []).filter((op) => !op.es_fijo && Number(op.cantidad_max) > 0);
@@ -9,7 +11,11 @@ export function getChoiceGroups(producto: Producto): OpcionProducto[] {
 export function getFixedOptions(producto: Producto): string[] {
   return (producto.opciones || [])
     .filter((op) => op.es_fijo && op.producto_nombre)
-    .map((op) => op.producto_nombre as string);
+    .map((op) => {
+      const qty = Number(op.cantidad_max) || 1;
+      const name = String(op.producto_nombre).trim();
+      return qty > 1 ? `${qty}x ${name}` : name;
+    });
 }
 
 export function cleanFlavorDisplayName(name: string): string {

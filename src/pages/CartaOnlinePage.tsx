@@ -56,6 +56,30 @@ import { LegalComplianceModal } from '../components/LegalComplianceModal';
 const CACHE_KEY_CART = 'umashi_web_cart_v2';
 const CACHE_KEY_CATALOGO = 'umashi_landing_catalogo_cache_v1';
 
+const NEW_FEATURED_IDS = [663, 583, 666, 570];
+const NEW_FEATURED_LABELS: Record<number, string> = {
+  663: 'NUEVO',
+  583: 'MÁS PEDIDO',
+  666: 'NUEVO · COMBIMAKI',
+  570: '32 CORTES',
+};
+const LEGACY_FEATURED_IDS = [570, 571, 583];
+
+const CATEGORY_TITLE_LOWER_WORDS = new Set(['de', 'y', 'con', 'sin', 'del', 'la', 'el', 'los', 'las']);
+
+function formatCategoryPillLabel(rawCategory: string): string {
+  return rawCategory
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word, idx) =>
+      idx > 0 && CATEGORY_TITLE_LOWER_WORDS.has(word)
+        ? word
+        : word.charAt(0).toUpperCase() + word.slice(1)
+    )
+    .join(' ');
+}
+
 const getStaticFreshMs = (): number =>
   Math.max(
     Date.parse(CARTA_PUBLICA.generatedAt || '') || 0,
@@ -367,20 +391,48 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   const productosCarta = useMemo(() => {
     return productos.filter(
-      (p) => p.activo && !p.es_solo_opcion && String(p.categoria_id) !== '81' && Number(p.id) !== 657
+      (p) =>
+        p.activo &&
+        !p.es_solo_opcion &&
+        String(p.categoria_id) !== '81' &&
+        (p.categoria || '').toUpperCase() !== 'SABORES DE ALITAS'
     );
   }, [productos]);
 
   const productosDestacados = useMemo(() => {
+    const applyFeaturedFallback = (p: Producto): Producto => {
+      const fallbackLabel = NEW_FEATURED_LABELS[Number(p.id)];
+      return p.etiqueta_web || !fallbackLabel ? p : { ...p, etiqueta_web: fallbackLabel };
+    };
+
     const marcados = productosCarta.filter((p) => p.destacado_web);
-    if (marcados.length > 0) return marcados;
-    return productosCarta.filter((p) => [583, 570, 571].includes(Number(p.id)));
+    const marcadosIds = new Set(marcados.map((p) => Number(p.id)));
+    const isLegacyTrio =
+      marcados.length === LEGACY_FEATURED_IDS.length &&
+      LEGACY_FEATURED_IDS.every((id) => marcadosIds.has(id));
+
+    if (marcados.length === 0 || isLegacyTrio) {
+      return NEW_FEATURED_IDS.map((id) =>
+        productosCarta.find((p) => Number(p.id) === id)
+      )
+        .filter((p): p is Producto => Boolean(p))
+        .map(applyFeaturedFallback);
+    }
+
+    const preferred = NEW_FEATURED_IDS.map((id) =>
+      marcados.find((p) => Number(p.id) === id)
+    ).filter((p): p is Producto => Boolean(p));
+    const preferredSet = new Set(NEW_FEATURED_IDS);
+    const rest = marcados.filter((p) => !preferredSet.has(Number(p.id)));
+
+    return [...preferred, ...rest].map(applyFeaturedFallback);
   }, [productosCarta]);
 
   const filterPills = useMemo(() => {
-    return [
+    const basePills = [
       { id: 'MAKIS', label: 'Makis', matchCategorias: ['MAKIS'] },
       { id: 'COMBOS', label: 'Combos', matchCategorias: ['COMBOS'] },
+      { id: 'COMBIMAKIS', label: 'Combimakis', matchCategorias: ['COMBIMAKIS'] },
       { id: 'BARCOS_MAKIS', label: 'Barcos de Makis', matchCategorias: ['BARCOS DE MAKIS'] },
       { id: 'ALITAS', label: 'Alitas', matchCategorias: ['ALITAS'] },
       { id: 'BARCOS_ALITAS', label: 'Barcos de Alitas', matchCategorias: ['BARCOS DE ALITAS'] },
@@ -389,9 +441,45 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       { id: 'JUGOS', label: 'Jugos y Bebidas', matchCategorias: ['JUGOS', 'BEBIDAS SIN ALCOHOL', 'GASEOSAS'] },
       { id: 'COCTELES', label: 'Cocteles', matchCategorias: ['BEBIDAS CON ALCOHOL'] },
       { id: 'SALSAS', label: 'Salsas', matchCategorias: ['SABORES Y SALSAS ADICIONALES'] },
+    ];
+
+    const coveredCategorias = new Set(
+      basePills.flatMap((pill) => pill.matchCategorias.map((c) => c.toUpperCase()))
+    );
+    const categoryCounts = new Map<string, number>();
+
+    for (const prod of productosCarta) {
+      const catUpper = (prod.categoria || '').trim().toUpperCase();
+      if (!catUpper || catUpper === 'SABORES DE ALITAS') continue;
+      categoryCounts.set(catUpper, (categoryCounts.get(catUpper) || 0) + 1);
+    }
+
+    const dynamicPills: typeof basePills = [];
+    const usedIds = new Set(basePills.map((p) => p.id));
+    usedIds.add('TODOS');
+
+    for (const [catUpper, count] of categoryCounts.entries()) {
+      if (count > 0 && !coveredCategorias.has(catUpper)) {
+        const baseId = catUpper.replace(/\s+/g, '_');
+        const pillId = usedIds.has(baseId) ? `CAT_${baseId}` : baseId;
+        usedIds.add(pillId);
+        dynamicPills.push({
+          id: pillId,
+          label: formatCategoryPillLabel(catUpper),
+          matchCategorias: [catUpper],
+        });
+      }
+    }
+
+    const populatedPills = [...basePills, ...dynamicPills].filter((pill) =>
+      pill.matchCategorias.some((cat) => (categoryCounts.get(cat.toUpperCase()) || 0) > 0)
+    );
+
+    return [
+      ...populatedPills,
       { id: 'TODOS', label: 'Ver todo', matchCategorias: [] },
     ];
-  }, []);
+  }, [productosCarta]);
 
   const productosFiltrados = useMemo(() => {
     const q = debouncedSearchQuery.trim().toLowerCase();
