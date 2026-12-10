@@ -994,7 +994,7 @@ Por favor confirmar recepción. Gracias.`;
                       2. Precios y tiempos estimados
                     </h4>
                     <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
-                      Los precios están expresados en soles (S/) según la carta vigente. El tiempo estimado de atención ({config.tiempo_entrega_texto || '25 a 35 min'}) es referencial y puede variar según demanda de cocina o clima.
+                      Los precios están expresados en soles (S/) según la carta vigente. El tiempo estimado de atención ({config.tiempo_entrega_texto || '25 a 35 min'}) es referencial y puede variar según la demanda de cocina.
                     </p>
                   </div>
 
