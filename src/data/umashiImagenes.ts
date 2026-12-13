@@ -39,6 +39,37 @@ export function isDefaultProductImage(url?: string | null): boolean {
   return url.trim() === UMASHI_IMAGES.productoDefault;
 }
 
+export const OFFICIAL_PRODUCT_PHOTOS: Record<string, string> = {
+  'maki a lo pobre': '/images/productos/maki-a-lo-pobre.webp',
+  'maki kazami': '/images/productos/maki-kazami.webp',
+  'maki ika roll': '/images/productos/maki-ika-roll.webp',
+  'pulpo al olivo': '/images/productos/pulpo-al-olivo.webp',
+  'tartar de langostinos': '/images/productos/tartar-de-langostinos.webp',
+  'tataki de ajo': '/images/productos/tataki-de-ajo.webp',
+  'umashi roll': '/images/productos/umashi-roll.webp',
+  'poke chicken': '/images/productos/poke-chicken.webp',
+  'hand roll': '/images/productos/hand-roll.webp',
+  'hand roll mini': '/images/productos/hand-roll.webp',
+  tequenos: '/images/productos/tequenos.webp',
+  'umai club': '/images/productos/umai-club.webp',
+  daiquiri: '/images/productos/daiquiri.webp',
+  'mojito clasico': '/images/productos/mojito-clasico.webp',
+  'mojito de maracuya': '/images/productos/mojito-de-maracuya.webp',
+  '500ml maracuya frozen': '/images/productos/maracuya-500ml-frozen.webp',
+  '500ml limonada frozen': '/images/productos/limonada-500ml-frozen.webp',
+};
+
+export function getOfficialProductPhoto(nombre?: string | null): string | null {
+  if (!nombre) return null;
+  const key = nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+  return OFFICIAL_PRODUCT_PHOTOS[key] || null;
+}
+
 export function getProductoImagen(p: {
   id?: string | number;
   nombre: string;
@@ -46,8 +77,12 @@ export function getProductoImagen(p: {
   categoria_id?: string | number;
   imagen_url?: string | null;
 }): string {
-  if (isValidProductImageUrl(p.imagen_url)) {
+  if (isValidProductImageUrl(p.imagen_url) && !isDefaultProductImage(p.imagen_url)) {
     return p.imagen_url!.trim();
+  }
+  const officialPhoto = getOfficialProductPhoto(p.nombre);
+  if (officialPhoto) {
+    return officialPhoto;
   }
   return UMASHI_IMAGES.productoDefault;
 }
