@@ -295,7 +295,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                       {/* Miniatura del plato (outer 24px - p-4 16px = 8px rounded-lg) */}
                       <div
                         onClick={() => onProductAction(producto)}
-                        className={`w-20 h-20 sm:w-full sm:aspect-[4/3] shrink-0 rounded-lg overflow-hidden relative cursor-pointer group ${
+                        className={`w-20 h-20 sm:w-full sm:h-auto sm:aspect-[4/3] shrink-0 rounded-lg overflow-hidden relative cursor-pointer group ${
                           isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#000000]'
                         }`}
                       >
@@ -303,7 +303,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                           className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isDefaultImg
                               ? 'object-contain group-hover:scale-[1.03]'
-                              : 'object-cover scale-[1.03] group-hover:scale-[1.07]'
+                              : 'object-cover group-hover:scale-[1.04]'
                           }`}
                           src={imgSrc}
                           alt={producto.nombre}
