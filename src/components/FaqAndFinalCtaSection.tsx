@@ -81,7 +81,7 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
     {
       pregunta: '¿Qué medios de pago aceptan?',
       respuesta:
-        'Aceptamos Yape, tarjeta de débito o crédito y efectivo. Al enviar tu código por WhatsApp coordinamos el medio que prefieras.',
+        'Aceptamos Yape, tarjeta de débito o crédito y efectivo. Al enviar tu pedido por WhatsApp coordinamos el medio que prefieras.',
     },
     {
       pregunta: '¿Cuánto demora en estar listo o llegar mi pedido?',
