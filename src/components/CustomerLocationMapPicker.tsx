@@ -91,27 +91,27 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
 
   const renderLocationActionsBar = (activeCoords: DeliveryLatLng, withBorderTop: boolean) => (
     <div
-      className={`flex flex-wrap items-center justify-between gap-2 ${
-        withBorderTop ? 'pt-2 border-t border-white/10' : ''
+      className={`flex flex-wrap items-center justify-between gap-2.5 ${
+        withBorderTop ? 'pt-2.5 border-t border-white/10' : ''
       }`}
     >
       <a
         href={buildGoogleMapsUrl(activeCoords)}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-xs font-medium text-[#E2C285] hover:underline whitespace-nowrap inline-flex items-center gap-1"
+        className="text-xs font-medium text-[#F4EFE6] hover:text-[#E51B1B] underline decoration-white/25 underline-offset-4 whitespace-nowrap inline-flex items-center gap-1 transition-colors"
       >
-        <span>Ver ubicación en Google Maps</span>
+        <span>Ver en Google Maps</span>
         <ArrowSquareOut size={14} weight="regular" />
       </a>
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setIsMapModalOpen(true)}
-          className="px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#1F1F1F] border border-white/15 text-[#F5F2EB] text-xs font-semibold inline-flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+          className="px-3 py-1.5 rounded-full bg-[#1C1C1F] hover:bg-[#26262A] border border-white/12 text-[#F4EFE6] text-xs font-semibold inline-flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] cursor-pointer"
         >
-          <MapTrifold size={14} weight="regular" className="text-[#E2C285]" />
+          <MapTrifold size={14} weight="regular" className="text-[#E51B1B]" />
           <span>Elegir en el mapa</span>
         </button>
 
@@ -119,12 +119,12 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
           type="button"
           onClick={handleRequestGps}
           disabled={isLocating}
-          className="px-2.5 py-1 rounded-lg bg-[#181818] hover:bg-[#1F1F1F] border border-white/10 text-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:active:scale-100"
+          className="px-3 py-1.5 rounded-full bg-[#1C1C1F] hover:bg-[#26262A] border border-white/12 text-[#F4EFE6] text-xs font-semibold inline-flex items-center gap-1.5 transition-all duration-200 active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:active:scale-100"
         >
           {isLocating ? (
-            <CircleNotch size={14} weight="bold" className="text-[#E2C285] animate-spin" />
+            <CircleNotch size={14} weight="bold" className="text-[#F4EFE6] animate-spin" />
           ) : (
-            <ArrowsClockwise size={14} weight="regular" className="text-[#E2C285]" />
+            <ArrowsClockwise size={14} weight="regular" className="text-[#F4EFE6]" />
           )}
           <span>{isLocating ? 'Actualizando...' : 'Mi GPS'}</span>
         </button>
@@ -136,21 +136,21 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
     <>
       {!coords ? (
         <div
-          className={`rounded-xl bg-[#000000] border p-3.5 flex flex-col gap-3 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`rounded-xl bg-[#141414] border p-4 flex flex-col gap-3 transition-colors duration-200 ${
             error
-              ? 'border-[#D91A2A] shadow-[0_0_0_1px_rgba(217,26,42,0.35)]'
-              : 'border-white/10'
+              ? 'border-[#E51B1B] shadow-[0_0_0_1px_rgba(229,27,27,0.35)]'
+              : 'border-white/12'
           }`}
         >
           <div className="flex items-start gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#D91A2A]/15 border border-[#D91A2A]/35 flex items-center justify-center shrink-0 mt-0.5">
-              <Crosshair size={18} weight="regular" className="text-[#D91A2A]" />
+            <div className="w-8 h-8 rounded-lg bg-[#E51B1B]/15 border border-[#E51B1B]/35 flex items-center justify-center shrink-0 mt-0.5">
+              <Crosshair size={18} weight="regular" className="text-[#E51B1B]" />
             </div>
             <div className="flex flex-col gap-1">
-              <h4 className="text-sm font-semibold text-[#F5F2EB] leading-snug">
-                Permiso de ubicación obligatorio
+              <h4 className="text-sm font-semibold text-[#F4EFE6] leading-snug">
+                Comparte tu ubicación
               </h4>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-[#A8A29E] leading-relaxed">
                 Usa tu GPS o elige la dirección exacta en el mapa de Salaverry para calcular el delivery.
               </p>
             </div>
@@ -161,7 +161,7 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
               type="button"
               onClick={handleRequestGps}
               disabled={isLocating}
-              className="w-full py-3 px-4 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shadow-[0_4px_16px_rgba(217,26,42,0.35)] cursor-pointer disabled:opacity-60 disabled:cursor-wait disabled:active:scale-100"
+              className="w-full py-3 px-4 rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] shadow-[0_4px_16px_rgba(229,27,27,0.3)] cursor-pointer disabled:opacity-60 disabled:cursor-wait disabled:active:scale-100"
             >
               {isLocating ? (
                 <CircleNotch size={18} weight="bold" className="shrink-0 animate-spin" />
@@ -178,9 +178,9 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
             <button
               type="button"
               onClick={() => setIsMapModalOpen(true)}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#181818] hover:bg-[#1F1F1F] border border-white/15 text-[#F5F2EB] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-[#1C1C1F] hover:bg-[#26262A] border border-white/15 text-[#F4EFE6] text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer"
             >
-              <MapTrifold size={18} weight="regular" className="text-[#E2C285] shrink-0" />
+              <MapTrifold size={18} weight="regular" className="text-[#E51B1B] shrink-0" />
               <span>¿Es para otra dirección? Ubícala en el mapa</span>
             </button>
           </div>
@@ -188,9 +188,9 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
           {error && (
             <div
               role="alert"
-              className="px-3 py-2 rounded-lg bg-[#D91A2A]/15 border border-[#D91A2A]/50 text-red-200 text-xs font-medium flex items-start gap-2"
+              className="px-3 py-2 rounded-lg bg-[#E51B1B]/15 border border-[#E51B1B]/50 text-red-200 text-xs font-medium flex items-start gap-2"
             >
-              <WarningCircle size={16} weight="regular" className="text-[#D91A2A] shrink-0 mt-0.5" />
+              <WarningCircle size={16} weight="regular" className="text-[#E51B1B] shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -209,10 +209,10 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
         <div className="flex flex-col gap-2">
           {quote ? (
             <div
-              className={`px-3.5 py-3 rounded-xl border flex flex-col gap-2 ${
+              className={`px-4 py-3.5 rounded-xl bg-[#141414] border flex flex-col gap-2.5 ${
                 quote.modalidad === 'LOCAL'
-                  ? 'bg-emerald-500/10 border-emerald-500/30'
-                  : 'bg-amber-500/10 border-amber-500/30'
+                  ? 'border-emerald-500/30'
+                  : 'border-amber-500/35'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -222,11 +222,7 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
                   ) : (
                     <Taxi size={18} weight="regular" className="shrink-0 text-amber-400" />
                   )}
-                  <span
-                    className={`text-xs font-bold leading-snug ${
-                      quote.modalidad === 'LOCAL' ? 'text-emerald-300' : 'text-amber-300'
-                    }`}
-                  >
+                  <span className="text-xs font-semibold text-[#F4EFE6] leading-snug">
                     {quote.modalidad === 'LOCAL'
                       ? 'Ubicación verificada · Repartidor Umashi'
                       : 'Ubicación verificada · Envío vía InDrive'}
@@ -234,29 +230,25 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
                 </div>
 
                 {quote.modalidad === 'LOCAL' ? (
-                  <span className="font-mono-ui tabular-nums text-xs font-bold text-emerald-200 bg-emerald-500/20 border border-emerald-500/35 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                  <span className="font-mono-ui tabular-nums text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                     S/ {(quote.costoEnvio ?? 0).toFixed(2)}
                   </span>
                 ) : (
-                  <span className="font-mono-ui tabular-nums text-xs font-semibold text-amber-200 bg-amber-500/20 border border-amber-500/35 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
+                  <span className="font-mono-ui tabular-nums text-xs font-semibold text-amber-200 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                     {quote.distanciaKm} km
                   </span>
                 )}
               </div>
 
-              <p
-                className={`text-xs leading-relaxed ${
-                  quote.modalidad === 'LOCAL' ? 'text-emerald-200/85' : 'text-amber-200/85'
-                }`}
-              >
+              <p className="text-xs leading-relaxed text-[#A8A29E]">
                 {quote.modalidad === 'LOCAL'
                   ? `${quote.zonaNombre} · ${quote.distanciaKm} km desde el local`
                   : quote.mensaje}
               </p>
 
               {quote.distanciaKm > 10 && (
-                <div className="px-2.5 py-2 rounded-lg bg-[#181818]/90 border border-[#E2C285]/30 text-[#F5F2EB] text-xs leading-relaxed flex items-center gap-2">
-                  <MapTrifold size={15} weight="regular" className="text-[#E2C285] shrink-0" />
+                <div className="px-3 py-2 rounded-lg bg-[#1C1C1F] border border-white/12 text-[#F4EFE6] text-xs leading-relaxed flex items-center gap-2">
+                  <MapTrifold size={15} weight="regular" className="text-[#E51B1B] shrink-0" />
                   <span>¿El pedido es para Salaverry? Puedes mover el pin en el mapa.</span>
                 </div>
               )}
@@ -264,7 +256,7 @@ export const CustomerLocationMapPicker: React.FC<CustomerLocationMapPickerProps>
               {renderLocationActionsBar(coords, true)}
             </div>
           ) : (
-            <div className="px-3.5 py-3 rounded-xl bg-[#000000] border border-white/10">
+            <div className="px-4 py-3 rounded-xl bg-[#141414] border border-white/12">
               {renderLocationActionsBar(coords, false)}
             </div>
           )}

@@ -16,15 +16,12 @@ export interface LivePublicCatalogoResult {
 export async function fetchLivePublicCatalogo(
   timeoutMs = 2800
 ): Promise<LivePublicCatalogoResult | null> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
   try {
     const res = await fetch(`${PUBLIC_POS_API_BASE}/api/public/catalogo`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       cache: 'no-store',
-      signal: controller.signal,
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     if (!res.ok) {
@@ -63,8 +60,6 @@ export async function fetchLivePublicCatalogo(
     };
   } catch {
     return null;
-  } finally {
-    clearTimeout(timeoutId);
   }
 }
 
@@ -77,9 +72,6 @@ export async function postLiveLegalRecord(
   | { status: 'validation_error'; message: string }
   | { status: 'offline' }
 > {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
   try {
     const res = await fetch(`${PUBLIC_POS_API_BASE}${endpoint}`, {
       method: 'POST',
@@ -88,7 +80,7 @@ export async function postLiveLegalRecord(
         Accept: 'application/json',
       },
       body: JSON.stringify(body),
-      signal: controller.signal,
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     if (res.status === 400) {
@@ -116,7 +108,5 @@ export async function postLiveLegalRecord(
     return { status: 'offline' };
   } catch {
     return { status: 'offline' };
-  } finally {
-    clearTimeout(timeoutId);
   }
 }

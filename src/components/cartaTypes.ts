@@ -26,3 +26,11 @@ export interface EstadoLocalLima {
   cierreFmt: string;
   horarioVentana: string;
 }
+
+export interface LastConfirmedOrder {
+  savedAt: string;
+  items: WebCartItem[];
+  totalItems: number;
+  subtotal: number;
+  summary: string;
+}

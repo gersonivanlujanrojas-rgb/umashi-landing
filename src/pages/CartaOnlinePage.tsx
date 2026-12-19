@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { ShoppingBag, ArrowRight } from '@phosphor-icons/react';
+import { ShoppingBag, ArrowRight, ArrowUp } from '@phosphor-icons/react';
 import type {
   Producto,
   Categoria,
@@ -26,7 +26,7 @@ import {
 import { useDebounce } from '../hooks/useDebounce';
 import { obtenerFestividadPublicaPeru } from '../utils/festividadPublica';
 
-import type { WebCartItem, OrderMode } from '../components/cartaTypes';
+import type { WebCartItem, OrderMode, LastConfirmedOrder } from '../components/cartaTypes';
 import {
   getChoiceGroups,
   getFixedOptions,
@@ -43,8 +43,6 @@ import { FestiveAnnouncementBanner } from '../components/FestiveAnnouncementBann
 import { PublicHeaderDrawer } from '../components/PublicHeaderDrawer';
 import { HeroSection } from '../components/HeroSection';
 import { ImperdiblesSection } from '../components/ImperdiblesSection';
-import { TaglineRevealSection } from '../components/TaglineRevealSection';
-import { HowItWorksSection } from '../components/HowItWorksSection';
 import { CatalogoSection } from '../components/CatalogoSection';
 import { FaqAndFinalCtaSection } from '../components/FaqAndFinalCtaSection';
 import { ProductCustomizerModal } from '../components/ProductCustomizerModal';
@@ -55,13 +53,14 @@ import { LegalComplianceModal } from '../components/LegalComplianceModal';
 
 const CACHE_KEY_CART = 'umashi_web_cart_v2';
 const CACHE_KEY_CATALOGO = 'umashi_landing_catalogo_cache_v1';
+const CACHE_KEY_LAST_ORDER = 'umashi_web_last_order_v1';
 
-const NEW_FEATURED_IDS = [663, 583, 666, 570];
+const NEW_FEATURED_IDS = [663, 577, 583, 570];
 const NEW_FEATURED_LABELS: Record<number, string> = {
-  663: 'NUEVO',
-  583: 'MÁS PEDIDO',
-  666: 'NUEVO · COMBIMAKI',
-  570: '32 CORTES',
+  663: 'COMBO · MAKIS + ALITAS',
+  577: 'BARCO · 20 ALITAS',
+  583: 'MÁS PEDIDO · MAKIS + ALITAS',
+  570: 'BARCO · 32 CORTES',
 };
 const LEGACY_FEATURED_IDS = [570, 571, 583];
 
@@ -258,6 +257,34 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     return [];
   });
 
+  const [lastOrder, setLastOrder] = useState<LastConfirmedOrder | null>(() => {
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return null;
+      const saved = localStorage.getItem(CACHE_KEY_LAST_ORDER);
+      if (!saved) return null;
+      const parsed = JSON.parse(saved) as Partial<LastConfirmedOrder>;
+      if (
+        parsed &&
+        Array.isArray(parsed.items) &&
+        parsed.items.length > 0 &&
+        typeof parsed.summary === 'string' &&
+        typeof parsed.subtotal === 'number'
+      ) {
+        return {
+          savedAt: parsed.savedAt || '',
+          items: parsed.items,
+          totalItems: Number(parsed.totalItems) || parsed.items.length,
+          subtotal: parsed.subtotal,
+          summary: parsed.summary,
+        };
+      }
+    } catch {
+      // ignore corrupted cache
+    }
+    return null;
+  });
+  const [lastOrderDismissed, setLastOrderDismissed] = useState(false);
+
   const [orderMode, setOrderMode] = useState<OrderMode>('DELIVERY');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [pickupPerson, setPickupPerson] = useState('');
@@ -303,8 +330,23 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     setSearchQuery((prev) => (prev ? '' : prev));
   }, []);
 
+  const handleJumpToCategory = useCallback(
+    (catId: string) => {
+      handleSelectCategory(catId);
+      if (typeof window !== 'undefined') {
+        const target = document.getElementById('catalogo-carta');
+        if (target) {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+    },
+    [handleSelectCategory]
+  );
+
   // ── 4. Navegación y Sección Activa ──
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
 
@@ -331,8 +373,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     let rafId: number | null = null;
     const updateScrolled = () => {
       rafId = null;
-      const next = window.scrollY > 24;
+      const y = window.scrollY;
+      const next = y > 24;
       setIsScrolled((prev) => (prev === next ? prev : next));
+      const nextShowTop = y > 450;
+      setShowScrollTop((prev) => (prev === nextShowTop ? prev : nextShowTop));
     };
     const handleScroll = () => {
       if (rafId !== null) return;
@@ -350,8 +395,6 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
     const sectionIds = [
       'promociones',
-      'filosofia',
-      'como-funciona',
       'catalogo-carta',
       'preguntas-frecuentes',
       'ubicacion-footer',
@@ -386,7 +429,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = 'Umashi Makibar | Cocina Nikkei en Salaverry';
+    document.title = 'Umashi Makibar | Makis y Alitas en Salaverry';
     return () => {
       document.title = prevTitle;
     };
@@ -396,6 +439,20 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     const map = new Map<number, Producto>();
     for (const p of productos) map.set(Number(p.id), p);
     return map;
+  }, [productos]);
+
+  const saboresAlitasNombres = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const p of productos) {
+      if (!p.activo || (p.categoria || '').toUpperCase() !== 'SABORES DE ALITAS') continue;
+      const cleanName = cleanFlavorDisplayName(p.nombre);
+      if (cleanName && !seen.has(cleanName.toLowerCase())) {
+        seen.add(cleanName.toLowerCase());
+        list.push(cleanName);
+      }
+    }
+    return list;
   }, [productos]);
 
   const productosCarta = useMemo(() => {
@@ -440,11 +497,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const filterPills = useMemo(() => {
     const basePills = [
       { id: 'MAKIS', label: 'Makis', matchCategorias: ['MAKIS'] },
-      { id: 'COMBOS', label: 'Combos', matchCategorias: ['COMBOS'] },
-      { id: 'COMBIMAKIS', label: 'Combimakis', matchCategorias: ['COMBIMAKIS'] },
-      { id: 'BARCOS_MAKIS', label: 'Barcos de Makis', matchCategorias: ['BARCOS DE MAKIS'] },
       { id: 'ALITAS', label: 'Alitas', matchCategorias: ['ALITAS'] },
+      { id: 'COMBOS', label: 'Combos', matchCategorias: ['COMBOS'] },
       { id: 'BARCOS_ALITAS', label: 'Barcos de Alitas', matchCategorias: ['BARCOS DE ALITAS'] },
+      { id: 'BARCOS_MAKIS', label: 'Barcos de Makis', matchCategorias: ['BARCOS DE MAKIS'] },
+      { id: 'COMBIMAKIS', label: 'Combimakis', matchCategorias: ['COMBIMAKIS'] },
       { id: 'POKES', label: 'Pokes', matchCategorias: ['POKES'] },
       { id: 'EXTRAS', label: 'Extras', matchCategorias: ['EXTRAS'] },
       { id: 'JUGOS', label: 'Jugos y Bebidas', matchCategorias: ['JUGOS', 'BEBIDAS SIN ALCOHOL', 'GASEOSAS'] },
@@ -544,7 +601,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
       if (existingCartItem) {
         setGroupSelections(
-          JSON.parse(JSON.stringify(existingCartItem.seleccionesPorGrupo || {}))
+          structuredClone(existingCartItem.seleccionesPorGrupo || {})
         );
         const parsedNote = parseBeverageTempFromNote(existingCartItem.observacion);
         setItemBeverageTemp(parsedNote.temp);
@@ -610,6 +667,17 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     );
   };
 
+  const handleUpdateCartItemNote = (cartItemId: string, note: string) => {
+    const clean = note.trim();
+    setCart((prev) =>
+      prev.map((item) =>
+        item.cartItemId === cartItemId
+          ? { ...item, observacion: clean || undefined }
+          : item
+      )
+    );
+  };
+
   const handleAdjustDirectProductQty = (producto: Producto, delta: number) => {
     const pid = Number(producto.id);
     const existingIndex = cart.findIndex(
@@ -620,6 +688,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     );
     if (existingIndex !== -1) {
       handleUpdateCartQty(cart[existingIndex].cartItemId, delta);
+    } else if (delta < 0) {
+      const fallbackIdx = cart.findLastIndex((item) => Number(item.producto.id) === pid);
+      if (fallbackIdx !== -1) {
+        handleUpdateCartQty(cart[fallbackIdx].cartItemId, delta);
+      }
     } else if (delta > 0) {
       handleProductAction(producto);
     }
@@ -814,6 +887,28 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   };
 
   const totalCartItems = useMemo(() => cart.reduce((acc, item) => acc + item.cantidad, 0), [cart]);
+  const prevCartItemsRef = useRef<number>(totalCartItems);
+  const [isMobileCartPopping, setIsMobileCartPopping] = useState(false);
+
+  useEffect(() => {
+    const prev = prevCartItemsRef.current;
+    prevCartItemsRef.current = totalCartItems;
+
+    if (totalCartItems > prev) {
+      let timerId: number | null = null;
+      setIsMobileCartPopping(false);
+      const rafId = window.requestAnimationFrame(() => {
+        setIsMobileCartPopping(true);
+        timerId = window.setTimeout(() => {
+          setIsMobileCartPopping(false);
+        }, 400);
+      });
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        if (timerId !== null) window.clearTimeout(timerId);
+      };
+    }
+  }, [totalCartItems]);
 
   const subtotalCart = useMemo(
     () =>
@@ -961,6 +1056,26 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     const encodedText = encodeURIComponent(lines.join('\n'));
     window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`, '_blank');
 
+    // Guardar último pedido confirmado para permitir repetir en 1 toque sin cuentas
+    const previewLabels = cart
+      .slice(0, 2)
+      .map((item) => `${item.cantidad}× ${item.producto.nombre}`);
+    const extraCount = cart.length > 2 ? ` +${cart.length - 2}` : '';
+    const nextLastOrder: LastConfirmedOrder = {
+      savedAt: new Date().toISOString(),
+      items: structuredClone(cart),
+      totalItems: totalCartItems,
+      subtotal: subtotalCart,
+      summary: `${previewLabels.join(' + ')}${extraCount}`,
+    };
+    setLastOrder(nextLastOrder);
+    setLastOrderDismissed(false);
+    try {
+      localStorage.setItem(CACHE_KEY_LAST_ORDER, JSON.stringify(nextLastOrder));
+    } catch {
+      // ignore storage errors
+    }
+
     // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
     setCart([]);
     setNotasCocinaGeneral('');
@@ -974,6 +1089,46 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     }
     toast.success('¡Pedido enviado a WhatsApp! Tu carrito quedó listo para un nuevo pedido.');
   };
+
+  const handleRepeatLastOrder = useCallback(() => {
+    if (!lastOrder || lastOrder.items.length === 0) return;
+
+    const liveMap = new Map<number, Producto>();
+    for (const p of productosCarta) {
+      liveMap.set(Number(p.id), p);
+    }
+
+    const validItems: WebCartItem[] = [];
+    lastOrder.items.forEach((savedItem, idx) => {
+      const liveProd = liveMap.get(Number(savedItem.producto?.id));
+      if (!liveProd) return;
+      validItems.push({
+        cartItemId: `${liveProd.id}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        producto: liveProd,
+        cantidad: Math.max(1, Number(savedItem.cantidad) || 1),
+        seleccionesPorGrupo: structuredClone(savedItem.seleccionesPorGrupo || {}),
+        saboresCounts: structuredClone(savedItem.saboresCounts || {}),
+        saboresDetalle: structuredClone(savedItem.saboresDetalle || []),
+        incluidosFijos: structuredClone(savedItem.incluidosFijos || []),
+        observacion: savedItem.observacion,
+      });
+    });
+
+    if (validItems.length > 0) {
+      setCart(validItems);
+      setIsCartDrawerOpen(true);
+      toast.success('Último pedido cargado en tu carrito');
+      return;
+    }
+
+    setLastOrder(null);
+    try {
+      localStorage.removeItem(CACHE_KEY_LAST_ORDER);
+    } catch {
+      // ignore
+    }
+    toast('Los platos de tu último pedido ya no están disponibles en carta.');
+  }, [lastOrder, productosCarta]);
 
   // ── 8. Compartir Producto Directo ──
   const handleShareProduct = useCallback((prod: Producto) => {
@@ -1047,10 +1202,10 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     Boolean(config.banner_texto?.trim() || festividadActual);
 
   return (
-    <div className="min-h-screen bg-[#000000] text-zinc-100 flex flex-col selection:bg-[#D91A2A] selection:text-white">
+    <div className="min-h-screen bg-[#0D0D0D] text-[#F4EFE6] flex flex-col selection:bg-[#E51B1B] selection:text-white">
       <a
         href="#contenido-principal"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-xl focus:bg-[#181818] focus:border focus:border-[#E2C285] focus:px-4 focus:py-2 focus:text-white button-sm"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-lg focus:bg-[#161616] focus:border focus:border-[#E51B1B] focus:px-4 focus:py-2 focus:text-white button-sm"
       >
         Saltar al contenido principal
       </a>
@@ -1092,6 +1247,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           estadoLocal={estadoLocal}
           hasTopBanner={hasTopBanner}
           onOpenReservaModal={() => setIsReservaModalOpen(true)}
+          onExploreCategory={handleJumpToCategory}
           totalPlatos={productosCarta.length}
         />
 
@@ -1100,18 +1256,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           productosDestacados={productosDestacados}
           onProductAction={handleProductAction}
           onShareProduct={handleShareProduct}
+          onExploreCategory={handleJumpToCategory}
+          saboresAlitas={saboresAlitasNombres}
         />
 
-        {/* 4. Tagline Reveal con scroll scrubbing */}
-        <TaglineRevealSection id="filosofia" />
-
-        {/* 5. Cómo Funciona + Beneficios */}
-        <HowItWorksSection
-          tiempoEntrega={config.tiempo_entrega_texto || '25 a 35 min'}
-          totalPlatos={productosCarta.length}
-        />
-
-        {/* 6. Catálogo Completo */}
+        {/* 4. Catálogo Completo */}
         <CatalogoSection
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -1125,6 +1274,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           onProductAction={handleProductAction}
           onAdjustDirectProductQty={handleAdjustDirectProductQty}
           onShareProduct={handleShareProduct}
+          lastOrder={!lastOrderDismissed && cart.length === 0 ? lastOrder : null}
+          onRepeatLastOrder={handleRepeatLastOrder}
+          onDismissLastOrder={() => setLastOrderDismissed(true)}
         />
 
         {/* 7. Preguntas Frecuentes + CTA Final */}
@@ -1158,8 +1310,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           <aside className="md:hidden fixed bottom-3 left-3 right-3 z-30 pointer-events-none nikkei-float-pill-enter">
             <button
               type="button"
+              data-cart-target="mobile"
               onClick={() => setIsCartDrawerOpen(true)}
-              className="pointer-events-auto w-full max-w-sm mx-auto rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white px-4 py-3 text-xs sm:text-sm font-semibold border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center justify-center gap-2.5 whitespace-nowrap active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer font-mono-ui"
+              className={`pointer-events-auto w-full max-w-sm mx-auto rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white px-4 py-3 text-xs sm:text-sm font-semibold border border-white/15 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center justify-center gap-2.5 whitespace-nowrap active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer font-mono-ui ${
+                isMobileCartPopping ? 'nikkei-cart-pop' : ''
+              }`}
             >
               <ShoppingBag size={16} weight="bold" className="shrink-0" />
               <span>
@@ -1168,6 +1323,30 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
               <ArrowRight size={15} weight="bold" className="shrink-0" />
             </button>
           </aside>
+        )}
+
+      {/* Botón Flotante ScrollToTop estilo Desgy */}
+      {showScrollTop &&
+        !isCartDrawerOpen &&
+        !customizingProduct &&
+        !isNavDrawerOpen &&
+        !legalModalOpen &&
+        !isReservaModalOpen && (
+          <button
+            type="button"
+            aria-label="Volver arriba"
+            onClick={() => {
+              const reduced =
+                typeof window !== 'undefined' &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+            }}
+            className={`fixed right-4 z-30 ${
+              totalCartItems > 0 ? 'bottom-20 md:bottom-7' : 'bottom-5 md:bottom-7'
+            } w-11 h-11 rounded-full bg-[#111111] hover:bg-[#E51B1B] border border-white/20 hover:border-[#E51B1B] text-[#F4EFE6] hover:text-white shadow-[0_10px_24px_rgba(0,0,0,0.6)] flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer nikkei-scroll-top-enter`}
+          >
+            <ArrowUp size={20} weight="bold" />
+          </button>
         )}
 
       {/* Modal Customizer de Sabores */}
@@ -1219,8 +1398,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         onCopyCode={handleCopyCode}
         onSendWhatsApp={handleSendWhatsApp}
         onUpdateCartQty={handleUpdateCartQty}
+        onUpdateCartItemNote={handleUpdateCartItemNote}
         onRemoveCartItem={handleRemoveCartItem}
         onEditCartItem={handleEditCartItem}
+        productosCarta={productosCarta}
+        onQuickAddSuggested={handleProductAction}
         config={config}
         estadoLocal={estadoLocal}
         deliveryConfig={deliveryConfig}

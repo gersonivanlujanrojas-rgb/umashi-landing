@@ -7,7 +7,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/umashi-app-icon-180.png?v=4" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0D0D0D" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Umashi Makibar" />
@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <title>Umashi Makibar | Makis y Alitas Nikkei en Salaverry</title>
@@ -48,7 +48,8 @@
             "@id": "https://umashimakibar.com/#restaurant",
             "name": "Umashi Makibar",
             "url": "https://umashimakibar.com",
-            "servesCuisine": ["Nikkei", "Japanese", "Peruvian"],
+            "servesCuisine": ["Nikkei", "Makis", "Alitas", "Japanese", "Peruvian"],
+            "priceRange": "S/ 15 - S/ 100",
             "telephone": "+51917001876",
             "openingHours": "Mo-Su 19:00-23:00",
             "address": {
@@ -57,6 +58,34 @@
               "addressLocality": "Salaverry",
               "addressRegion": "La Libertad",
               "addressCountry": "PE"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": -8.222884,
+              "longitude": -78.976367
+            },
+            "areaServed": {
+              "@type": "City",
+              "name": "Salaverry"
+            },
+            "sameAs": [
+              "https://www.facebook.com/share/1NpZXErynj/",
+              "https://www.instagram.com/umashi.makibar?psln=MTJpNHgwN2QzMGx6ZA==",
+              "https://www.tiktok.com/@umashi.makibar?_r=1&_t=ZS-9BNWWK1KAnH"
+            ],
+            "hasMenu": {
+              "@type": "Menu",
+              "name": "Carta UMĀSHI Makis y Alitas",
+              "url": "https://umashimakibar.com/#catalogo-carta",
+              "hasMenuSection": [
+                { "@type": "MenuSection", "name": "Makis" },
+                { "@type": "MenuSection", "name": "Alitas" },
+                { "@type": "MenuSection", "name": "Combos" },
+                { "@type": "MenuSection", "name": "Barcos de Alitas" },
+                { "@type": "MenuSection", "name": "Barcos de Makis" },
+                { "@type": "MenuSection", "name": "Pokes" },
+                { "@type": "MenuSection", "name": "Bebidas y Cocteles" }
+              ]
             }
           },
           {

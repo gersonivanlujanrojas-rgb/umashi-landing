@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, CalendarBlank, CaretDown } from '@phosphor-icons/react';
+import { CaretDown } from '@phosphor-icons/react';
 import type { ConfiguracionWeb } from '../types/landing';
 import { RevealBox } from '../hooks/useScrollReveal';
+import { UmashiStamp } from './UmashiStamp';
 
 export interface FaqAndFinalCtaSectionProps {
   config: ConfiguracionWeb;
@@ -31,57 +32,50 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
     '25 a 35 min',
     ' a '
   );
-  const horario = sanitizeConfigText(
-    config.horario_texto,
-    'Todos los días de 7:00 PM a 11:00 PM',
-    ' a '
-  );
   const direccion = sanitizeConfigText(
     config.direccion_texto,
     'Calle Gamarra 358, Salaverry',
     ', '
   );
 
+  const keyFacts = [
+    {
+      label: 'Salón',
+      detail: `Atención en ${direccion}.`,
+    },
+    {
+      label: 'Recojo en local',
+      detail: 'Pide antes y recoge sin colas.',
+    },
+    {
+      label: 'Delivery GPS',
+      detail: 'Tarifa exacta según tu punto en el mapa.',
+    },
+    {
+      label: 'Medios de pago',
+      detail: 'Yape, tarjeta o efectivo al confirmar.',
+    },
+  ];
+
   const faqs = [
     {
       pregunta: '¿Qué modalidades de atención ofrecen?',
       respuesta:
         'Atendemos en tres modalidades: consumo en nuestro salón (nuestro equipo te asigna la mesa al confirmar), recojo en local sin colas y delivery en Salaverry.',
-      conReserva: false,
     },
     {
       pregunta: '¿Cómo se calcula el costo si pido delivery?',
       respuesta:
         'Al elegir delivery en tu carrito marcas tu ubicación exacta en el mapa GPS. Nuestro sistema calcula la tarifa local exacta dentro de Salaverry o te muestra la opción de envío por InDrive si estás fuera de cobertura.',
-      conReserva: false,
     },
     {
       pregunta: '¿Qué medios de pago aceptan?',
       respuesta:
         'Aceptamos Yape, tarjeta de débito o crédito y efectivo. Al enviar tu código por WhatsApp coordinamos el medio que prefieras.',
-      conReserva: false,
     },
     {
       pregunta: '¿Cuánto demora en estar listo o llegar mi pedido?',
-      respuesta: `Cada corte y alita se prepara al momento de confirmar tu orden. El tiempo estimado es de ${tiempoEntrega} para salón, recojo en local o delivery, según la demanda de cocina. Siempre te avisamos por WhatsApp el tiempo exacto una vez confirmado tu pedido.`,
-      conReserva: false,
-    },
-    {
-      pregunta: '¿Puedo combinar varios sabores en un barco o tabla?',
-      respuesta:
-        'Sí. En los barcos, combos y tablas puedes elegir y combinar tus sabores favoritos de makis o alitas directamente desde el personalizador antes de agregarlos.',
-      conReserva: false,
-    },
-    {
-      pregunta: '¿Dónde están ubicados y cuál es el horario de atención?',
-      respuesta: `Atendemos en ${direccion}, en el horario de ${horario}, tanto para salón y recojo en local como para delivery.`,
-      conReserva: false,
-    },
-    {
-      pregunta: '¿Atienden reservas para cumpleaños o grupos grandes?',
-      respuesta:
-        'Sí, coordinamos mesas, celebraciones y pedidos especiales con anticipación para que tu grupo disfrute sin esperas.',
-      conReserva: true,
+      respuesta: `Cada corte y alita se prepara al momento de confirmar tu orden. El tiempo estimado es de ${tiempoEntrega} para salón, recojo en local o delivery, según la demanda de cocina. Siempre avisamos por WhatsApp el tiempo exacto una vez confirmado tu pedido.`,
     },
   ];
 
@@ -90,99 +84,143 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
   };
 
   return (
-    <section className="w-full py-16 sm:py-24 px-4 sm:px-8">
-      <div id="preguntas-frecuentes" className="scroll-mt-24 max-w-4xl mx-auto">
-        <RevealBox className="max-w-[680px] mb-12">
-          <span className="caption-3 uppercase tracking-widest text-[#E2C285] block">
-            Preguntas frecuentes
-          </span>
-          <h2 className="heading-4 sm:heading-3 text-white mt-2">
-            Resolvemos tus dudas antes de pedir
-          </h2>
-        </RevealBox>
-
-        <div className="flex flex-col gap-3">
-          {faqs.map((item, idx) => {
-            const isOpen = openIndex === idx;
-            const triggerId = `faq-trigger-${idx}`;
-            const panelId = `faq-panel-${idx}`;
-
-            return (
-              <div
-                key={item.pregunta}
-                className="rounded-2xl bg-[#181818] border border-white/10 overflow-hidden transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-white/20"
+    <>
+      {/* 1. Franja Editorial de Datos Clave */}
+      <section
+        aria-label="Modalidades y pagos"
+        className="w-full bg-[#0D0D0D] text-[#F4EFE6] border-y border-white/10"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-14">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6 lg:gap-0 lg:divide-x lg:divide-white/12">
+            {keyFacts.map((fact, idx) => (
+              <RevealBox
+                key={fact.label}
+                delay={idx * 85}
+                className="group border-t border-white/12 pt-5 [&:nth-child(-n+2)]:border-t-0 [&:nth-child(-n+2)]:pt-0 lg:border-t-0 lg:pt-0 lg:px-8 lg:first:pl-0 lg:last:pr-0 flex flex-col gap-1.5"
               >
-                <button
-                  id={triggerId}
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => handleToggle(idx)}
-                  className="w-full p-4 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E2C285]/70"
-                >
-                  <span className="title-3 text-white">{item.pregunta}</span>
-                  <CaretDown
-                    size={18}
-                    weight="bold"
-                    className={`text-[#E2C285] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isOpen ? 'rotate-180' : 'rotate-0'
-                    }`}
-                  />
-                </button>
+                <span
+                  aria-hidden="true"
+                  className="h-[2px] w-8 bg-[#E51B1B] mb-1 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                />
+                <span className="font-mono-ui text-xs text-[#E51B1B] font-semibold tracking-wider">
+                  0{idx + 1}
+                </span>
+                <h3 className="font-display text-base sm:text-lg font-bold text-[#F4EFE6]">
+                  {fact.label}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#A8A29E] leading-relaxed">
+                  {fact.detail}
+                </p>
+              </RevealBox>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      {/* 2. Preguntas Frecuentes Esenciales + Cierre Editorial sobre Papel Crema */}
+      <section
+        id="preguntas-frecuentes"
+        className="nikkei-defer-section nikkei-paper-surface w-full scroll-mt-16 text-[#111111]"
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
+          <RevealBox className="mb-10">
+            <h2 className="font-display heading-3 sm:heading-2 text-[#111111]">
+              Preguntas frecuentes
+            </h2>
+            <p className="text-sm sm:text-base text-[#524E47] mt-2">
+              Lo esencial antes de enviar tu pedido por WhatsApp.
+            </p>
+          </RevealBox>
+
+          <div className="flex flex-col">
+            {faqs.map((item, idx) => {
+              const isOpen = openIndex === idx;
+              const isLast = idx === faqs.length - 1;
+              const triggerId = `faq-trigger-${idx}`;
+              const panelId = `faq-panel-${idx}`;
+
+              return (
                 <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={triggerId}
-                  className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isOpen
-                      ? 'grid-rows-[1fr] opacity-100'
-                      : 'grid-rows-[0fr] opacity-0'
-                  }`}
+                  key={item.pregunta}
+                  className={`border-t border-black/15 ${isLast ? 'border-b' : ''}`}
                 >
-                  <div className="overflow-hidden">
-                    <div className="px-4 pb-4 sm:px-6 sm:pb-6">
-                      <p className="body-4 text-zinc-400">{item.respuesta}</p>
-                      {item.conReserva && (
-                        <button
-                          type="button"
-                          onClick={onOpenReservaModal}
-                          className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-[#272727] hover:bg-[#313131] border border-white/10 hover:border-[#E2C285]/40 text-[#E2C285] button-sm px-4 py-2 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
-                        >
-                          <CalendarBlank size={16} weight="duotone" />
-                          <span>Reservar mesa o evento</span>
-                        </button>
-                      )}
+                  <button
+                    id={triggerId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => handleToggle(idx)}
+                    className="w-full py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E51B1B]"
+                  >
+                    <span className="font-display text-base sm:text-lg font-bold text-[#111111] group-hover:text-[#E51B1B] transition-colors duration-200">
+                      {item.pregunta}
+                    </span>
+                    <CaretDown
+                      size={18}
+                      weight="bold"
+                      className={`shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? 'rotate-180 text-[#E51B1B]' : 'rotate-0 text-[#111111]'
+                      }`}
+                    />
+                  </button>
+
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={triggerId}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      isOpen
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p
+                        className={`pb-5 sm:pb-6 pr-6 text-sm sm:text-base leading-relaxed text-[#524E47] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                          isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
+                        }`}
+                      >
+                        {item.respuesta}
+                      </p>
                     </div>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+
+          {/* Cierre editorial sobrio */}
+          <div className="border-t border-black/12 pt-10 mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="flex items-center gap-3.5">
+              <UmashiStamp size="sm" />
+              <div>
+                <p className="font-display heading-5 sm:heading-4 text-[#111111]">
+                  ¿Antojo de makis o alitas hoy en Salaverry?
+                </p>
+                <p className="text-sm text-[#524E47] mt-1">
+                  Sin registros ni pagos adelantados.
+                </p>
               </div>
-            );
-          })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href="#catalogo-carta"
+                className="rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white button-sm px-6 py-3 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              >
+                Ir a la carta
+              </a>
+              <button
+                type="button"
+                onClick={onOpenReservaModal}
+                className="rounded-full border border-black/25 hover:border-black text-[#111111] button-sm px-6 py-3 active:scale-[0.98] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+              >
+                Reservar mesa
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <RevealBox className="max-w-4xl mx-auto rounded-3xl bg-[#181818] border border-white/10 p-8 sm:p-12 mt-16 text-center flex flex-col items-center">
-        <span className="caption-3 text-[#E2C285] bg-[#272727] border border-white/10 rounded-full px-3 py-1">
-          Sin registros ni pagos adelantados
-        </span>
-
-        <h2 className="heading-4 sm:heading-3 text-white mt-4 max-w-[680px]">
-          Listo para pedir tus makis hoy en Salaverry
-        </h2>
-
-        <p className="body-3 text-zinc-400 mt-3 max-w-[680px]">
-          Preparación fresca al instante para disfrutar en salón, recoger en local o pedir por delivery. Paga con Yape, tarjeta o efectivo sin registros previos.
-        </p>
-
-        <a
-          href="#catalogo-carta"
-          className="mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white button-md px-6 py-3 active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-        >
-          <span>Ordenar ahora</span>
-          <ArrowRight size={18} weight="bold" />
-        </a>
-      </RevealBox>
-    </section>
+      </section>
+    </>
   );
 };

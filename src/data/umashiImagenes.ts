@@ -3,6 +3,7 @@ import { DEFAULT_DELIVERY_ZONAS_CONFIG } from '../utils/deliveryZones';
 
 export const UMASHI_IMAGES = {
   logo: '/umashi-logo-oficial.png?v=4',
+  logoRed: '/umashi-logo-red.png?v=1',
   hero: '/images/hero-nikkei.jpg',
   productoDefault: '/images/umashi-producto-default.png?v=2',
 };

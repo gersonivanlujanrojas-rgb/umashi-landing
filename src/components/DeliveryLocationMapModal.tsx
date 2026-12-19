@@ -61,10 +61,10 @@ function createLocalStoreIcon(): L.DivIcon {
     iconAnchor: [48, 16],
     html: `
       <div style="display:flex;flex-direction:column;align-items:center;pointer-events:none;user-select:none;">
-        <div style="width:28px;height:28px;border-radius:9999px;background:#181818;border:2px solid #E2C285;box-shadow:0 3px 10px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;">
-          <span style="width:8px;height:8px;border-radius:9999px;background:#E2C285;display:block;"></span>
+        <div style="width:28px;height:28px;border-radius:9999px;background:#0D0D0D;border:2px solid #E51B1B;box-shadow:0 3px 10px rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;">
+          <span style="width:8px;height:8px;border-radius:9999px;background:#F4EFE6;display:block;"></span>
         </div>
-        <span style="margin-top:3px;padding:1px 6px;border-radius:9999px;background:rgba(0,0,0,0.82);border:1px solid rgba(226,194,133,0.45);color:#F5F2EB;font-size:10px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.4);">
+        <span style="margin-top:3px;padding:1px 6px;border-radius:9999px;background:rgba(13,13,13,0.92);border:1px solid rgba(255,255,255,0.2);color:#F4EFE6;font-size:10px;font-weight:600;line-height:1.2;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.4);">
           Umashi Makibar
         </span>
       </div>
@@ -80,10 +80,10 @@ function createDeliveryPinIcon(): L.DivIcon {
     html: `
       <div style="width:40px;height:48px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.55));cursor:grab;">
         <svg width="40" height="48" viewBox="0 0 40 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="20" cy="44" rx="9" ry="3.5" fill="rgba(217,26,42,0.34)" />
+          <ellipse cx="20" cy="44" rx="9" ry="3.5" fill="rgba(229,27,27,0.34)" />
           <path
             d="M20 5C12.82 5 7 10.82 7 18C7 27.75 20 44 20 44C20 44 33 27.75 33 18C33 10.82 27.18 5 20 5Z"
-            fill="#D91A2A"
+            fill="#E51B1B"
             stroke="#FFFFFF"
             stroke-width="2"
           />
@@ -252,18 +252,18 @@ const DeliveryLocationMapModal: React.FC<DeliveryLocationMapModalProps> = ({
         aria-modal="true"
         aria-labelledby="delivery-map-modal-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full sm:max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-2xl bg-[#181818] border border-white/15 shadow-2xl nikkei-modal-enter"
+        className="w-full sm:max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl bg-[#0D0D0D] border border-white/12 shadow-[0_24px_70px_rgba(0,0,0,0.9)] nikkei-modal-enter"
       >
         {/* Cabecera fija */}
-        <div className="shrink-0 px-4 sm:px-5 py-3.5 bg-[#000000] border-b border-white/10 flex items-start justify-between gap-3">
+        <div className="shrink-0 px-4 sm:px-5 py-3.5 bg-[#111111] border-b border-white/10 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3
               id="delivery-map-modal-title"
-              className="text-base font-bold text-[#F5F2EB] leading-snug"
+              className="font-display text-base sm:text-lg font-bold text-[#F4EFE6] leading-snug"
             >
               Elige el punto de entrega
             </h3>
-            <p className="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+            <p className="text-xs text-[#A8A29E] mt-0.5 leading-relaxed">
               Toca el mapa o arrastra el pin rojo hasta la dirección exacta
             </p>
           </div>
@@ -271,7 +271,7 @@ const DeliveryLocationMapModal: React.FC<DeliveryLocationMapModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar mapa"
-            className="w-10 h-10 rounded-xl bg-[#181818] hover:bg-[#1F1F1F] border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/12 border border-white/10 text-zinc-300 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           >
             <X size={18} weight="bold" />
           </button>
@@ -280,13 +280,13 @@ const DeliveryLocationMapModal: React.FC<DeliveryLocationMapModalProps> = ({
         {/* Cuerpo scrollable en pantallas muy pequeñas */}
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
           {/* Barra compacta de acciones rápidas */}
-          <div className="shrink-0 px-4 sm:px-5 py-2.5 bg-[#181818] border-b border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="shrink-0 px-4 sm:px-5 py-2.5 bg-[#141414] border-b border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <button
               type="button"
               onClick={handleCenterSalaverry}
-              className="px-3 py-2 rounded-xl bg-[#1F1F1F] hover:bg-[#272727] border border-white/15 text-[#F5F2EB] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+              className="px-3.5 py-2 rounded-full bg-[#1C1C1F] hover:bg-[#26262A] border border-white/15 text-[#F4EFE6] text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-all duration-200 active:scale-[0.98] cursor-pointer"
             >
-              <Storefront size={15} weight="regular" className="text-[#E2C285] shrink-0" />
+              <Storefront size={15} weight="regular" className="text-[#E51B1B] shrink-0" />
               <span>Centrar en Salaverry</span>
             </button>
 
@@ -302,7 +302,7 @@ const DeliveryLocationMapModal: React.FC<DeliveryLocationMapModalProps> = ({
                 onChange={(event) => handleMapsLinkChange(event.target.value)}
                 placeholder="Pegar link de Google Maps (opcional)"
                 aria-label="Pegar link de Google Maps (opcional)"
-                className="w-full pl-8 pr-8 py-2 rounded-xl bg-[#000000] border border-white/15 text-xs text-[#F5F2EB] placeholder:text-zinc-500"
+                className="w-full pl-8 pr-8 py-2 rounded-lg bg-[#1C1C1F] border border-white/15 hover:border-white/25 focus:border-[#E51B1B] text-xs text-[#F4EFE6] placeholder:text-zinc-500 outline-none transition-colors"
               />
               {linkMatched && (
                 <span
@@ -316,34 +316,34 @@ const DeliveryLocationMapModal: React.FC<DeliveryLocationMapModalProps> = ({
           </div>
 
           {/* Contenedor Leaflet */}
-          <div className="relative isolate z-0 w-full bg-[#000000]">
+          <div className="relative isolate z-0 w-full bg-[#0D0D0D]">
             <div ref={mapContainerRef} className="h-[320px] sm:h-[400px] w-full" />
           </div>
         </div>
 
         {/* Footer fijo con cotización en vivo */}
-        <div className="shrink-0 px-4 sm:px-5 py-3.5 bg-[#000000] border-t border-white/10 flex flex-col gap-3">
+        <div className="shrink-0 px-4 sm:px-5 py-3.5 bg-[#111111] border-t border-white/10 flex flex-col gap-3">
           {draftQuote.modalidad === 'LOCAL' ? (
-            <div className="px-3 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2.5">
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#141414] border border-emerald-500/30 flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 min-w-0">
                 <Moped size={18} weight="regular" className="text-emerald-400 shrink-0" />
-                <span className="text-xs font-semibold text-emerald-300 truncate">
+                <span className="text-xs font-semibold text-[#F4EFE6] truncate">
                   Repartidor Umashi · {draftQuote.zonaNombre} ({draftQuote.distanciaKm} km)
                 </span>
               </div>
-              <span className="font-mono-ui tabular-nums text-xs font-bold text-emerald-200 bg-emerald-500/20 border border-emerald-500/35 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+              <span className="font-mono-ui tabular-nums text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
                 S/ {(draftQuote.costoEnvio ?? 0).toFixed(2)}
               </span>
             </div>
           ) : (
-            <div className="px-3 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex flex-col gap-1">
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#141414] border border-amber-500/35 flex flex-col gap-1">
               <div className="flex items-center gap-2 min-w-0">
                 <Taxi size={18} weight="regular" className="text-amber-400 shrink-0" />
-                <span className="text-xs font-semibold text-amber-300">
+                <span className="text-xs font-semibold text-[#F4EFE6]">
                   Envío vía InDrive · {draftQuote.distanciaKm} km
                 </span>
               </div>
-              <p className="text-xs text-amber-200/85 leading-snug">
+              <p className="text-xs text-[#A8A29E] leading-snug">
                 {draftQuote.mensaje}
               </p>
             </div>
@@ -352,7 +352,7 @@ const DeliveryLocationMapModal: React.FC<DeliveryLocationMapModalProps> = ({
           <button
             type="button"
             onClick={handleConfirm}
-            className="w-full py-3 rounded-xl bg-[#D91A2A] hover:bg-[#B91C1C] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] shadow-[0_4px_16px_rgba(217,26,42,0.35)] cursor-pointer"
+            className="w-full py-3 rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] shadow-[0_4px_16px_rgba(229,27,27,0.3)] cursor-pointer"
           >
             <span>Confirmar ubicación de entrega</span>
           </button>

@@ -80,17 +80,28 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(delayMs 
   };
 }
 
+export type RevealVariant = 'up' | 'left' | 'right' | 'scale';
+
+const REVEAL_VARIANT_CLASSES: Record<RevealVariant, string> = {
+  up: 'nikkei-reveal',
+  left: 'nikkei-reveal-left',
+  right: 'nikkei-reveal-right',
+  scale: 'nikkei-reveal-scale',
+};
+
 export interface RevealBoxProps extends React.HTMLAttributes<HTMLDivElement> {
   delay?: number;
+  variant?: RevealVariant;
   as?: string | React.ElementType;
 }
 
 /**
- * Contenedor <RevealBox> que aplica la clase .nikkei-reveal
+ * Contenedor <RevealBox> que aplica la clase direccional .nikkei-reveal*
  * y activa data-revealed="true" al entrar en viewport.
  */
 export const RevealBox: React.FC<RevealBoxProps> = ({
   delay = 0,
+  variant = 'up',
   as: Component = 'div',
   className = '',
   style,
@@ -98,13 +109,14 @@ export const RevealBox: React.FC<RevealBoxProps> = ({
   ...props
 }) => {
   const { ref, isRevealed, style: revealStyle } = useScrollReveal<HTMLDivElement>(delay);
+  const revealClass = REVEAL_VARIANT_CLASSES[variant] ?? 'nikkei-reveal';
 
   return React.createElement(
     Component,
     {
       ref,
       'data-revealed': isRevealed ? 'true' : 'false',
-      className: `nikkei-reveal ${className}`.trim(),
+      className: `${revealClass} ${className}`.trim(),
       style: { ...revealStyle, ...style },
       ...props,
     },

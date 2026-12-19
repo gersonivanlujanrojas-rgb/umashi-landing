@@ -45,20 +45,20 @@ export const FestiveAnnouncementBanner: React.FC<FestiveAnnouncementBannerProps>
   const subtitulo = cleanBannerCopy(isCustom ? null : festivo?.subtitulo);
 
   return (
-    <div className="pt-24 px-4 sm:px-8 max-w-5xl mx-auto w-full">
-      <div className="rounded-2xl bg-[#181818] border border-white/10 px-4 py-3 flex items-center justify-between gap-3 text-left">
+    <div className="pt-[74px] sm:pt-[86px] pb-3 px-4 sm:px-8 max-w-7xl mx-auto w-full">
+      <div className="rounded-xl bg-[#161616] border border-white/10 px-4 py-3 flex items-center justify-between gap-3 text-left">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="w-9 h-9 rounded-xl bg-[#272727] border border-white/10 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-[#272727] border border-white/10 flex items-center justify-center shrink-0">
             {isCustom ? (
-              <Megaphone size={18} weight="fill" className="text-[#E2C285]" />
+              <Megaphone size={18} weight="fill" className="text-[#E51B1B]" />
             ) : (
-              <Sparkle size={18} weight="fill" className="text-[#E2C285]" />
+              <Sparkle size={18} weight="fill" className="text-[#E51B1B]" />
             )}
           </div>
 
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#D91A2A]/20 border border-[#D91A2A]/40 text-[#E2C285] caption-4 font-semibold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#E51B1B]/20 border border-[#E51B1B]/40 text-[#F4EFE6] caption-4 font-semibold uppercase tracking-wider">
                 {badgeLabel}
               </span>
               <span className="body-4 font-semibold text-white">
@@ -66,7 +66,7 @@ export const FestiveAnnouncementBanner: React.FC<FestiveAnnouncementBannerProps>
               </span>
             </div>
             {subtitulo && (
-              <p className="caption-3 text-zinc-400 mt-0.5 line-clamp-2 sm:line-clamp-1">
+              <p className="caption-3 text-[#A8A29E] mt-0.5 line-clamp-2 sm:line-clamp-1">
                 {subtitulo}
               </p>
             )}

@@ -1,17 +1,16 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  BellRinging,
   Check,
   Clock,
   ForkKnife,
   Minus,
   Moped,
+  NotePencil,
   Plus,
   ShoppingBag,
   Storefront,
   Trash,
-  UserCircle,
   WarningCircle,
   X,
 } from '@phosphor-icons/react';
@@ -21,7 +20,13 @@ import type {
   DeliveryQuoteResult,
   DeliveryZonasConfig,
   LegalTopicId,
+  Producto,
 } from '../types/landing';
+import {
+  getProductoImagen,
+  isDefaultProductImage,
+  UMASHI_IMAGES,
+} from '../data/umashiImagenes';
 import type { WebCartItem, OrderMode, EstadoLocalLima } from './cartaTypes';
 import { getChoiceGroups, getBeverageTempRequirement } from './cartaUtils';
 import { CustomerLocationMapPicker } from './CustomerLocationMapPicker';
@@ -50,8 +55,11 @@ export interface CartCheckoutDrawerProps {
   onCopyCode?: () => void;
   onSendWhatsApp: () => void;
   onUpdateCartQty: (cartItemId: string, delta: number) => void;
+  onUpdateCartItemNote?: (cartItemId: string, note: string) => void;
   onRemoveCartItem: (cartItemId: string) => void;
   onEditCartItem: (item: WebCartItem) => void;
+  productosCarta?: Producto[];
+  onQuickAddSuggested?: (prod: Producto) => void;
   config: ConfiguracionWeb;
   estadoLocal: EstadoLocalLima;
   deliveryConfig: DeliveryZonasConfig;
@@ -86,8 +94,11 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   setNotasCocinaGeneral,
   onSendWhatsApp,
   onUpdateCartQty,
+  onUpdateCartItemNote,
   onRemoveCartItem,
   onEditCartItem,
+  productosCarta = [],
+  onQuickAddSuggested,
   config,
   estadoLocal,
   deliveryConfig,
@@ -100,6 +111,104 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   termsError,
   onOpenLegal,
 }) => {
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
+
+  const openNoteEditor = (item: WebCartItem) => {
+    setEditingNoteId(item.cartItemId);
+    setNoteDraft(item.observacion || '');
+  };
+
+  const saveNoteEditor = (cartItemId: string) => {
+    onUpdateCartItemNote?.(cartItemId, noteDraft);
+    setEditingNoteId(null);
+  };
+
+  const sugerenciasCrossSell = useMemo<Producto[]>(() => {
+    if (cart.length === 0 || productosCarta.length === 0) return [];
+
+    const cartIds = new Set(cart.map((item) => Number(item.producto.id)));
+    const candidates = productosCarta.filter((p) => p.activo && !cartIds.has(Number(p.id)));
+    if (candidates.length === 0) return [];
+
+    const cartCats = cart.map((item) => (item.producto.categoria || '').trim().toUpperCase());
+    const hasMakis = cartCats.some((c) =>
+      ['MAKIS', 'COMBIMAKIS', 'BARCOS DE MAKIS', 'COMBOS'].includes(c)
+    );
+    const hasAlitas = cartCats.some((c) =>
+      ['ALITAS', 'BARCOS DE ALITAS', 'COMBOS'].includes(c)
+    );
+    const hasBebidas = cartCats.some((c) =>
+      ['JUGOS', 'BEBIDAS SIN ALCOHOL', 'GASEOSAS', 'BEBIDAS CON ALCOHOL'].includes(c)
+    );
+    const hasExtras = cartCats.some((c) =>
+      ['EXTRAS', 'SABORES Y SALSAS ADICIONALES'].includes(c)
+    );
+
+    const selected: Producto[] = [];
+    const addedIds = new Set<number>();
+    const pushUnique = (prod?: Producto) => {
+      if (!prod) return;
+      const pid = Number(prod.id);
+      if (addedIds.has(pid)) return;
+      addedIds.add(pid);
+      selected.push(prod);
+    };
+
+    if (hasMakis && !hasAlitas) {
+      const alitasList = candidates.filter(
+        (p) => (p.categoria || '').trim().toUpperCase() === 'ALITAS'
+      );
+      const preferredAlita =
+        alitasList.find((p) => /alitas\s+bbq/i.test(p.nombre)) ||
+        alitasList.find((p) => /alitas\s+acevichad/i.test(p.nombre)) ||
+        alitasList.find((p) => Number(p.precio) <= 20) ||
+        alitasList[0];
+      pushUnique(preferredAlita);
+    }
+
+    if (hasAlitas && !hasMakis) {
+      const makisList = candidates.filter(
+        (p) => (p.categoria || '').trim().toUpperCase() === 'MAKIS'
+      );
+      const combimakisList = candidates.filter(
+        (p) => (p.categoria || '').trim().toUpperCase() === 'COMBIMAKIS'
+      );
+      const preferredMaki =
+        makisList.find((p) => /maki\s+acevichado/i.test(p.nombre)) ||
+        combimakisList.find((p) => /acevichado.*furay/i.test(p.nombre)) ||
+        makisList[0];
+      pushUnique(preferredMaki);
+    }
+
+    if (!hasBebidas) {
+      const bebidasList = candidates.filter((p) =>
+        ['JUGOS', 'BEBIDAS SIN ALCOHOL', 'GASEOSAS'].includes(
+          (p.categoria || '').trim().toUpperCase()
+        )
+      );
+      const preferredBebida =
+        bebidasList.find((p) => /1l\s+maracuy/i.test(p.nombre)) ||
+        bebidasList.find((p) => /1l\s+limonada/i.test(p.nombre)) ||
+        bebidasList.find((p) => /500\s*ml\s+coca\s+cola/i.test(p.nombre)) ||
+        bebidasList[0];
+      pushUnique(preferredBebida);
+    }
+
+    if (!hasExtras) {
+      const extrasList = candidates.filter((p) =>
+        ['EXTRAS', 'SABORES Y SALSAS ADICIONALES'].includes(
+          (p.categoria || '').trim().toUpperCase()
+        )
+      );
+      const preferredExtra =
+        extrasList.find((p) => /tequeñ|tequen/i.test(p.nombre)) || extrasList[0];
+      pushUnique(preferredExtra);
+    }
+
+    return selected.slice(0, 3);
+  }, [cart, productosCarta]);
+
   if (!isOpen) return null;
 
   const tiempoEntrega = config.tiempo_entrega_texto || '25 - 35 min';
@@ -132,49 +241,51 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
     <>
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-[#000000]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
+        className="fixed inset-0 bg-[#0D0D0D]/85 backdrop-blur-md z-50 nikkei-backdrop-enter"
       />
       <section
         role="dialog"
         aria-modal="true"
         aria-label="Tu Pedido"
-        className="nikkei-cart-drawer-enter fixed inset-x-0 bottom-0 top-12 sm:top-16 z-50 max-w-2xl mx-auto bg-[#181818] rounded-t-3xl shadow-[0_-8px_36px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden border border-white/10 md:inset-y-0 md:right-0 md:left-auto md:w-full md:max-w-md md:top-0 md:rounded-none md:rounded-l-3xl"
+        className="nikkei-cart-drawer-enter fixed inset-x-0 bottom-0 top-12 sm:top-16 z-50 max-w-2xl mx-auto bg-[#0D0D0D] rounded-t-2xl shadow-[0_-8px_36px_rgba(0,0,0,0.9)] flex flex-col overflow-clip border border-white/12 md:inset-y-0 md:right-0 md:left-auto md:w-full md:max-w-md md:top-0 md:rounded-none md:rounded-l-2xl"
       >
-        {/* Drawer Handle (móvil) */}
-        <div className="flex flex-col items-center pt-3 pb-1 shrink-0 md:hidden">
-          <div className="w-12 h-1.5 rounded-full bg-white/20" />
-        </div>
-
-        {/* Header Tu Pedido */}
-        <div className="px-5 pt-3 pb-3 flex items-start justify-between gap-2 border-b border-white/10 shrink-0 bg-[#181818]">
-          <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <h2 className="text-2xl leading-tight font-semibold text-[#F5F2EB]">
-                Tu Pedido
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#D91A2A] text-white text-xs font-bold tracking-wider">
-                {totalCartItems} {totalCartItems === 1 ? 'ítem' : 'ítems'}
-              </span>
-            </div>
-            <p className="text-xs text-zinc-400 mt-0.5">
-              Modalidad:{' '}
-              <strong className="text-white">
-                {orderMode === 'DELIVERY'
-                  ? 'Delivery a domicilio'
-                  : orderMode === 'RECOJO'
-                  ? 'Recojo en local'
-                  : 'Consumo en mesa'}
-              </strong>
-            </p>
+        {/* Cabecera Fija Tu Pedido */}
+        <div className="bg-[#111111] border-b border-white/10 shrink-0">
+          {/* Drawer Handle (móvil) */}
+          <div className="flex flex-col items-center pt-3 pb-0.5 md:hidden">
+            <div className="w-12 h-1.5 rounded-full bg-white/20" />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar pedido"
-            className="w-9 h-9 rounded-full bg-[#1F1F1F] hover:bg-[#272727] flex items-center justify-center text-zinc-400 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
-          >
-            <X size={18} weight="regular" />
-          </button>
+
+          <div className="px-5 py-4 flex items-start justify-between gap-2">
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-2xl leading-tight font-bold text-[#F4EFE6]">
+                  Tu Pedido
+                </h2>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#E51B1B] text-white text-xs font-bold tracking-wider">
+                  {totalCartItems} {totalCartItems === 1 ? 'ítem' : 'ítems'}
+                </span>
+              </div>
+              <p className="text-xs text-[#A8A29E] mt-0.5">
+                Modalidad:{' '}
+                <strong className="text-[#F4EFE6]">
+                  {orderMode === 'DELIVERY'
+                    ? 'Delivery a domicilio'
+                    : orderMode === 'RECOJO'
+                    ? 'Recojo en local'
+                    : 'Consumo en mesa'}
+                </strong>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar pedido"
+              className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/12 flex items-center justify-center text-zinc-300 hover:text-white transition-colors active:scale-[0.98] cursor-pointer border border-white/10"
+            >
+              <X size={18} weight="regular" />
+            </button>
+          </div>
         </div>
 
         {/* Banner Informativo si el local está cerrado ahora */}
@@ -188,28 +299,28 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
         )}
 
         {/* Contenido Scrollable */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5 custom-scrollbar">
           {cart.length === 0 ? (
             <div className="py-16 text-center flex flex-col items-center gap-3">
               <ShoppingBag size={48} weight="regular" className="text-zinc-600" />
               <p className="text-lg font-semibold text-white">
                 Tu bolsa de pedido está vacía
               </p>
-              <p className="text-xs text-zinc-400 max-w-xs">
+              <p className="text-xs text-[#A8A29E] max-w-xs">
                 Explora nuestra carta de makis, alitas y barcos para armar tu orden.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="mt-2 px-6 py-2.5 rounded-full bg-[#D91A2A] hover:bg-[#B91C1C] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer shadow-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
+                className="mt-2 px-6 py-2.5 rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white text-xs font-semibold uppercase tracking-wider cursor-pointer shadow-md transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98]"
               >
                 Ver Carta
               </button>
             </div>
           ) : (
             <>
-              {/* Tarjetas de Productos en el Pedido */}
-              <div className="flex flex-col gap-3">
+              {/* Lista Editorial Continua de Productos */}
+              <div className="rounded-xl bg-[#141414] border border-white/10 divide-y divide-white/10 overflow-hidden">
                 {cart.map((item) => {
                   const lineTotal = Number(item.producto.precio) * item.cantidad;
                   const tieneOpciones = getChoiceGroups(item.producto).length > 0;
@@ -218,18 +329,18 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   return (
                     <div
                       key={item.cartItemId}
-                      className="bg-[#181818] border border-white/10 p-4 rounded-xl shadow-md flex flex-col gap-2 relative overflow-hidden"
+                      className="p-4 flex flex-col gap-2.5 relative"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className="font-mono-ui tabular-nums text-sm text-[#E2C285] font-semibold">
+                          <span className="font-mono-ui tabular-nums text-sm text-[#E51B1B] font-semibold">
                             {item.cantidad}×
                           </span>
                           <h3 className="text-base font-semibold text-white truncate">
                             {item.producto.nombre}
                           </h3>
                         </div>
-                        <span className="font-mono-ui tabular-nums text-sm text-white font-semibold whitespace-nowrap">
+                        <span className="font-mono-ui tabular-nums text-sm text-[#F4EFE6] font-semibold whitespace-nowrap">
                           S/ {lineTotal.toFixed(2)}
                         </span>
                       </div>
@@ -241,7 +352,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                           {item.saboresDetalle.map((s) => (
                             <span
                               key={s.id}
-                              className="px-2 py-0.5 rounded bg-[#1F1F1F] border border-white/10 text-zinc-300 text-xs leading-normal"
+                              className="px-2 py-0.5 rounded-md bg-[#1C1C1F] border border-white/10 text-zinc-300 text-xs leading-normal"
                             >
                               {s.count}× {s.nombre}
                             </span>
@@ -249,7 +360,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                           {item.incluidosFijos.map((f, idx) => (
                             <span
                               key={idx}
-                              className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs leading-normal"
+                              className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs leading-normal"
                             >
                               Incluye: {f}
                             </span>
@@ -257,30 +368,83 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                         </div>
                       )}
 
-                      {item.observacion && (
-                        <p className="text-xs text-[#E2C285]">
-                          Nota: &ldquo;{item.observacion}&rdquo;
-                        </p>
+                      {item.observacion && editingNoteId !== item.cartItemId && (
+                        <div className="rounded-lg bg-white/[0.04] border border-white/10 px-2.5 py-1.5 text-xs text-[#D4CEC4]">
+                          <span className="text-[#E51B1B] font-semibold">Nota:</span> {item.observacion}
+                        </div>
+                      )}
+
+                      {editingNoteId === item.cartItemId && (
+                        <div className="flex flex-col gap-2 pt-1">
+                          <input
+                            type="text"
+                            value={noteDraft}
+                            onChange={(e) => setNoteDraft(e.target.value)}
+                            maxLength={120}
+                            autoFocus
+                            placeholder="Ej: Salsa aparte, sin ajonjolí, poco picante..."
+                            onKeyDown={(e) => {
+                              if (
+                                e.key === 'Enter' &&
+                                !e.nativeEvent.isComposing &&
+                                e.nativeEvent.keyCode !== 229
+                              ) {
+                                e.preventDefault();
+                                saveNoteEditor(item.cartItemId);
+                              }
+                              if (e.key === 'Escape') setEditingNoteId(null);
+                            }}
+                            className="w-full bg-[#1C1C1F] border border-white/15 focus:border-[#E51B1B] rounded-lg px-3 py-2 text-xs text-[#F4EFE6] placeholder:text-zinc-500 outline-none"
+                          />
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => saveNoteEditor(item.cartItemId)}
+                              className="rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white text-xs font-semibold px-3.5 py-1.5 cursor-pointer transition-colors"
+                            >
+                              Guardar
+                            </button>
+                            {item.observacion && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  onUpdateCartItemNote?.(item.cartItemId, '');
+                                  setEditingNoteId(null);
+                                }}
+                                className="text-xs text-zinc-400 hover:text-rose-400 px-2 py-1 cursor-pointer transition-colors"
+                              >
+                                Quitar
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => setEditingNoteId(null)}
+                              className="text-xs text-zinc-400 hover:text-white px-2 py-1 cursor-pointer transition-colors"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
                       )}
 
                       <div className="flex items-center justify-between pt-2 border-t border-white/10">
                         {/* Control de cantidad */}
-                        <div className="flex items-center gap-2 bg-[#000000] border border-white/10 rounded-lg px-1.5 py-0.5">
+                        <div className="flex items-center gap-2 bg-[#1C1C1F] border border-white/12 rounded-lg px-1.5 py-0.5">
                           <button
                             type="button"
                             onClick={() => onUpdateCartQty(item.cartItemId, -1)}
-                            className="w-6 h-6 rounded flex items-center justify-center text-zinc-400 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                            className="w-6 h-6 rounded-md flex items-center justify-center text-zinc-400 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                             aria-label="Disminuir cantidad"
                           >
                             <Minus size={14} weight="bold" />
                           </button>
-                          <span className="font-mono-ui tabular-nums text-xs font-semibold text-[#E2C285] px-1">
+                          <span className="font-mono-ui tabular-nums text-xs font-semibold text-[#F4EFE6] px-1">
                             {item.cantidad}
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateCartQty(item.cartItemId, 1)}
-                            className="w-6 h-6 rounded flex items-center justify-center text-zinc-300 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                            className="w-6 h-6 rounded-md flex items-center justify-center text-zinc-300 hover:text-white transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                             aria-label="Aumentar cantidad"
                           >
                             <Plus size={14} weight="bold" />
@@ -288,13 +452,26 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                         </div>
 
                         <div className="flex items-center gap-4">
-                          {(tieneOpciones || requiereTempBebida) && (
+                          {(tieneOpciones || requiereTempBebida) ? (
                             <button
                               type="button"
                               onClick={() => onEditCartItem(item)}
-                              className="text-xs font-semibold text-[#E2C285] hover:underline transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                              className="text-xs font-semibold text-[#F4EFE6] hover:text-[#E51B1B] hover:underline transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
                             >
-                              {tieneOpciones ? 'Editar sabores' : 'Editar bebida'}
+                              {tieneOpciones ? 'Editar sabores y nota' : 'Editar bebida y nota'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                editingNoteId === item.cartItemId
+                                  ? setEditingNoteId(null)
+                                  : openNoteEditor(item)
+                              }
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#F4EFE6] hover:text-[#E51B1B] hover:underline transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                            >
+                              <NotePencil size={14} weight="bold" />
+                              <span>{item.observacion ? 'Editar nota' : '+ Nota'}</span>
                             </button>
                           )}
                           <button
@@ -312,32 +489,89 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 })}
               </div>
 
-              {/* MODALIDAD DE PEDIDO INTERACTIVA */}
-              <div className="bg-[#181818] border border-white/10 p-4 rounded-xl shadow-md flex flex-col gap-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-zinc-200">
-                    <BellRinging size={16} weight="regular" className="text-[#E2C285]" />
-                    <span className="text-xs font-semibold uppercase tracking-wide">
-                      Modalidad de Pedido
-                    </span>
+              {/* CROSS-SELL CONTEXTUAL */}
+              {sugerenciasCrossSell.length > 0 && (
+                <div className="flex flex-col gap-2.5 pt-1">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#A8A29E]">
+                    ¿Completas tu pedido?
+                  </span>
+                  <div className="flex flex-col gap-2">
+                    {sugerenciasCrossSell.map((prod) => {
+                      const imgSrc = getProductoImagen(prod);
+                      const isDefaultImg = isDefaultProductImage(imgSrc);
+
+                      return (
+                        <div
+                          key={prod.id}
+                          className="bg-[#141414] border border-white/10 hover:border-white/20 rounded-xl p-2.5 flex items-center gap-3 transition-colors duration-200"
+                        >
+                          <div
+                            className={`w-11 h-11 rounded-lg overflow-hidden shrink-0 ${
+                              isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#111111]'
+                            }`}
+                          >
+                            <img
+                              src={imgSrc}
+                              alt={prod.nombre}
+                              className={`w-full h-full ${
+                                isDefaultImg ? 'object-contain' : 'object-cover'
+                              }`}
+                              loading="lazy"
+                              onError={(e) => {
+                                if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault)) return;
+                                e.currentTarget.src = UMASHI_IMAGES.productoDefault;
+                                e.currentTarget.style.objectFit = 'contain';
+                                e.currentTarget.style.backgroundColor = '#E51B1B';
+                              }}
+                            />
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-semibold text-[#F4EFE6] line-clamp-1">
+                              {prod.nombre}
+                            </p>
+                            <p className="font-mono-ui text-xs text-[#A8A29E] mt-0.5">
+                              S/ {Number(prod.precio).toFixed(2)}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => onQuickAddSuggested?.(prod)}
+                            className="rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white text-xs font-semibold px-3 py-1.5 shrink-0 active:scale-[0.96] transition-all duration-200 cursor-pointer"
+                          >
+                            + Sumar
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <span className="text-xs uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-white/5 text-[#E2C285] border border-[#E2C285]/20">
-                    Obligatorio
+                </div>
+              )}
+
+              {/* MODALIDAD DE PEDIDO EDITORIAL */}
+              <div className="pt-5 border-t border-white/10 flex flex-col gap-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-display text-sm font-bold text-[#F4EFE6] uppercase tracking-wider">
+                    Modalidad de pedido
+                  </span>
+                  <span className="text-xs text-[#A8A29E] shrink-0">
+                    Tiempo aprox: {tiempoEntrega}
                   </span>
                 </div>
 
-                {/* 3 Botones Táctiles */}
-                <div className="grid grid-cols-3 gap-1.5 bg-[#000000] p-1 rounded-xl border border-white/10">
+                {/* 3 Botones Táctiles en barra segmentada pill */}
+                <div className="rounded-full bg-[#161616] border border-white/12 p-1 grid grid-cols-3 gap-1">
                   <button
                     type="button"
                     onClick={() => {
                       setOrderMode('DELIVERY');
                       if (serviceError) setServiceError('');
                     }}
-                    className={`py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    className={`py-2 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                       orderMode === 'DELIVERY'
-                        ? 'bg-[#D91A2A] text-white shadow-sm'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#E51B1B] text-white shadow-sm'
+                        : 'text-[#A8A29E] hover:text-white'
                     }`}
                   >
                     <Moped size={16} weight="regular" />
@@ -349,10 +583,10 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                       setOrderMode('RECOJO');
                       if (serviceError) setServiceError('');
                     }}
-                    className={`py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    className={`py-2 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                       orderMode === 'RECOJO'
-                        ? 'bg-[#D91A2A] text-white shadow-sm'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#E51B1B] text-white shadow-sm'
+                        : 'text-[#A8A29E] hover:text-white'
                     }`}
                   >
                     <Storefront size={16} weight="regular" />
@@ -364,10 +598,10 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                       setOrderMode('MESA');
                       if (serviceError) setServiceError('');
                     }}
-                    className={`py-2 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                    className={`py-2 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                       orderMode === 'MESA'
-                        ? 'bg-[#D91A2A] text-white shadow-sm'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-[#E51B1B] text-white shadow-sm'
+                        : 'text-[#A8A29E] hover:text-white'
                     }`}
                   >
                     <ForkKnife size={16} weight="regular" />
@@ -378,17 +612,11 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 {/* Detalle según modalidad */}
                 <div key={orderMode} className="nikkei-soft-reveal">
                   {orderMode === 'DELIVERY' && (
-                    <div className="flex flex-col gap-2.5 pt-0.5">
+                    <div className="flex flex-col gap-3.5 pt-0.5">
                       <div className="flex flex-col gap-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-                            1. Dirección y referencia (para cocina){' '}
-                            <span className="text-[#D91A2A]">*</span>
-                          </label>
-                          <span className="text-xs text-[#E2C285] font-medium shrink-0">
-                            Tiempo aprox: {tiempoEntrega}
-                          </span>
-                        </div>
+                        <label className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider">
+                          Dirección y referencia <span className="text-[#E51B1B]">*</span>
+                        </label>
                         <input
                           ref={serviceInputRef}
                           type="text"
@@ -398,8 +626,10 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                             if (serviceError) setServiceError('');
                           }}
                           placeholder="Ej: Calle Gamarra 358 / Frente al parque..."
-                          className={`w-full bg-[#000000] border text-zinc-200 text-sm px-3 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                            serviceError ? 'border-[#D91A2A]' : 'border-white/10 focus:border-white/25'
+                          className={`w-full bg-[#1C1C1F] border text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ${
+                            serviceError
+                              ? 'border-[#E51B1B]'
+                              : 'border-white/15 hover:border-white/25 focus:border-[#E51B1B]'
                           }`}
                         />
                         {serviceError && (
@@ -411,14 +641,13 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                       </div>
 
                       {deliveryConfig.activo && (
-                        <div className="flex flex-col gap-1.5 pt-2 border-t border-white/10">
-                          <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider flex items-center justify-between gap-2">
+                        <div className="flex flex-col gap-2 pt-3 border-t border-white/10">
+                          <label className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider flex items-center justify-between gap-2">
                             <span>
-                              2. Acceso a tu ubicación (obligatorio){' '}
-                              <span className="text-[#D91A2A]">*</span>
+                              Ubicación de entrega <span className="text-[#E51B1B]">*</span>
                             </span>
-                            <span className="text-xs text-zinc-500 font-normal lowercase shrink-0">
-                              tarifa automática
+                            <span className="text-xs text-[#A8A29E] font-normal normal-case shrink-0">
+                              Tarifa automática
                             </span>
                           </label>
                           <CustomerLocationMapPicker
@@ -435,8 +664,8 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
 
                   {orderMode === 'RECOJO' && (
                     <div className="flex flex-col gap-1.5 pt-0.5">
-                      <label className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
-                        <span>¿Quién recoge? (Nombre y celular) <span className="text-[#D91A2A]">*</span></span>
+                      <label className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider">
+                        <span>¿Quién recoge? (Nombre y celular) <span className="text-[#E51B1B]">*</span></span>
                       </label>
                       <input
                         ref={serviceInputRef}
@@ -447,8 +676,10 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                           if (serviceError) setServiceError('');
                         }}
                         placeholder="Ej: Carlos Pérez / 987 654 321"
-                        className={`w-full bg-[#000000] border text-zinc-200 text-sm px-3 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          serviceError ? 'border-[#D91A2A]' : 'border-white/10 focus:border-white/25'
+                        className={`w-full bg-[#1C1C1F] border text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ${
+                          serviceError
+                            ? 'border-[#E51B1B]'
+                            : 'border-white/15 hover:border-white/25 focus:border-[#E51B1B]'
                         }`}
                       />
                       {serviceError && (
@@ -457,34 +688,34 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                           <span>{serviceError}</span>
                         </span>
                       )}
-                      <p className="text-xs text-zinc-400">
+                      <p className="text-xs text-[#A8A29E]">
                         Recojo directo en: {config.direccion_texto || 'Calle Gamarra 358, Salaverry'}
                       </p>
                     </div>
                   )}
 
                   {orderMode === 'MESA' && (
-                    <div className="bg-[#000000] border border-white/10 rounded-xl p-3.5 flex flex-col gap-3">
+                    <div className="bg-[#141414] border border-white/10 rounded-xl p-4 flex flex-col gap-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <ForkKnife size={16} weight="regular" className="text-[#E2C285] shrink-0" />
+                          <ForkKnife size={16} weight="regular" className="text-[#E51B1B] shrink-0" />
                           <span className="text-xs font-semibold text-white">
                             Consumo en salón (En mesa)
                           </span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold shrink-0">
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold shrink-0">
                           Mesa asignada en local
                         </span>
                       </div>
 
-                      <p className="text-xs text-zinc-400 leading-relaxed">
+                      <p className="text-xs text-[#A8A29E] leading-relaxed">
                         Al confirmar tu pedido en caja, nuestro equipo te asignará tu mesa disponible.
                       </p>
 
                       <div className="flex flex-col gap-1.5">
                         <label
                           htmlFor="mesa-nombre-cliente"
-                          className="text-xs font-semibold text-zinc-300 uppercase tracking-wider"
+                          className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider"
                         >
                           ¿A nombre de quién? (opcional)
                         </label>
@@ -497,7 +728,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                             if (serviceError) setServiceError('');
                           }}
                           placeholder="Ej: Carlos Pérez"
-                          className="w-full bg-[#181818] border border-white/10 focus:border-white/25 text-zinc-200 text-sm px-3 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          className="w-full bg-[#1C1C1F] border border-white/15 hover:border-white/25 focus:border-[#E51B1B] text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200"
                         />
                       </div>
                     </div>
@@ -505,34 +736,35 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 </div>
               </div>
 
-              {/* NOTAS PARA COCINA */}
-              <div className="bg-[#181818] border border-white/10 p-4 rounded-xl shadow-md flex flex-col gap-2">
-                <div className="flex items-center gap-1.5 text-zinc-200">
-                  <UserCircle size={16} weight="regular" className="text-[#E2C285]" />
-                  <span className="text-xs font-semibold uppercase tracking-wide">
-                    Notas para cocina
-                  </span>
-                </div>
+              {/* NOTAS GENERALES PARA COCINA */}
+              <div className="pt-5 border-t border-white/10 flex flex-col gap-2">
+                <label
+                  htmlFor="checkout-notas-cocina"
+                  className="text-xs font-semibold uppercase tracking-wider text-[#F4EFE6]"
+                >
+                  Notas para cocina
+                </label>
                 <input
+                  id="checkout-notas-cocina"
                   type="text"
                   value={notasCocinaGeneral}
                   onChange={(e) => setNotasCocinaGeneral(e.target.value)}
-                  placeholder="ej. Sin ajonjolí, salsa acevichada aparte"
-                  className="w-full bg-[#000000] border border-white/10 text-zinc-200 text-sm px-3 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 focus:border-white/20 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  placeholder="Ej. Sin ajonjolí, salsa acevichada aparte"
+                  className="w-full bg-[#1C1C1F] border border-white/15 hover:border-white/25 focus:border-[#E51B1B] text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200"
                 />
               </div>
 
-              {/* DESGLOSE DE TOTAL */}
-              <div className="bg-[#181818] border border-white/10 p-4 rounded-xl shadow-md flex flex-col gap-2">
-                <div className="flex items-center justify-between text-xs text-zinc-400">
+              {/* DESGLOSE DE TOTAL (TICKET EDITORIAL LIMPIO) */}
+              <div className="pt-5 border-t border-white/10 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between text-xs text-[#A8A29E]">
                   <span>Subtotal Productos</span>
-                  <span className="font-mono-ui tabular-nums text-sm text-zinc-200 font-medium">
+                  <span className="font-mono-ui tabular-nums text-sm text-[#F4EFE6] font-medium">
                     S/ {subtotalCart.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="flex items-center justify-between text-xs text-[#A8A29E]">
                   <span>Modalidad</span>
-                  <span className="text-xs text-[#E2C285] font-semibold uppercase tracking-wider text-right">
+                  <span className="text-xs text-[#F4EFE6] font-semibold uppercase tracking-wider text-right">
                     {orderMode === 'DELIVERY'
                       ? 'Delivery a domicilio'
                       : orderMode === 'RECOJO'
@@ -541,7 +773,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     {activeDetailDisplay ? ` (${activeDetailDisplay})` : ''}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-zinc-400">
+                <div className="flex items-center justify-between text-xs text-[#A8A29E]">
                   <span>Costo de Envío</span>
                   {orderMode !== 'DELIVERY' ? (
                     <span className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">
@@ -567,17 +799,16 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     </span>
                   )}
                 </div>
-                <div className="w-full h-px bg-white/10 my-1" />
-                <div className="flex items-end justify-between">
-                  <span className="text-xs uppercase tracking-wider text-zinc-400 font-semibold">
+                <div className="border-t border-dashed border-white/15 pt-3 mt-1 flex items-end justify-between">
+                  <span className="text-xs uppercase tracking-wider text-[#A8A29E] font-semibold">
                     Total Estimado
                   </span>
                   <div className="flex flex-col items-end">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="font-mono-ui text-base text-zinc-400 font-medium">
+                      <span className="font-mono-ui text-base text-[#A8A29E] font-medium">
                         S/
                       </span>
-                      <span className="font-mono-ui tabular-nums text-3xl text-[#E2C285] font-bold leading-none">
+                      <span className="font-mono-ui tabular-nums text-3xl text-[#F4EFE6] font-bold leading-none">
                         {estimatedTotal.toFixed(2)}
                       </span>
                     </div>
@@ -591,7 +822,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
               </div>
 
               {/* TÉRMINOS Y CONDICIONES + BOTÓN WHATSAPP */}
-              <div className="pb-6 flex flex-col gap-2.5">
+              <div className="pb-6 flex flex-col gap-3">
                 {isMissingRequiredLocation && (
                   <div className="px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs leading-relaxed flex items-start gap-2">
                     <WarningCircle size={16} weight="regular" className="text-amber-400 shrink-0 mt-0.5" />
@@ -604,10 +835,10 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 <div className="flex flex-col gap-1.5">
                   <label
                     htmlFor="checkout-accept-terms"
-                    className={`min-h-11 rounded-xl p-3 border flex items-start gap-3 cursor-pointer select-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    className={`relative min-h-11 rounded-xl p-3 border flex items-start gap-3 cursor-pointer select-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       termsError
-                        ? 'border-[#D91A2A]/70 bg-[#D91A2A]/5'
-                        : 'bg-[#1F1F1F]/60 border-white/10 hover:border-white/20'
+                        ? 'border-[#E51B1B]/70 bg-[#E51B1B]/5'
+                        : 'bg-[#141414] border-white/12 hover:border-white/25'
                     }`}
                   >
                     <input
@@ -615,14 +846,14 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                       type="checkbox"
                       checked={acceptedTerms}
                       onChange={(e) => onToggleAcceptedTerms(e.target.checked)}
-                      className="sr-only"
+                      className="peer absolute top-3.5 left-3 w-5 h-5 opacity-0 cursor-pointer m-0"
                     />
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-200 ${
+                      className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-[#E51B1B] peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-[#0D0D0D] ${
                         acceptedTerms
-                          ? 'bg-[#D91A2A] border-[#D91A2A]'
-                          : 'bg-[#000000] border-white/25'
+                          ? 'bg-[#E51B1B] border-[#E51B1B]'
+                          : 'bg-[#1C1C1F] border-white/25'
                       }`}
                     >
                       {acceptedTerms && <Check size={13} weight="bold" className="text-white" />}
@@ -636,7 +867,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                           e.stopPropagation();
                           onOpenLegal('terminos-condiciones');
                         }}
-                        className="text-[#E2C285] underline underline-offset-2 hover:text-white cursor-pointer font-medium"
+                        className="text-[#F4EFE6] underline underline-offset-2 hover:text-[#E51B1B] cursor-pointer font-medium"
                       >
                         Términos y Condiciones
                       </button>{' '}
@@ -648,7 +879,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                           e.stopPropagation();
                           onOpenLegal('privacidad-web');
                         }}
-                        className="text-[#E2C285] underline underline-offset-2 hover:text-white cursor-pointer font-medium"
+                        className="text-[#F4EFE6] underline underline-offset-2 hover:text-[#E51B1B] cursor-pointer font-medium"
                       >
                         Política de Privacidad
                       </button>
@@ -669,8 +900,8 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   onClick={onSendWhatsApp}
                   className={`w-full py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                     isMissingRequiredLocation || !acceptedTerms
-                      ? 'bg-[#272727] text-zinc-400 border border-white/10'
-                      : 'bg-[#D91A2A] hover:bg-[#B91C1C] text-white shadow-[0_6px_24px_rgba(217,26,42,0.4)]'
+                      ? 'bg-[#1C1C1F] text-zinc-400 border border-white/12'
+                      : 'bg-[#E51B1B] hover:bg-[#C41414] text-white shadow-[0_6px_24px_rgba(229,27,27,0.35)]'
                   }`}
                 >
                   <svg aria-hidden="true" className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
@@ -681,7 +912,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   </span>
                   <ArrowRight size={18} weight="bold" className="shrink-0" />
                 </button>
-                <p className="text-center text-xs text-zinc-400">
+                <p className="text-center text-xs text-[#A8A29E]">
                   Pagos: Yape, tarjeta o efectivo
                 </p>
               </div>
