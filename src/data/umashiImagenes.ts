@@ -245,7 +245,7 @@ export function getProductoResumenReal(producto: Producto): string {
   const cat = (producto.categoria || '').toUpperCase();
   if (cat === 'MAKIS') return 'Tabla de 10 cortes preparados al momento.';
   if (cat === 'ALITAS') return 'Porción de alitas preparadas al momento.';
-  if (cat === 'POKES') return 'Bowl Nikkei preparado al momento.';
+  if (cat === 'POKES') return 'Bowl fresco preparado al momento.';
   if (cat === 'JUGOS') return 'Bebida natural refrescante.';
   if (cat === 'BEBIDAS CON ALCOHOL') return 'Coctelería de la casa.';
   if (cat === 'SABORES Y SALSAS ADICIONALES') return 'Adicional de salsa artesanal.';

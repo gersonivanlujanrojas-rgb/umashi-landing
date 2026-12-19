@@ -1265,7 +1265,6 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           hasTopBanner={hasTopBanner}
           onOpenReservaModal={() => setIsReservaModalOpen(true)}
           onExploreCategory={handleJumpToCategory}
-          totalPlatos={productosCarta.length}
         />
 
         {/* 3. Imperdibles del Chef */}

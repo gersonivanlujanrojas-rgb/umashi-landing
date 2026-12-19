@@ -507,7 +507,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 No encontramos platos con ese nombre
               </p>
               <p className="body-6 text-[#524E47] mt-2 max-w-md">
-                Prueba buscando otro término o regresa a explorar toda nuestra carta nikkei.
+                Prueba buscando otro término o regresa a explorar toda nuestra carta.
               </p>
               <button
                 type="button"

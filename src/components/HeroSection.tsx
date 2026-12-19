@@ -10,7 +10,6 @@ export interface HeroSectionProps {
   hasTopBanner: boolean;
   onOpenReservaModal: () => void;
   onExploreCategory?: (catId: string) => void;
-  totalPlatos?: number;
 }
 
 function cleanCopyText(value: string): string {
@@ -23,7 +22,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   hasTopBanner,
   onOpenReservaModal,
   onExploreCategory,
-  totalPlatos,
 }) => {
   const heroTitulo = cleanCopyText(config.hero_titulo || DEFAULT_CONFIG_WEB.hero_titulo);
   const heroSubtitulo = cleanCopyText(
@@ -36,7 +34,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div aria-hidden="true" className="absolute inset-0 nikkei-hero-parallax-layer">
         <img
           src={config.hero_imagen_url || UMASHI_IMAGES.hero}
-          alt="Platter de makis nikkei y alitas de Umashi Makibar en Salaverry"
+          alt="Platter de makis y alitas de Umashi Makibar en Salaverry"
           className="w-full h-full object-cover nikkei-hero-photo"
           loading="eager"
           fetchPriority="high"
@@ -78,14 +76,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </span>
           <span className="text-white/35">·</span>
           <span className="text-[#C8C2B8]">Salaverry · Salón, recojo y delivery</span>
-          {typeof totalPlatos === 'number' && totalPlatos > 0 && (
-            <>
-              <span className="text-white/35 hidden sm:inline">·</span>
-              <span className="text-[#C8C2B8] hidden sm:inline font-mono-ui text-xs">
-                {totalPlatos} platos en carta
-              </span>
-            </>
-          )}
         </div>
 
         <h1
@@ -141,7 +131,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="text-xs sm:text-sm text-[#C8C2B8] nikkei-hero-left"
             style={{ '--hero-delay': '270ms' } as React.CSSProperties}
           >
-            Makis nikkei y alitas crocantes al momento · Yape, tarjeta o efectivo
+            Makis y alitas crocantes al momento · Yape, tarjeta o efectivo
           </p>
 
           <a

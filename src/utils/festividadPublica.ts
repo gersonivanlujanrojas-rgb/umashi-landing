@@ -79,7 +79,7 @@ export function obtenerFestividadPublicaPeru(fechaInput?: Date | string | number
         festividad: 'NAVIDAD',
         diasFaltantes: 1,
         titulo: '¡FALTA 1 DÍA PARA NAVIDAD!',
-        subtitulo: 'Celebra estas fiestas con la mejor cocina Nikkei',
+        subtitulo: 'Celebra estas fiestas con nuestros makis y alitas',
       };
     }
 
@@ -87,7 +87,7 @@ export function obtenerFestividadPublicaPeru(fechaInput?: Date | string | number
       festividad: 'NAVIDAD',
       diasFaltantes,
       titulo: `¡FALTAN ${diasFaltantes} DÍAS PARA NAVIDAD!`,
-      subtitulo: 'Celebra estas fiestas con la mejor cocina Nikkei',
+      subtitulo: 'Celebra estas fiestas con nuestros makis y alitas',
     };
   }
 

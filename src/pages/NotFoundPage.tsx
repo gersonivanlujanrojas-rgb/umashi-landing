@@ -14,7 +14,7 @@ export function NotFoundPage() {
         </h2>
         <p className="body-3 text-[#A8A29E] mt-3">
           El enlace que abriste no está disponible o fue movido. Regresa al
-          inicio para explorar nuestros makis, alitas y barcos Nikkei.
+          inicio para explorar nuestros makis, alitas y barcos.
         </p>
         <Link
           to="/"
