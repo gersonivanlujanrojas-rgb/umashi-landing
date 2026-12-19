@@ -957,10 +957,64 @@ input[type='number'] {
   }
 }
 
-/* Smooth scrolling en anclas */
+/* Marquee 60 fps para cintas de sabores dentro de tarjetas */
+.nikkei-marquee-viewport {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.nikkei-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.nikkei-marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Smooth scrolling en anclas y marquee opt-in */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  @keyframes nikkeiMarqueeScroll {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .nikkei-marquee-track {
+    animation: nikkeiMarqueeScroll var(--marquee-duration, 28s) linear infinite;
+  }
+
+  .nikkei-marquee-viewport:hover .nikkei-marquee-track,
+  .nikkei-marquee-viewport:focus-within .nikkei-marquee-track {
+    animation-play-state: paused;
   }
 }
 
@@ -1039,5 +1093,26 @@ input[type='number'] {
   .animate-up {
     transform: none !important;
     animation: nikkeiReducedFade 200ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+
+  .nikkei-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .nikkei-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: auto;
+    flex-wrap: wrap;
+  }
+
+  .nikkei-marquee-group {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .nikkei-marquee-group--clone {
+    display: none !important;
   }
 }

@@ -30,9 +30,52 @@ const MAKI_ESPECIALES_CHIPS = [
   'Acevichado',
   'Furay',
   'Umashi Roll',
-  'Kazami',
+  'Lomo Saltado',
   'Pulpo al Olivo',
+  'Kazami',
+  'California',
+  'Chalaquita Roll',
+  'Tartar de Langostinos',
+  'A Lo Pobre',
+  'Parrillero',
+  'Umai Roll',
 ];
+
+interface FlavorMarqueeProps {
+  items: string[];
+  chipClassName: string;
+  durationSec?: number;
+  ariaLabel: string;
+}
+
+const FlavorMarquee: React.FC<FlavorMarqueeProps> = ({
+  items,
+  chipClassName,
+  durationSec = 28,
+  ariaLabel,
+}) => (
+  <div className="nikkei-marquee-viewport mt-5" aria-label={ariaLabel}>
+    <div
+      className="nikkei-marquee-track"
+      style={{ '--marquee-duration': `${durationSec}s` } as React.CSSProperties}
+    >
+      <div className="nikkei-marquee-group">
+        {items.map((item) => (
+          <span key={item} className={`shrink-0 whitespace-nowrap ${chipClassName}`}>
+            {item}
+          </span>
+        ))}
+      </div>
+      <div className="nikkei-marquee-group nikkei-marquee-group--clone" aria-hidden="true">
+        {items.map((item) => (
+          <span key={`${item}-clone`} className={`shrink-0 whitespace-nowrap ${chipClassName}`}>
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+);
 
 export interface ImperdiblesSectionProps {
   productosDestacados: Producto[];
@@ -83,11 +126,11 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
         {/* Bloque editorial doble: las 2 especialidades de la casa (Makis y Alitas) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 pb-12 mb-12 border-b border-black/12">
           {/* Tarjeta 1 — Makis al momento */}
-          <RevealBox variant="left" delay={0} className="h-full">
+          <RevealBox variant="left" delay={0} className="h-full min-w-0">
             <div className="h-full bg-[#141414] text-[#F4EFE6] border border-black/20 rounded-xl p-6 sm:p-8 relative overflow-hidden shadow-[0_14px_34px_rgba(17,17,17,0.12)] flex flex-col justify-between gap-6 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
               <CornerWavesOrnament className="text-white opacity-[0.06]" />
 
-              <div className="relative z-10">
+              <div className="relative z-10 min-w-0">
                 <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#E51B1B]">
                   MAKIS &amp; BARCOS
                 </span>
@@ -98,16 +141,12 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
                   Tablas de 10 cortes, combimakis y barcos de hasta 120 cortes.
                 </p>
 
-                <div className="flex flex-wrap gap-2 mt-5">
-                  {MAKI_ESPECIALES_CHIPS.map((chip) => (
-                    <span
-                      key={chip}
-                      className="px-3 py-1 rounded-full border border-white/15 bg-white/[0.07] text-[#F4EFE6] text-xs font-medium"
-                    >
-                      {chip}
-                    </span>
-                  ))}
-                </div>
+                <FlavorMarquee
+                  items={MAKI_ESPECIALES_CHIPS}
+                  durationSec={30}
+                  ariaLabel="Sabores de makis destacados"
+                  chipClassName="px-3 py-1 rounded-full border border-white/15 bg-white/[0.07] text-[#F4EFE6] text-xs font-medium"
+                />
               </div>
 
               <div className="relative z-10 pt-2">
@@ -128,11 +167,11 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
           </RevealBox>
 
           {/* Tarjeta 2 — Alitas en salsas de la casa */}
-          <RevealBox variant="right" delay={90} className="h-full">
+          <RevealBox variant="right" delay={90} className="h-full min-w-0">
             <div className="h-full bg-gradient-to-br from-[#D91919] to-[#B01313] text-white border border-[#9E1111]/30 rounded-xl p-6 sm:p-8 relative overflow-hidden shadow-[0_14px_34px_rgba(217,25,25,0.22)] flex flex-col justify-between gap-6 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
               <CornerWavesOrnament className="text-white opacity-[0.1]" />
 
-              <div className="relative z-10">
+              <div className="relative z-10 min-w-0">
                 <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-white/80">
                   ALITAS &amp; SALSAS
                 </span>
@@ -143,16 +182,12 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
                   Porciones personales, mix, familiares y barcos de hasta 110 alitas bañadas al instante.
                 </p>
 
-                <div className="flex flex-wrap gap-2 mt-5">
-                  {saboresList.map((sabor) => (
-                    <span
-                      key={sabor}
-                      className="px-3 py-1 rounded-full border border-white/25 bg-black/20 text-white text-xs font-medium"
-                    >
-                      {sabor}
-                    </span>
-                  ))}
-                </div>
+                <FlavorMarquee
+                  items={saboresList}
+                  durationSec={28}
+                  ariaLabel="Salsas de alitas disponibles"
+                  chipClassName="px-3 py-1 rounded-full border border-white/25 bg-black/20 text-white text-xs font-medium"
+                />
               </div>
 
               <div className="relative z-10 pt-2">
