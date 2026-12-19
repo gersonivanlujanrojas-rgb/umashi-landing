@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowRight,
   CaretDown,
   CreditCard,
   ForkKnife,
@@ -27,6 +28,22 @@ function sanitizeConfigText(
     .trim();
 }
 
+function CornerWaves({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 180 180"
+      fill="none"
+      className={`absolute -top-6 -right-6 w-44 h-44 pointer-events-none select-none ${className}`.trim()}
+    >
+      <circle cx="135" cy="45" r="36" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="135" cy="45" r="60" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="135" cy="45" r="84" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="135" cy="45" r="108" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
 export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
   config,
   onOpenReservaModal,
@@ -38,34 +55,16 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
     '25 a 35 min',
     ' a '
   );
+  const horarioLimpio = sanitizeConfigText(
+    config.horario_texto,
+    '7:00 PM a 11:00 PM',
+    ' a '
+  ).replace(/^todos\s+los\s+d[ií]as\s*:?\s*/i, '');
   const direccion = sanitizeConfigText(
     config.direccion_texto,
     'Calle Gamarra 358, Salaverry',
     ', '
   );
-
-  const keyFacts = [
-    {
-      label: 'Salón',
-      detail: `Atención en ${direccion}.`,
-      Icon: ForkKnife,
-    },
-    {
-      label: 'Recojo en local',
-      detail: 'Pide antes y recoge sin colas.',
-      Icon: Storefront,
-    },
-    {
-      label: 'Delivery GPS',
-      detail: 'Tarifa exacta según tu punto en el mapa.',
-      Icon: Moped,
-    },
-    {
-      label: 'Medios de pago',
-      detail: 'Yape, tarjeta o efectivo al confirmar.',
-      Icon: CreditCard,
-    },
-  ];
 
   const faqs = [
     {
@@ -94,46 +93,158 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
   };
 
   return (
-    <>
-      {/* 1. Modalidades y Pagos sobre Papel Crema Texturizado */}
-      <section
-        aria-label="Modalidades y pagos"
-        className="nikkei-paper-surface w-full text-[#111111] border-t border-black/12"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
-          <RevealBox className="mb-6 sm:mb-8">
-            <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#E51B1B] block">
-              MODALIDADES Y PAGOS
-            </span>
-            <h2 className="font-display heading-4 sm:heading-3 text-[#111111] mt-1.5">
-              Cómo pedir en UMĀSHI
-            </h2>
+    <div className="nikkei-paper-surface w-full text-[#111111] border-t border-black/12">
+      {/* 1. Bento Editorial Asimétrico de Modalidades y Pagos */}
+      <section aria-label="Modalidades y pagos">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
+          <RevealBox className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#E51B1B] block">
+                MODALIDADES Y PAGOS
+              </span>
+              <h2 className="font-display heading-3 sm:heading-2 text-[#111111] mt-1.5">
+                Cómo disfrutar UMĀSHI
+              </h2>
+            </div>
+
+            <div className="text-sm text-[#524E47] sm:text-right">
+              <p>Todos los días · {horarioLimpio}</p>
+              <p className="mt-0.5">{direccion}</p>
+            </div>
           </RevealBox>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {keyFacts.map(({ label, detail, Icon }, idx) => (
-              <RevealBox key={label} delay={idx * 75} className="h-full">
-                <div className="h-full group bg-[#FAF7F2]/90 border border-black/10 rounded-xl p-5 sm:p-6 shadow-[0_8px_24px_rgba(17,17,17,0.05)] hover:-translate-y-0.5 hover:border-black/20 hover:shadow-[0_14px_30px_rgba(17,17,17,0.09)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#E51B1B]/10 border border-[#E51B1B]/15 text-[#E51B1B] flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-[#E51B1B] group-hover:text-white">
-                    <Icon size={20} weight="duotone" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+            {/* Bloque A — Delivery GPS (Protagonista Negro Mate) */}
+            <RevealBox delay={0} className="lg:col-span-5 h-full">
+              <div className="h-full relative overflow-hidden rounded-xl bg-[#141414] text-[#F4EFE6] border border-black/20 p-6 sm:p-7 shadow-[0_14px_34px_rgba(17,17,17,0.12)] flex flex-col justify-between gap-6 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                <CornerWaves className="text-white opacity-[0.06]" />
+
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-[#E51B1B]/15 border border-[#E51B1B]/30 text-[#E51B1B] flex items-center justify-center shrink-0">
+                      <Moped size={22} weight="duotone" />
+                    </div>
+                    <span className="font-mono-ui text-[11px] uppercase tracking-[0.14em] text-[#A8A29E]">
+                      SALAVERRY &amp; INDRIVE
+                    </span>
                   </div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111111]">
-                    {label}
+
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white mt-4">
+                    Delivery con mapa GPS
                   </h3>
+                  <p className="text-sm text-[#C8C2B8] leading-relaxed mt-2">
+                    Marca tu punto exacto al pedir y calculamos la tarifa local al instante o coordinamos envío vía InDrive.
+                  </p>
+                </div>
+
+                <div className="relative z-10 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+                  <span className="px-3 py-1 rounded-full bg-white/[0.07] border border-white/12 text-xs text-[#F4EFE6] font-medium">
+                    Tarifa exacta en mapa
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-white/[0.07] border border-white/12 text-xs text-[#F4EFE6] font-medium">
+                    {tiempoEntrega}
+                  </span>
+                </div>
+              </div>
+            </RevealBox>
+
+            {/* Bloque B — Consumo en Salón (Rojo Laca) */}
+            <RevealBox delay={80} className="lg:col-span-4 h-full">
+              <div className="h-full relative overflow-hidden rounded-xl bg-gradient-to-br from-[#D91919] to-[#B01313] text-white border border-[#9E1111]/30 p-6 sm:p-7 shadow-[0_14px_34px_rgba(217,25,25,0.20)] flex flex-col justify-between gap-6 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                <CornerWaves className="text-white opacity-[0.1]" />
+
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-black/20 border border-white/20 text-white flex items-center justify-center shrink-0">
+                      <ForkKnife size={22} weight="duotone" />
+                    </div>
+                    <span className="font-mono-ui text-[11px] uppercase tracking-[0.14em] text-white/75">
+                      EN SALÓN
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-white mt-4">
+                    Ven a nuestro local
+                  </h3>
+                  <p className="text-sm text-[#FFF1ED] leading-relaxed mt-2">
+                    Disfruta tus makis y alitas recién salidos en {direccion}. Ideal para cenas, grupos o cumpleaños.
+                  </p>
+                </div>
+
+                <div className="relative z-10">
+                  <button
+                    type="button"
+                    onClick={onOpenReservaModal}
+                    className="inline-flex items-center gap-2 rounded-full bg-white text-[#111111] hover:bg-[#FAF7F2] px-5 py-2.5 text-xs sm:text-sm font-semibold active:scale-[0.98] transition-all duration-200 cursor-pointer group w-fit"
+                  >
+                    <span>Reservar mesa</span>
+                    <ArrowRight
+                      size={14}
+                      weight="bold"
+                      className="transition-transform duration-200 group-hover:translate-x-0.5"
+                    />
+                  </button>
+                </div>
+              </div>
+            </RevealBox>
+
+            {/* Bloque C — Columna derecha apilada */}
+            <div className="lg:col-span-3 flex flex-col gap-4 sm:gap-5">
+              {/* Tarjeta superior — Recojo en local */}
+              <RevealBox delay={160} className="flex-1">
+                <div className="bg-[#FAF7F2] border border-black/12 rounded-xl p-5 sm:p-6 shadow-[0_8px_24px_rgba(17,17,17,0.05)] hover:-translate-y-0.5 hover:border-black/25 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between gap-3 h-full">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#111111] text-white flex items-center justify-center shrink-0">
+                      <Storefront size={19} weight="duotone" />
+                    </div>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-[#111111]">
+                      Recojo sin colas
+                    </h3>
+                  </div>
+
                   <p className="text-xs sm:text-sm text-[#524E47] leading-relaxed">
-                    {detail}
+                    Pide desde la carta, te avisamos por WhatsApp y pasas directo a recogerlo listo.
                   </p>
                 </div>
               </RevealBox>
-            ))}
+
+              {/* Tarjeta inferior — Medios de pago */}
+              <RevealBox delay={220} className="flex-1">
+                <div className="bg-[#FAF7F2] border border-black/12 rounded-xl p-5 sm:p-6 shadow-[0_8px_24px_rgba(17,17,17,0.05)] hover:-translate-y-0.5 hover:border-black/25 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between gap-3 h-full">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-lg bg-[#E51B1B]/10 border border-[#E51B1B]/20 text-[#E51B1B] flex items-center justify-center shrink-0">
+                      <CreditCard size={19} weight="duotone" />
+                    </div>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-[#111111]">
+                      Medios de pago
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 mt-1">
+                    {['Yape', 'Tarjeta', 'Efectivo'].map((medio) => (
+                      <span
+                        key={medio}
+                        className="px-2.5 py-1 rounded-full bg-[#EFE9DC] border border-black/10 text-xs font-semibold text-[#111111]"
+                      >
+                        {medio}
+                      </span>
+                    ))}
+                  </div>
+
+                  <p className="text-xs text-[#524E47]">
+                    Coordinas el pago al confirmar por WhatsApp.
+                  </p>
+                </div>
+              </RevealBox>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Preguntas Frecuentes Esenciales + Cierre Editorial sobre Papel Crema */}
+      {/* 2. Preguntas Frecuentes Esenciales + Cierre Editorial sobre el mismo Papel Crema */}
       <section
         id="preguntas-frecuentes"
-        className="nikkei-defer-section nikkei-paper-surface w-full scroll-mt-16 text-[#111111] border-t border-black/12"
+        className="nikkei-defer-section scroll-mt-16 border-t border-black/12"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
           <RevealBox className="mb-10">
@@ -234,6 +345,6 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 };
