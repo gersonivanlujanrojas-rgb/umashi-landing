@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { CaretDown } from '@phosphor-icons/react';
+import {
+  CaretDown,
+  CreditCard,
+  ForkKnife,
+  Moped,
+  Storefront,
+} from '@phosphor-icons/react';
 import type { ConfiguracionWeb } from '../types/landing';
 import { RevealBox } from '../hooks/useScrollReveal';
 import { UmashiStamp } from './UmashiStamp';
@@ -42,18 +48,22 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
     {
       label: 'Salón',
       detail: `Atención en ${direccion}.`,
+      Icon: ForkKnife,
     },
     {
       label: 'Recojo en local',
       detail: 'Pide antes y recoge sin colas.',
+      Icon: Storefront,
     },
     {
       label: 'Delivery GPS',
       detail: 'Tarifa exacta según tu punto en el mapa.',
+      Icon: Moped,
     },
     {
       label: 'Medios de pago',
       detail: 'Yape, tarjeta o efectivo al confirmar.',
+      Icon: CreditCard,
     },
   ];
 
@@ -85,32 +95,35 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
 
   return (
     <>
-      {/* 1. Franja Editorial de Datos Clave */}
+      {/* 1. Modalidades y Pagos sobre Papel Crema Texturizado */}
       <section
         aria-label="Modalidades y pagos"
-        className="w-full bg-[#0D0D0D] text-[#F4EFE6] border-y border-white/10"
+        className="nikkei-paper-surface w-full text-[#111111] border-t border-black/12"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-10 sm:py-14">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6 lg:gap-0 lg:divide-x lg:divide-white/12">
-            {keyFacts.map((fact, idx) => (
-              <RevealBox
-                key={fact.label}
-                delay={idx * 85}
-                className="group border-t border-white/12 pt-5 [&:nth-child(-n+2)]:border-t-0 [&:nth-child(-n+2)]:pt-0 lg:border-t-0 lg:pt-0 lg:px-8 lg:first:pl-0 lg:last:pr-0 flex flex-col gap-1.5"
-              >
-                <span
-                  aria-hidden="true"
-                  className="h-[2px] w-8 bg-[#E51B1B] mb-1 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                />
-                <span className="font-mono-ui text-xs text-[#E51B1B] font-semibold tracking-wider">
-                  0{idx + 1}
-                </span>
-                <h3 className="font-display text-base sm:text-lg font-bold text-[#F4EFE6]">
-                  {fact.label}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#A8A29E] leading-relaxed">
-                  {fact.detail}
-                </p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
+          <RevealBox className="mb-6 sm:mb-8">
+            <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#E51B1B] block">
+              MODALIDADES Y PAGOS
+            </span>
+            <h2 className="font-display heading-4 sm:heading-3 text-[#111111] mt-1.5">
+              Cómo pedir en UMĀSHI
+            </h2>
+          </RevealBox>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {keyFacts.map(({ label, detail, Icon }, idx) => (
+              <RevealBox key={label} delay={idx * 75} className="h-full">
+                <div className="h-full group bg-[#FAF7F2]/90 border border-black/10 rounded-xl p-5 sm:p-6 shadow-[0_8px_24px_rgba(17,17,17,0.05)] hover:-translate-y-0.5 hover:border-black/20 hover:shadow-[0_14px_30px_rgba(17,17,17,0.09)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#E51B1B]/10 border border-[#E51B1B]/15 text-[#E51B1B] flex items-center justify-center shrink-0 transition-colors duration-300 group-hover:bg-[#E51B1B] group-hover:text-white">
+                    <Icon size={20} weight="duotone" />
+                  </div>
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111111]">
+                    {label}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#524E47] leading-relaxed">
+                    {detail}
+                  </p>
+                </div>
               </RevealBox>
             ))}
           </div>
@@ -120,7 +133,7 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
       {/* 2. Preguntas Frecuentes Esenciales + Cierre Editorial sobre Papel Crema */}
       <section
         id="preguntas-frecuentes"
-        className="nikkei-defer-section nikkei-paper-surface w-full scroll-mt-16 text-[#111111]"
+        className="nikkei-defer-section nikkei-paper-surface w-full scroll-mt-16 text-[#111111] border-t border-black/12"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
           <RevealBox className="mb-10">
