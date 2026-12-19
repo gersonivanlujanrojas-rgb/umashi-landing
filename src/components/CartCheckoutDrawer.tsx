@@ -773,32 +773,30 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     {activeDetailDisplay ? ` (${activeDetailDisplay})` : ''}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#A8A29E]">
-                  <span>Costo de Envío</span>
-                  {orderMode !== 'DELIVERY' ? (
-                    <span className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">
-                      GRATIS
-                    </span>
-                  ) : !deliveryConfig.activo ? (
-                    <span className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">
-                      POR CONFIRMAR
-                    </span>
-                  ) : !deliveryCoords || !deliveryQuote ? (
-                    <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider">
-                      {deliveryConfig.requerir_ubicacion_mapa
-                        ? 'REQUIERE UBICACIÓN'
-                        : 'POR CONFIRMAR'}
-                    </span>
-                  ) : deliveryQuote.modalidad === 'LOCAL' ? (
-                    <span className="font-mono-ui tabular-nums text-sm text-emerald-400 font-semibold">
-                      S/ {(deliveryQuote.costoEnvio ?? 0).toFixed(2)}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider text-right">
-                      VÍA INDRIVE (Por confirmar)
-                    </span>
-                  )}
-                </div>
+                {orderMode === 'DELIVERY' && (
+                  <div className="flex items-center justify-between text-xs text-[#A8A29E]">
+                    <span>Costo de Envío</span>
+                    {!deliveryConfig.activo ? (
+                      <span className="text-xs text-emerald-400 font-semibold uppercase tracking-wider">
+                        POR CONFIRMAR
+                      </span>
+                    ) : !deliveryCoords || !deliveryQuote ? (
+                      <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider">
+                        {deliveryConfig.requerir_ubicacion_mapa
+                          ? 'REQUIERE UBICACIÓN'
+                          : 'POR CONFIRMAR'}
+                      </span>
+                    ) : deliveryQuote.modalidad === 'LOCAL' ? (
+                      <span className="font-mono-ui tabular-nums text-sm text-emerald-400 font-semibold">
+                        S/ {(deliveryQuote.costoEnvio ?? 0).toFixed(2)}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider text-right">
+                        VÍA INDRIVE (Por confirmar)
+                      </span>
+                    )}
+                  </div>
+                )}
                 <div className="border-t border-dashed border-white/15 pt-3 mt-1 flex items-end justify-between">
                   <span className="text-xs uppercase tracking-wider text-[#A8A29E] font-semibold">
                     Total Estimado
