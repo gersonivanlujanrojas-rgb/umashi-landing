@@ -1248,7 +1248,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
       <main
         id="contenido-principal"
-        className={`flex-1 w-full flex flex-col ${totalCartItems > 0 ? 'pb-24 md:pb-0' : ''}`}
+        className={`relative flex-1 w-full flex flex-col ${totalCartItems > 0 ? 'pb-24 md:pb-0' : ''}`}
       >
         {/* 1. Banner Festivo Superior */}
         <FestiveAnnouncementBanner

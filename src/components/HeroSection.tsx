@@ -31,11 +31,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   );
 
   return (
-    <section
-      className={`nikkei-hero-parallax-wrap relative w-full ${
-        hasTopBanner ? 'min-h-[76svh]' : 'min-h-[82svh] sm:min-h-[88svh]'
-      } flex items-end bg-[#0D0D0D] overflow-clip`}
-    >
+    <section className="nikkei-hero-parallax-wrap relative w-full min-h-[82svh] sm:min-h-[88svh] flex items-end bg-[#0D0D0D] overflow-clip">
       {/* Fotografía cinematográfica a sangre con parallax nativo al scroll */}
       <div aria-hidden="true" className="absolute inset-0 nikkei-hero-parallax-layer">
         <img
@@ -58,7 +54,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       />
 
       {/* Contenido anclado abajo a la izquierda */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-28 pb-12 sm:pb-16 lg:pb-20">
+      <div
+        className={`relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 ${
+          hasTopBanner ? 'pt-36 sm:pt-36' : 'pt-28'
+        } pb-12 sm:pb-16 lg:pb-20`}
+      >
         {/* Línea editorial minimalista de estado y ubicación */}
         <div
           className="flex items-center gap-2.5 flex-wrap text-xs sm:text-sm text-[#E8E3DA] mb-4 nikkei-hero-left"
