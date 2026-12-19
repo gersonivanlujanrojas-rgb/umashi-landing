@@ -89,13 +89,13 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
 
               <div className="relative z-10">
                 <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#E51B1B]">
-                  BARRA NIKKEI
+                  MAKIS &amp; BARCOS
                 </span>
                 <h2 className="font-display heading-4 sm:heading-3 text-white mt-2">
-                  Makis al momento
+                  Rollos frescos, preparados al instante
                 </h2>
                 <p className="body-4 text-[#C8C2B8] mt-2.5 leading-relaxed">
-                  Tablas de 10 cortes, combimakis y barcos hasta 100 piezas hechos al confirmar tu pedido.
+                  Tablas de 10 cortes, combimakis y barcos de hasta 120 cortes.
                 </p>
 
                 <div className="flex flex-wrap gap-2 mt-5">
