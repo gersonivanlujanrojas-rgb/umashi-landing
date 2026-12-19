@@ -82,6 +82,7 @@ export interface ImperdiblesSectionProps {
   onProductAction: (prod: Producto) => void;
   onShareProduct: (prod: Producto) => void;
   onExploreCategory?: (catId: string) => void;
+  saboresMakis?: string[];
   saboresAlitas?: string[];
 }
 
@@ -110,10 +111,13 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
   onProductAction,
   onShareProduct,
   onExploreCategory,
+  saboresMakis,
   saboresAlitas,
 }) => {
   if (productosDestacados.length === 0) return null;
 
+  const makisList =
+    saboresMakis && saboresMakis.length > 0 ? saboresMakis : MAKI_ESPECIALES_CHIPS;
   const saboresList =
     saboresAlitas && saboresAlitas.length > 0 ? saboresAlitas : FALLBACK_ALITAS_SABORES;
 
@@ -142,8 +146,8 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
                 </p>
 
                 <FlavorMarquee
-                  items={MAKI_ESPECIALES_CHIPS}
-                  durationSec={30}
+                  items={makisList}
+                  durationSec={Math.max(28, Math.round(makisList.length * 2.2))}
                   ariaLabel="Sabores de makis destacados"
                   chipClassName="px-3 py-1 rounded-full border border-white/15 bg-white/[0.07] text-[#F4EFE6] text-xs font-medium"
                 />
@@ -184,7 +188,7 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
 
                 <FlavorMarquee
                   items={saboresList}
-                  durationSec={28}
+                  durationSec={Math.max(24, Math.round(saboresList.length * 2.4))}
                   ariaLabel="Salsas de alitas disponibles"
                   chipClassName="px-3 py-1 rounded-full border border-white/25 bg-black/20 text-white text-xs font-medium"
                 />

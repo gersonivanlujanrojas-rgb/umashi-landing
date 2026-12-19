@@ -455,6 +455,23 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     return list;
   }, [productos]);
 
+  const saboresMakisNombres = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const p of productos) {
+      if (!p.activo || (p.categoria || '').trim().toUpperCase() !== 'MAKIS') continue;
+      const clean = p.nombre.replace(/^Maki\s+/i, '').trim();
+      if (!clean) continue;
+      const normalized = (clean.charAt(0).toUpperCase() + clean.slice(1)).replace(/\broll\b/g, 'Roll');
+      const key = normalized.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        list.push(normalized);
+      }
+    }
+    return list;
+  }, [productos]);
+
   const productosCarta = useMemo(() => {
     return productos.filter(
       (p) =>
@@ -1257,6 +1274,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           onProductAction={handleProductAction}
           onShareProduct={handleShareProduct}
           onExploreCategory={handleJumpToCategory}
+          saboresMakis={saboresMakisNombres}
           saboresAlitas={saboresAlitasNombres}
         />
 
