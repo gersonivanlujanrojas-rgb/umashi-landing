@@ -17,6 +17,7 @@ import {
   ClockCounterClockwise,
   SquaresFour,
   ListBullets,
+  CaretDown,
 } from '@phosphor-icons/react';
 import type { Producto } from '../types/landing';
 import type { LastConfirmedOrder } from './cartaTypes';
@@ -59,6 +60,12 @@ function cleanDescriptionCopy(text: string): string {
   return text.replace(/\s+[—–-]+\s+/g, ', ').trim();
 }
 
+function formatAlitaPersonalLabel(nombre: string): string {
+  const clean = nombre.replace(/^Alitas\s+/i, '').trim();
+  if (!clean) return nombre;
+  return clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
 export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
   searchQuery,
   onSearchChange,
@@ -91,6 +98,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
   });
   const [justAddedId, setJustAddedId] = useState<number | null>(null);
   const justAddedTimerRef = useRef<number | null>(null);
+  const [isPersonalAlitasOpen, setIsPersonalAlitasOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -137,11 +145,83 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
 
   const isSearching = Boolean(searchQuery.trim());
 
+  useEffect(() => {
+    if (activeCategory !== 'ALITAS') {
+      setIsPersonalAlitasOpen(false);
+    }
+  }, [activeCategory]);
+
+  const { alitasPersonales, alitasCompartir } = useMemo(() => {
+    if (isSearching || activeCategory !== 'ALITAS') {
+      return { alitasPersonales: [] as Producto[], alitasCompartir: [] as Producto[] };
+    }
+    const personales: Producto[] = [];
+    const compartir: Producto[] = [];
+    for (const p of productosFiltrados) {
+      if (getChoiceGroups(p).length === 0) {
+        personales.push(p);
+      } else {
+        compartir.push(p);
+      }
+    }
+    personales.sort((a, b) => {
+      const aBbq = /^alitas\s+bbq$/i.test(a.nombre.trim());
+      const bBbq = /^alitas\s+bbq$/i.test(b.nombre.trim());
+      if (aBbq !== bBbq) return aBbq ? -1 : 1;
+      return a.nombre.localeCompare(b.nombre, 'es');
+    });
+    compartir.sort((a, b) => Number(a.precio) - Number(b.precio));
+    return { alitasPersonales: personales, alitasCompartir: compartir };
+  }, [isSearching, activeCategory, productosFiltrados]);
+
+  const isAlitasGroupedView =
+    !isSearching &&
+    activeCategory === 'ALITAS' &&
+    alitasPersonales.length > 1 &&
+    alitasCompartir.length > 0;
+
+  useEffect(() => {
+    if (!highlightedProductId || !isAlitasGroupedView) return;
+    if (alitasPersonales.some((p) => Number(p.id) === highlightedProductId)) {
+      setIsPersonalAlitasOpen(true);
+    }
+  }, [highlightedProductId, isAlitasGroupedView, alitasPersonales]);
+
+  const totalPersonalAlitasQty = useMemo(
+    () =>
+      alitasPersonales.reduce(
+        (acc, p) => acc + (cantidadesPorProducto.get(Number(p.id)) || 0),
+        0
+      ),
+    [alitasPersonales, cantidadesPorProducto]
+  );
+
+  const personalPriceLabel = useMemo(() => {
+    if (alitasPersonales.length === 0) return '';
+    const prices = alitasPersonales.map((p) => Number(p.precio));
+    const minPrice = Math.min(...prices);
+    const maxPrice = Math.max(...prices);
+    return minPrice === maxPrice
+      ? `S/ ${minPrice.toFixed(2)}`
+      : `Desde S/ ${minPrice.toFixed(2)}`;
+  }, [alitasPersonales]);
+
+  const personalHeaderImg = useMemo(() => {
+    for (const p of alitasPersonales) {
+      const src = getProductoImagen(p);
+      if (!isDefaultProductImage(src)) {
+        return { src, isDefault: false };
+      }
+    }
+    return { src: UMASHI_IMAGES.productoDefault, isDefault: true };
+  }, [alitasPersonales]);
+
   const activeLabel =
     filterPills.find((p) => p.id === activeCategory)?.label || 'Nuestra carta';
+  const productosParaMostrar = isAlitasGroupedView ? alitasCompartir : productosFiltrados;
   const productosVisibles = useMemo(
-    () => productosFiltrados.slice(0, visibleCount),
-    [productosFiltrados, visibleCount]
+    () => productosParaMostrar.slice(0, visibleCount),
+    [productosParaMostrar, visibleCount]
   );
 
   return (
@@ -237,6 +317,8 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
             <p className="caption-2 text-[#524E47] font-mono-ui">
               {isSearching
                 ? `Resultados en toda la carta · ${productosFiltrados.length} platos`
+                : isAlitasGroupedView
+                ? `Alitas · ${alitasPersonales.length} sabores personales + ${alitasCompartir.length} presentaciones para compartir`
                 : `${activeLabel} · Mostrando ${productosVisibles.length} de ${productosFiltrados.length} platos`}
             </p>
 
@@ -296,7 +378,205 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 Ver toda la carta
               </button>
             </div>
-          ) : viewMode === 'list' ? (
+          ) : (
+            <>
+              {isAlitasGroupedView && (
+                <>
+                  {/* Grupo desplegable de Alitas Personales (1 sabor) */}
+                  <div
+                    className={`mb-7 rounded-xl bg-[#FAF7F2] border overflow-hidden shadow-[0_8px_24px_rgba(17,17,17,0.05)] transition-colors ${
+                      totalPersonalAlitasQty > 0
+                        ? 'border-[#E51B1B] ring-1 ring-[#E51B1B]/20'
+                        : 'border-black/12'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isPersonalAlitasOpen}
+                      aria-controls="alitas-personales-panel"
+                      onClick={() => setIsPersonalAlitasOpen((prev) => !prev)}
+                      className="w-full p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left cursor-pointer hover:bg-black/[0.02] transition-colors"
+                    >
+                      <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
+                        <div
+                          className={`relative w-16 h-16 sm:w-24 sm:h-[72px] rounded-lg overflow-hidden shrink-0 ${
+                            personalHeaderImg.isDefault ? 'bg-[#E51B1B]' : 'bg-[#111111]'
+                          }`}
+                        >
+                          <img
+                            src={personalHeaderImg.src}
+                            alt="Alitas Personales"
+                            className={`w-full h-full ${
+                              personalHeaderImg.isDefault ? 'object-contain' : 'object-cover'
+                            }`}
+                            loading="lazy"
+                          />
+                          {totalPersonalAlitasQty > 0 && (
+                            <span
+                              key={totalPersonalAlitasQty}
+                              className="nikkei-qty-pop absolute top-1 left-1 px-1.5 py-0.5 text-[11px] leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold"
+                            >
+                              {totalPersonalAlitasQty}×
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="min-w-0">
+                          <span className="font-mono-ui text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E51B1B] block">
+                            1 SABOR · PORCIÓN PERSONAL
+                          </span>
+                          <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                            <h3 className="font-display text-lg sm:text-xl font-bold text-[#111111]">
+                              Alitas Personales
+                            </h3>
+                            {totalPersonalAlitasQty > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-[#E51B1B] text-white text-[11px] font-mono-ui font-semibold">
+                                {totalPersonalAlitasQty} en tu pedido
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs sm:text-sm text-[#524E47] mt-0.5 line-clamp-2">
+                            {alitasPersonales.length} sabores disponibles: BBQ, Acevichadas, Mango Habanero, Maracuyá y más.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0 border-t sm:border-t-0 border-black/10 pt-3 sm:pt-0">
+                        <span className="font-mono-ui text-lg sm:text-xl font-bold text-[#111111] whitespace-nowrap">
+                          {personalPriceLabel}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111111] text-white text-xs font-semibold whitespace-nowrap">
+                          <span>
+                            {isPersonalAlitasOpen
+                              ? 'Ocultar sabores'
+                              : `Ver ${alitasPersonales.length} sabores`}
+                          </span>
+                          <CaretDown
+                            size={14}
+                            weight="bold"
+                            className={`transition-transform duration-300 ${
+                              isPersonalAlitasOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </span>
+                      </div>
+                    </button>
+
+                    <div
+                      id="alitas-personales-panel"
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isPersonalAlitasOpen
+                          ? 'grid-rows-[1fr] opacity-100'
+                          : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="p-4 pt-3 bg-[#F2ECE0]/70 border-t border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                          {alitasPersonales.map((alita) => {
+                            const pid = Number(alita.id);
+                            const qty = cantidadesPorProducto.get(pid) || 0;
+                            const isJustAdded = justAddedId === pid && qty > 0;
+                            const isHighlighted = highlightedProductId === pid;
+
+                            return (
+                              <div
+                                key={alita.id}
+                                data-product-id={alita.id}
+                                className={`rounded-lg bg-[#FAF7F2] border px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors ${
+                                  isHighlighted
+                                    ? 'border-[#111111] ring-2 ring-[#E51B1B]'
+                                    : qty > 0
+                                    ? 'border-[#E51B1B] ring-1 ring-[#E51B1B]/15'
+                                    : 'border-black/10 hover:border-black/25'
+                                }`}
+                              >
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[#111111] truncate">
+                                    {formatAlitaPersonalLabel(alita.nombre)}
+                                  </p>
+                                  <span className="font-mono-ui text-xs text-[#524E47]">
+                                    S/ {Number(alita.precio).toFixed(2)}
+                                  </span>
+                                </div>
+
+                                <div className="shrink-0">
+                                  {qty > 0 && !isJustAdded ? (
+                                    <div className="flex items-center bg-[#111111] border border-[#111111] rounded-lg p-0.5">
+                                      <button
+                                        type="button"
+                                        tabIndex={isPersonalAlitasOpen ? undefined : -1}
+                                        onClick={() => onAdjustDirectProductQty(alita, -1)}
+                                        aria-label={`Disminuir ${alita.nombre}`}
+                                        className="w-7 h-7 rounded-md flex items-center justify-center bg-[#272727] text-white hover:bg-[#3A3A3A] active:scale-[0.96] transition-colors cursor-pointer"
+                                      >
+                                        <Minus size={12} weight="bold" />
+                                      </button>
+                                      <span className="w-6 text-center font-mono-ui text-xs text-[#F4EFE6] font-semibold">
+                                        {qty}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        tabIndex={isPersonalAlitasOpen ? undefined : -1}
+                                        onClick={(e) => {
+                                          launchCartFlyDot(e.currentTarget);
+                                          onAdjustDirectProductQty(alita, 1);
+                                        }}
+                                        aria-label={`Aumentar ${alita.nombre}`}
+                                        className="w-7 h-7 rounded-md flex items-center justify-center bg-[#E51B1B] hover:bg-[#C41414] text-white active:scale-[0.96] transition-colors cursor-pointer"
+                                      >
+                                        <Plus size={12} weight="bold" />
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      tabIndex={isPersonalAlitasOpen ? undefined : -1}
+                                      onClick={(e) => {
+                                        launchCartFlyDot(e.currentTarget);
+                                        triggerJustAdded(pid);
+                                        onProductAction(alita);
+                                      }}
+                                      className={`px-3 py-1.5 rounded-lg text-white text-xs font-semibold inline-flex items-center gap-1 active:scale-[0.96] transition-all duration-200 cursor-pointer ${
+                                        isJustAdded
+                                          ? 'bg-emerald-700 hover:bg-emerald-800'
+                                          : 'bg-[#E51B1B] hover:bg-[#C41414]'
+                                      }`}
+                                    >
+                                      {isJustAdded ? (
+                                        <>
+                                          <Check size={12} weight="bold" />
+                                          <span>Listo</span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Plus size={12} weight="bold" />
+                                          <span>Agregar</span>
+                                        </>
+                                      )}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Subtítulo de presentaciones multi-sabor */}
+                  <div className="mb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                    <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#E51B1B]">
+                      PARA COMPARTIR · VARIOS SABORES
+                    </span>
+                    <span className="text-xs sm:text-sm text-[#524E47]">
+                      Combina de 2 hasta 6 sabores en una sola orden
+                    </span>
+                  </div>
+                </>
+              )}
+
+              {viewMode === 'list' ? (
             <>
               <div className="bg-[#FAF7F2] border border-black/12 rounded-xl divide-y divide-black/10 overflow-hidden">
                 {productosVisibles.map((producto, idx) => {
@@ -434,17 +714,17 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 })}
               </div>
 
-              {productosFiltrados.length > visibleCount ? (
+              {productosParaMostrar.length > visibleCount ? (
                 <div className="mt-10 flex justify-center">
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
                     className="rounded-lg bg-transparent hover:bg-[#111111] border border-black/25 hover:border-[#111111] px-6 py-3 button-sm text-[#111111] hover:text-white active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
                   >
-                    Ver más platos ({productosFiltrados.length - visibleCount} restantes)
+                    Ver más platos ({productosParaMostrar.length - visibleCount} restantes)
                   </button>
                 </div>
-              ) : productosFiltrados.length > INITIAL_VISIBLE_COUNT ? (
+              ) : productosParaMostrar.length > INITIAL_VISIBLE_COUNT ? (
                 <div className="mt-10 flex justify-center">
                   <button
                     type="button"
@@ -731,17 +1011,17 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 })}
               </div>
 
-              {productosFiltrados.length > visibleCount ? (
+              {productosParaMostrar.length > visibleCount ? (
                 <div className="mt-10 flex justify-center">
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + LOAD_MORE_STEP)}
                     className="rounded-lg bg-transparent hover:bg-[#111111] border border-black/25 hover:border-[#111111] px-6 py-3 button-sm text-[#111111] hover:text-white active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
                   >
-                    Ver más platos ({productosFiltrados.length - visibleCount} restantes)
+                    Ver más platos ({productosParaMostrar.length - visibleCount} restantes)
                   </button>
                 </div>
-              ) : productosFiltrados.length > INITIAL_VISIBLE_COUNT ? (
+              ) : productosParaMostrar.length > INITIAL_VISIBLE_COUNT ? (
                 <div className="mt-10 flex justify-center">
                   <button
                     type="button"
@@ -752,6 +1032,8 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                   </button>
                 </div>
               ) : null}
+            </>
+          )}
             </>
           )}
         </div>
