@@ -15,6 +15,11 @@
       name="description"
       content="Makis y alitas en Salaverry. Disfruta en nuestro salón, recoge en local o pide por delivery makis acevichados, alitas, pokes y barcos preparados al momento por WhatsApp."
     />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://umashimakibar.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_PE" />
     <meta property="og:site_name" content="Umashi Makibar" />
@@ -24,7 +29,7 @@
       content="Arma tu pedido de makis y alitas en segundos para salón, recojo en local o delivery y envíalo por WhatsApp. Aceptamos Yape, tarjeta y efectivo."
     />
     <meta property="og:image" content="https://umashimakibar.com/images/hero-nikkei.jpg" />
-    <meta property="og:url" content="https://umashimakibar.com/carta" />
+    <meta property="og:url" content="https://umashimakibar.com/" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Umashi Makibar | Makis y Alitas en Salaverry" />
     <meta
@@ -47,9 +52,15 @@
             "@type": "Restaurant",
             "@id": "https://umashimakibar.com/#restaurant",
             "name": "Umashi Makibar",
-            "url": "https://umashimakibar.com",
+            "alternateName": ["Umashi", "UMĀSHI", "Umashi Salaverry"],
+            "url": "https://umashimakibar.com/",
+            "image": "https://umashimakibar.com/images/hero-nikkei.jpg",
+            "logo": "https://umashimakibar.com/umashi-logo-oficial.png",
             "servesCuisine": ["Makis", "Alitas", "Sushi", "Peruvian"],
             "priceRange": "S/ 15 - S/ 100",
+            "paymentAccepted": "Yape, Tarjeta de débito, Tarjeta de crédito, Efectivo",
+            "currenciesAccepted": "PEN",
+            "acceptsReservations": true,
             "telephone": "+51917001876",
             "openingHours": "Mo-Su 19:00-23:00",
             "address": {
@@ -154,8 +165,38 @@
       }
     </script>
   </head>
-  <body>
-    <div id="root"></div>
+  <body style="background:#0D0D0D;color:#F4EFE6;margin:0">
+    <div id="root">
+      <div style="min-height:100vh;background:#0D0D0D;color:#F4EFE6;font-family:'DM Sans',system-ui,sans-serif;padding:2rem 1.25rem;max-width:56rem;margin:0 auto;line-height:1.6">
+        <header>
+          <p><strong>UMĀSHI MAKI BAR</strong> · Salaverry, La Libertad, Perú</p>
+          <h1>Los mejores Makis y Alitas en Salaverry</h1>
+          <p>Arma tu pedido en segundos para consumo en salón, recojo en local o delivery con mapa GPS y envíalo directo por WhatsApp. Atendemos todos los días de 7:00 PM a 11:00 PM en Calle Gamarra 358, Salaverry.</p>
+          <p>
+            <a href="https://wa.me/51917001876" style="color:#E51B1B">Pedir por WhatsApp (+51 917 001 876)</a> ·
+            <a href="https://maps.app.goo.gl/aNkhpq57Tc1vkRUy5" style="color:#F4EFE6">Cómo llegar en Google Maps</a>
+          </p>
+        </header>
+        <main>
+          <section>
+            <h2>Especialidades de la casa</h2>
+            <ul>
+              <li><strong>Makis y Barcos:</strong> 20 sabores preparados al instante en tablas de 10 cortes (S/ 19.90 a S/ 24.90), combimakis (S/ 23.90 a S/ 26.90) y barcos de 32 hasta 120 cortes (S/ 69.90 a S/ 237.90).</li>
+              <li><strong>Alitas en salsas de la casa:</strong> 11 sabores (Fritas, Acevichado, Acevichado Picante, Al Ajo, Al Olivo, BBQ, BBQ Picante, Chimichurri, Mango Habanero, Maracuyá y Tocino). Porciones personales (S/ 16.90), Mix, Familiar, Mega, Suprema, XL y barcos de 20 hasta 110 alitas (S/ 47.90 a S/ 219.90).</li>
+              <li><strong>Combos:</strong> Combo Antojo (S/ 49.90: 10 cortes de makis + 8 alitas + papas + 1L maracuyá) y Combo Umashi (S/ 99.90: 30 cortes de makis + 8 alitas + papas + 2L maracuyá).</li>
+              <li><strong>Pokes, extras y bebidas:</strong> Pokes (S/ 21.90), Hand Rolls, Tequeños, Umai Club, limonada y maracuyá natural o frozen, gaseosas, cervezas y coctelería.</li>
+            </ul>
+          </section>
+          <section>
+            <h2>Modalidades y medios de pago</h2>
+            <p>Atendemos en salón (Calle Gamarra 358, Salaverry), recojo en local sin colas y delivery en Salaverry con tarifa exacta por GPS (o vía InDrive fuera de cobertura). Tiempo estimado de 25 a 35 minutos. Aceptamos Yape, tarjeta de débito o crédito y efectivo.</p>
+          </section>
+        </main>
+        <footer>
+          <p>Umashi Makibar · Calle Gamarra 358, Salaverry, La Libertad, Perú · WhatsApp +51 917 001 876 · Todos los días de 7:00 PM a 11:00 PM.</p>
+        </footer>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
