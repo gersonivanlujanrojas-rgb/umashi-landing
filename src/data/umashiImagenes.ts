@@ -76,6 +76,14 @@ export const OFFICIAL_PRODUCT_PHOTOS: Record<string, string> = {
   '1l maracuya': '/images/productos/maracuya-1l.webp',
   '500ml maracuya': '/images/productos/maracuya-500ml.webp',
   '1l maracuya frozen': '/images/productos/maracuya-1l-frozen.webp',
+  'umai roll': '/images/productos/umai-roll.webp',
+  'maki acevichado palteado': '/images/productos/maki-acevichado-palteado.webp',
+  'republic roll': '/images/productos/republic-roll.webp',
+  'maki furay': '/images/productos/maki-furay.webp',
+  'alitas bbq': '/images/productos/alitas-bbq.webp',
+  'sabor bbq': '/images/productos/alitas-bbq.webp',
+  'combo umashi': '/images/productos/combo-umashi.webp',
+  'combo antojo': '/images/productos/combo-antojo.webp',
 };
 
 export function getOfficialProductPhoto(nombre?: string | null): string | null {
