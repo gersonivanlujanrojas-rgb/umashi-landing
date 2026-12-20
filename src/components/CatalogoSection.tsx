@@ -682,7 +682,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
             </>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 w-full min-w-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5 sm:gap-y-8 w-full min-w-0">
                 {productosVisibles.map((producto, idx) => {
                   const pid = Number(producto.id);
                   const choiceGroups = getChoiceGroups(producto);
@@ -711,7 +711,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                       key={`${activeCategory}-${isSearching ? 'search' : 'cat'}-${producto.id}`}
                       data-product-id={producto.id}
                       style={{ '--card-delay': `${Math.min(idx * 45, 270)}ms` } as React.CSSProperties}
-                      className={`nikkei-card-cascade w-full min-w-0 overflow-hidden rounded-xl bg-[#FAF7F2] border flex flex-col justify-between p-4 sm:p-0 transition-[transform,translate,opacity,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/30 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] ${
+                      className={`nikkei-card-cascade w-full min-w-0 overflow-hidden rounded-xl bg-[#FAF7F2] border flex flex-col justify-between p-0 transition-[transform,translate,opacity,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/30 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] ${
                         isHighlighted
                           ? 'border-[#111111] ring-2 ring-[#E51B1B]'
                           : qtyEnCarrito > 0
@@ -719,12 +719,12 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                           : 'border-black/12'
                       }`}
                     >
-                      {/* Móvil (< sm): Fila superior (miniatura + título/descripción) / Tablet y Desktop (sm+): Foto a sangre arriba */}
-                      <div className="flex sm:flex-col gap-3 sm:gap-0 items-start sm:items-stretch sm:flex-1">
+                      {/* Foto a sangre arriba + título y descripción */}
+                      <div className="flex flex-col flex-1">
                         {/* Foto del plato */}
                         <div
                           onClick={() => onProductAction(producto)}
-                          className={`w-20 h-20 rounded-lg sm:rounded-none sm:w-full sm:h-auto sm:aspect-[4/3] shrink-0 overflow-hidden relative cursor-pointer group ${
+                          className={`w-full aspect-[4/3] shrink-0 overflow-hidden relative cursor-pointer group ${
                             isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#111111]'
                           }`}
                         >
@@ -748,14 +748,14 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                           </div>
 
                           {badgeCorner && (
-                            <span className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 px-1.5 py-0.5 sm:px-2 text-[10px] leading-none sm:text-xs rounded-md bg-[#0D0D0D]/90 text-[#F4EFE6] font-mono-ui">
+                            <span className="absolute bottom-2 right-2 px-2 py-0.5 text-xs leading-none rounded-md bg-[#0D0D0D]/90 text-[#F4EFE6] font-mono-ui">
                               {badgeCorner}
                             </span>
                           )}
                           {qtyEnCarrito > 0 && (
                             <span
                               key={qtyEnCarrito}
-                              className="nikkei-qty-pop absolute top-1 left-1 sm:top-2 sm:left-2 px-1.5 py-0.5 sm:px-2 text-[10px] leading-none sm:text-xs rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold"
+                              className="nikkei-qty-pop absolute top-2 left-2 px-2 py-0.5 text-xs leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold"
                             >
                               {qtyEnCarrito}×
                             </span>
@@ -763,7 +763,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         </div>
 
                         {/* Título y descripción */}
-                        <div className="flex flex-col flex-1 min-w-0 sm:p-4 sm:pb-2">
+                        <div className="flex flex-col flex-1 min-w-0 p-4 pb-2">
                           <div className="flex items-start justify-between gap-1.5">
                             <h3 className="title-4 sm:title-3 font-semibold text-[#111111] line-clamp-2 break-words">
                               {producto.nombre}
@@ -775,7 +775,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                                 onShareProduct(producto);
                               }}
                               aria-label={`Compartir ${producto.nombre}`}
-                              className="hidden sm:inline-flex text-[#524E47] hover:text-[#111111] p-1.5 -mr-1 rounded-lg hover:bg-black/5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer shrink-0"
+                              className="inline-flex text-[#524E47] hover:text-[#111111] p-1.5 -mr-1 rounded-lg hover:bg-black/5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer shrink-0"
                             >
                               <ShareNetwork size={16} weight="bold" />
                             </button>
@@ -789,85 +789,81 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         </div>
                       </div>
 
-                      {/* Fila inferior solo móvil (< sm): Precio + Compartir + Acción */}
-                      <div className="sm:hidden mt-3 pt-2.5 border-t border-black/10 flex items-center justify-between gap-2">
-                        <span className="font-mono-ui title-4 font-semibold text-[#111111]">
-                          S/ {Number(producto.precio).toFixed(2)}
-                        </span>
+                      {/* Fila inferior solo móvil (< sm): Precio + Acción */}
+                      <div className="sm:hidden px-4 pb-4 pt-2 mt-1">
+                        <div className="border-t border-black/10 pt-3 flex items-center justify-between gap-3">
+                          <span className="font-mono-ui text-lg font-bold text-[#111111]">
+                            S/ {Number(producto.precio).toFixed(2)}
+                          </span>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onShareProduct(producto);
-                            }}
-                            aria-label={`Compartir ${producto.nombre}`}
-                            className="text-[#524E47] hover:text-[#111111] p-1.5 rounded-lg bg-black/[0.04] hover:bg-black/[0.08] border border-black/12 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer shrink-0"
-                          >
-                            <ShareNetwork size={15} weight="bold" />
-                          </button>
-
-                          {requierePersonalizar ? (
-                            <button
-                              type="button"
-                              onClick={() => onProductAction(producto)}
-                              className="px-3 py-1.5 rounded-lg bg-[#E51B1B] hover:bg-[#C41414] text-white button-xsm flex items-center gap-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(229,27,27,0.28)] active:scale-[0.96] cursor-pointer"
-                            >
-                              <span>{producto.nombre.toLowerCase().includes('barco') ? 'Armar' : 'Elegir'}</span>
-                            </button>
-                          ) : qtyEnCarrito > 0 && !isJustAdded ? (
-                            <div className="flex items-center bg-[#111111] border border-[#111111] rounded-lg p-0.5">
+                          <div className="flex items-center shrink-0">
+                            {requierePersonalizar ? (
                               <button
                                 type="button"
-                                onClick={() => onAdjustDirectProductQty(producto, -1)}
-                                aria-label={`Disminuir ${producto.nombre}`}
-                                className="w-7 h-7 rounded-md flex items-center justify-center bg-[#272727] text-white hover:bg-[#3A3A3A] active:scale-[0.96] transition-colors duration-300 cursor-pointer"
+                                onClick={() => onProductAction(producto)}
+                                className="px-4 py-2 rounded-lg bg-[#E51B1B] hover:bg-[#C41414] text-white text-sm font-semibold flex items-center gap-1.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(229,27,27,0.28)] active:scale-[0.96] cursor-pointer"
                               >
-                                <Minus size={12} weight="bold" />
+                                <span>
+                                  {producto.nombre.toLowerCase().includes('barco')
+                                    ? 'Armar barco'
+                                    : tieneEleccion
+                                    ? 'Elegir sabores'
+                                    : 'Elegir'}
+                                </span>
                               </button>
-                              <span className="w-6 text-center font-mono-ui caption-3 text-[#F4EFE6] font-semibold">
-                                {qtyEnCarrito}
-                              </span>
+                            ) : qtyEnCarrito > 0 && !isJustAdded ? (
+                              <div className="flex items-center bg-[#111111] border border-[#111111] rounded-lg p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onAdjustDirectProductQty(producto, -1)}
+                                  aria-label={`Disminuir ${producto.nombre}`}
+                                  className="w-8 h-8 rounded-md flex items-center justify-center bg-[#272727] text-white hover:bg-[#3A3A3A] active:scale-[0.96] transition-colors duration-300 cursor-pointer"
+                                >
+                                  <Minus size={14} weight="bold" />
+                                </button>
+                                <span className="w-7 text-center font-mono-ui text-sm text-[#F4EFE6] font-semibold">
+                                  {qtyEnCarrito}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    launchCartFlyDot(e.currentTarget);
+                                    onAdjustDirectProductQty(producto, 1);
+                                  }}
+                                  aria-label={`Aumentar ${producto.nombre}`}
+                                  className="w-8 h-8 rounded-md flex items-center justify-center bg-[#E51B1B] hover:bg-[#C41414] text-white active:scale-[0.96] transition-colors duration-300 cursor-pointer"
+                                >
+                                  <Plus size={14} weight="bold" />
+                                </button>
+                              </div>
+                            ) : (
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   launchCartFlyDot(e.currentTarget);
-                                  onAdjustDirectProductQty(producto, 1);
+                                  triggerJustAdded(pid);
+                                  onProductAction(producto);
                                 }}
-                                aria-label={`Aumentar ${producto.nombre}`}
-                                className="w-7 h-7 rounded-md flex items-center justify-center bg-[#E51B1B] hover:bg-[#C41414] text-white active:scale-[0.96] transition-colors duration-300 cursor-pointer"
+                                className={`px-4 py-2 rounded-lg text-white text-sm font-semibold flex items-center gap-1.5 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(229,27,27,0.28)] active:scale-[0.96] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
+                                  isJustAdded
+                                    ? 'bg-emerald-700 hover:bg-emerald-800'
+                                    : 'bg-[#E51B1B] hover:bg-[#C41414]'
+                                }`}
                               >
-                                <Plus size={12} weight="bold" />
+                                {isJustAdded ? (
+                                  <>
+                                    <Check size={14} weight="bold" />
+                                    <span>Listo</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus size={14} weight="bold" />
+                                    <span>Agregar</span>
+                                  </>
+                                )}
                               </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                launchCartFlyDot(e.currentTarget);
-                                triggerJustAdded(pid);
-                                onProductAction(producto);
-                              }}
-                              className={`px-3 py-1.5 rounded-lg text-white button-xsm flex items-center gap-1 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(229,27,27,0.28)] active:scale-[0.96] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
-                                isJustAdded
-                                  ? 'bg-emerald-700 hover:bg-emerald-800'
-                                  : 'bg-[#E51B1B] hover:bg-[#C41414]'
-                              }`}
-                            >
-                              {isJustAdded ? (
-                                <>
-                                  <Check size={12} weight="bold" />
-                                  <span>Listo</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Plus size={12} weight="bold" />
-                                  <span>Agregar</span>
-                                </>
-                              )}
-                            </button>
-                          )}
+                            )}
+                          </div>
                         </div>
                       </div>
 

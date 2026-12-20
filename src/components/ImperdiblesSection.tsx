@@ -254,7 +254,7 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
                 >
                   <div
                     onClick={() => onProductAction(promo)}
-                    className={`nikkei-photo-curtain rounded-xl overflow-hidden aspect-[16/10] cursor-pointer group ${
+                    className={`nikkei-photo-curtain rounded-xl overflow-hidden aspect-[4/3] cursor-pointer group ${
                       isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#111111]'
                     }`}
                   >
