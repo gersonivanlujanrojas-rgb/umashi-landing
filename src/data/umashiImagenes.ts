@@ -121,7 +121,8 @@ export const DEFAULT_CONFIG_WEB: ConfiguracionWeb = {
   whatsapp_numero: '51917001876',
   direccion_texto: 'Calle Gamarra 358 - Salaverry',
   hero_titulo: 'Los mejores Makis y Alitas en Salaverry',
-  hero_subtitulo: 'Arma tu pedido en segundos, genera tu código rápido y envíalo directo a nuestro WhatsApp sin esperas.',
+  hero_subtitulo:
+    '20 sabores de makis, 11 salsas de alitas y barcos hechos al instante. Pide por WhatsApp para salón, recojo o delivery.',
   hero_imagen_url: UMASHI_IMAGES.hero,
   google_maps_place_url: 'https://maps.app.goo.gl/aNkhpq57Tc1vkRUy5',
   google_maps_embed_url:

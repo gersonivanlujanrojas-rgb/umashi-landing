@@ -24,8 +24,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreCategory,
 }) => {
   const heroTitulo = cleanCopyText(config.hero_titulo || DEFAULT_CONFIG_WEB.hero_titulo);
+  const rawSubtitulo = (config.hero_subtitulo || '').trim();
+  const useDefaultSubtitulo =
+    !rawSubtitulo || /arma tu pedido en segundos|c[oó]digo r[aá]pido/i.test(rawSubtitulo);
   const heroSubtitulo = cleanCopyText(
-    config.hero_subtitulo || DEFAULT_CONFIG_WEB.hero_subtitulo
+    useDefaultSubtitulo ? DEFAULT_CONFIG_WEB.hero_subtitulo : rawSubtitulo
   );
 
   return (

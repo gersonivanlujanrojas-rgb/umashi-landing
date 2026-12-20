@@ -5,7 +5,6 @@ import {
   CalendarBlank,
   CaretLeft,
   CaretRight,
-  MagnifyingGlass,
   MapPin,
   Clock,
   BookOpen,
@@ -30,7 +29,6 @@ export interface PublicHeaderDrawerProps {
   activeCategory: string;
   onSelectCategory: (catId: string) => void;
   onJumpToCategory?: (catId: string) => void;
-  onFocusSearch?: () => void;
   onOpenLegal: (topic: LegalTopicId) => void;
   onOpenReservaModal: () => void;
   activeSection?: string;
@@ -73,7 +71,6 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
   activeCategory,
   onSelectCategory,
   onJumpToCategory,
-  onFocusSearch,
   onOpenLegal,
   onOpenReservaModal,
   activeSection,
@@ -343,18 +340,7 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
 
         {/* Sub-barra horizontal fija de acceso rápido a categorías */}
         <div className="w-full bg-[#111111]/95 backdrop-blur-md border-t border-white/10 border-b border-white/10">
-          <div className="max-w-7xl mx-auto w-full px-3 sm:px-8 h-11 flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => onFocusSearch?.()}
-              aria-label="Buscar en la carta"
-              className="w-8 h-8 rounded-full text-[#C8C2B8] hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer"
-            >
-              <MagnifyingGlass size={17} weight="bold" />
-            </button>
-
-            <span aria-hidden="true" className="h-4 w-px bg-white/12 shrink-0" />
-
+          <div className="max-w-7xl mx-auto w-full px-3 sm:px-8 h-11 flex items-center">
             <div className="relative flex-1 min-w-0 h-full flex items-center">
               {canScrollLeft && (
                 <div className="hidden md:flex items-center absolute left-0 inset-y-0 z-10 pr-4 bg-gradient-to-r from-[#111111] via-[#111111]/90 to-transparent pointer-events-none">
