@@ -82,7 +82,7 @@ export const OFFICIAL_PRODUCT_PHOTOS: Record<string, string> = {
   'maki furay': '/images/productos/maki-furay.webp',
   'alitas bbq': '/images/productos/alitas-bbq.webp',
   'sabor bbq': '/images/productos/alitas-bbq.webp',
-  'combo umashi': '/images/productos/combo-umashi.webp',
+  'combo umashi': '/images/productos/combo-umashi.webp?v=2',
   'combo antojo': '/images/productos/combo-antojo.webp',
 };
 
