@@ -244,7 +244,7 @@ export const FaqAndFinalCtaSection: React.FC<FaqAndFinalCtaSectionProps> = ({
       {/* 2. Preguntas Frecuentes Esenciales + Cierre Editorial sobre el mismo Papel Crema */}
       <section
         id="preguntas-frecuentes"
-        className="nikkei-defer-section scroll-mt-16 border-t border-black/12"
+        className="nikkei-defer-section scroll-mt-[116px] sm:scroll-mt-[128px] border-t border-black/12"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-8 py-16 sm:py-24">
           <RevealBox className="mb-10">

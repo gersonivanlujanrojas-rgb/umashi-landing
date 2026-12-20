@@ -124,7 +124,7 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
   return (
     <section
       id="promociones"
-      className="nikkei-paper-surface w-full scroll-mt-16 text-[#111111] border-b border-black/12"
+      className="nikkei-paper-surface w-full scroll-mt-[116px] sm:scroll-mt-[128px] text-[#111111] border-b border-black/12"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">
         {/* Bloque editorial doble: las 2 especialidades de la casa (Makis y Alitas) */}

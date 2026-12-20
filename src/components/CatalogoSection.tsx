@@ -1,7 +1,6 @@
 import React, {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -53,27 +52,12 @@ export interface CatalogoSectionProps {
   lastOrder?: LastConfirmedOrder | null;
   onRepeatLastOrder?: () => void;
   onDismissLastOrder?: () => void;
+  searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
 function cleanDescriptionCopy(text: string): string {
   return text.replace(/\s+[—–-]+\s+/g, ', ').trim();
 }
-
-type IndicatorRect = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  visible: boolean;
-};
-
-const EMPTY_INDICATOR: IndicatorRect = {
-  x: 0,
-  y: 0,
-  width: 0,
-  height: 0,
-  visible: false,
-};
 
 export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
   searchQuery,
@@ -91,13 +75,8 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
   lastOrder,
   onRepeatLastOrder,
   onDismissLastOrder,
+  searchInputRef,
 }) => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const desktopNavRef = useRef<HTMLDivElement | null>(null);
-  const mobileNavRef = useRef<HTMLDivElement | null>(null);
-  const desktopBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-  const mobileBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const [viewMode, setViewMode] = useState<'cards' | 'list'>(() => {
     try {
@@ -110,8 +89,6 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
     }
     return 'cards';
   });
-  const [desktopIndicator, setDesktopIndicator] = useState<IndicatorRect>(EMPTY_INDICATOR);
-  const [mobileIndicator, setMobileIndicator] = useState<IndicatorRect>(EMPTY_INDICATOR);
   const [justAddedId, setJustAddedId] = useState<number | null>(null);
   const justAddedTimerRef = useRef<number | null>(null);
 
@@ -158,113 +135,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
     }
   }, [highlightedProductId, productosFiltrados]);
 
-  const pillCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const pill of filterPills) {
-      if (pill.id === 'TODOS') {
-        counts.set(pill.id, productosCarta.length);
-      } else {
-        counts.set(
-          pill.id,
-          productosCarta.filter((p) =>
-            pill.matchCategorias.includes((p.categoria || '').toUpperCase())
-          ).length
-        );
-      }
-    }
-    return counts;
-  }, [filterPills, productosCarta]);
-
   const isSearching = Boolean(searchQuery.trim());
-
-  const updateIndicators = useCallback(() => {
-    if (isSearching) {
-      setDesktopIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-      setMobileIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-      return;
-    }
-
-    const dBtn = desktopBtnRefs.current.get(activeCategory);
-    if (dBtn && dBtn.offsetWidth > 0 && dBtn.offsetHeight > 0) {
-      setDesktopIndicator({
-        x: dBtn.offsetLeft,
-        y: dBtn.offsetTop,
-        width: dBtn.offsetWidth,
-        height: dBtn.offsetHeight,
-        visible: true,
-      });
-    } else {
-      setDesktopIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-    }
-
-    const mBtn = mobileBtnRefs.current.get(activeCategory);
-    if (mBtn && mBtn.offsetWidth > 0 && mBtn.offsetHeight > 0) {
-      setMobileIndicator({
-        x: mBtn.offsetLeft,
-        y: mBtn.offsetTop,
-        width: mBtn.offsetWidth,
-        height: mBtn.offsetHeight,
-        visible: true,
-      });
-    } else {
-      setMobileIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
-    }
-  }, [activeCategory, isSearching]);
-
-  useLayoutEffect(() => {
-    let cancelled = false;
-    updateIndicators();
-    if (typeof window === 'undefined') return;
-
-    window.addEventListener('resize', updateIndicators);
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(updateIndicators);
-      if (desktopNavRef.current) observer.observe(desktopNavRef.current);
-      if (mobileNavRef.current) observer.observe(mobileNavRef.current);
-    }
-
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(() => {
-        if (!cancelled) updateIndicators();
-      });
-    }
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener('resize', updateIndicators);
-      observer?.disconnect();
-    };
-  }, [updateIndicators, filterPills]);
-
-  const handleCategoryClick = (catId: string) => {
-    onSelectCategory(catId);
-    if (typeof window !== 'undefined') {
-      const mBtn = mobileBtnRefs.current.get(catId);
-      const mobileNav = mobileNavRef.current;
-      if (mBtn && mobileNav && mBtn.offsetWidth > 0) {
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const targetLeft = Math.max(
-          0,
-          mBtn.offsetLeft - (mobileNav.clientWidth - mBtn.offsetWidth) / 2
-        );
-        mobileNav.scrollTo({
-          left: targetLeft,
-          behavior: reduced ? 'auto' : 'smooth',
-        });
-      }
-      if (sectionRef.current) {
-        const rect = sectionRef.current.getBoundingClientRect();
-        if (rect.top < 80) {
-          const sectionTop = rect.top + window.scrollY;
-          window.scrollTo({
-            top: Math.max(0, sectionTop - 88),
-            behavior: 'smooth',
-          });
-        }
-      }
-    }
-  };
 
   const activeLabel =
     filterPills.find((p) => p.id === activeCategory)?.label || 'Nuestra carta';
@@ -275,9 +146,8 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
 
   return (
     <section
-      ref={sectionRef}
       id="catalogo-carta"
-      className="nikkei-paper-surface w-full scroll-mt-16 text-[#111111]"
+      className="nikkei-paper-surface w-full scroll-mt-[116px] sm:scroll-mt-[128px] text-[#111111]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
         {/* Cabecera tipo carta impresa */}
@@ -300,6 +170,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 className="text-[#524E47] absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <input
+                ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
@@ -360,101 +231,6 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
           </div>
         )}
 
-        {/* Desktop (md+): Wrap limpio visible de un vistazo */}
-        <div ref={desktopNavRef} className="hidden md:flex flex-wrap gap-2 relative mb-7">
-          <div
-            aria-hidden="true"
-            className="absolute top-0 left-0 rounded-full pointer-events-none bg-[#111111] transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            style={{
-              width: `${desktopIndicator.width}px`,
-              height: `${desktopIndicator.height}px`,
-              transform: `translate3d(${desktopIndicator.x}px, ${desktopIndicator.y}px, 0)`,
-              opacity: desktopIndicator.visible ? 1 : 0,
-            }}
-          />
-          {filterPills.map((pill) => {
-            const isSelected = !isSearching && activeCategory === pill.id;
-            const count = pillCounts.get(pill.id) ?? 0;
-            return (
-              <button
-                key={pill.id}
-                ref={(el) => {
-                  if (el) desktopBtnRefs.current.set(pill.id, el);
-                  else desktopBtnRefs.current.delete(pill.id);
-                }}
-                type="button"
-                onClick={() => handleCategoryClick(pill.id)}
-                className={`relative z-10 px-4 py-2 rounded-full button-xsm inline-flex items-center gap-2 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
-                  isSelected
-                    ? desktopIndicator.visible
-                      ? 'bg-transparent text-white border-transparent'
-                      : 'bg-[#111111] text-white border-[#111111]'
-                    : 'bg-black/[0.04] border-black/12 text-[#111111] hover:border-black/35'
-                }`}
-              >
-                <span>{pill.label}</span>
-                <span
-                  className={`font-mono-ui caption-3 ${
-                    isSelected ? 'text-[#F4EFE6]/80' : 'text-[#524E47]'
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Móvil (< md): Barra sticky fija justo debajo del header al recorrer la carta */}
-        <div className="md:hidden sticky top-[68px] sm:top-20 z-20 -mx-4 px-4 py-2.5 mb-5 bg-[#F2ECE0]/95 backdrop-blur-md border-b border-black/10">
-          <div
-            ref={mobileNavRef}
-            className="relative w-full overflow-x-auto hide-scrollbar flex gap-2 snap-x snap-mandatory"
-          >
-            <div
-              aria-hidden="true"
-              className="absolute top-0 left-0 rounded-full pointer-events-none bg-[#111111] transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{
-                width: `${mobileIndicator.width}px`,
-                height: `${mobileIndicator.height}px`,
-                transform: `translate3d(${mobileIndicator.x}px, ${mobileIndicator.y}px, 0)`,
-                opacity: mobileIndicator.visible ? 1 : 0,
-              }}
-            />
-            {filterPills.map((pill) => {
-              const isSelected = !isSearching && activeCategory === pill.id;
-              const count = pillCounts.get(pill.id) ?? 0;
-              return (
-                <button
-                  key={pill.id}
-                  ref={(el) => {
-                    if (el) mobileBtnRefs.current.set(pill.id, el);
-                    else mobileBtnRefs.current.delete(pill.id);
-                  }}
-                  type="button"
-                  onClick={() => handleCategoryClick(pill.id)}
-                  className={`relative z-10 shrink-0 snap-start px-3.5 py-2 rounded-full button-xsm inline-flex items-center gap-1.5 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
-                    isSelected
-                      ? mobileIndicator.visible
-                        ? 'bg-transparent text-white border-transparent'
-                        : 'bg-[#111111] text-white border-[#111111]'
-                      : 'bg-black/[0.04] border-black/12 text-[#111111] hover:border-black/35'
-                  }`}
-                >
-                  <span>{pill.label}</span>
-                  <span
-                    className={`font-mono-ui caption-3 ${
-                      isSelected ? 'text-[#F4EFE6]/80' : 'text-[#524E47]'
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Grid / Lista rápida de Productos con Estabilidad Visual */}
         <div className="w-full min-w-0 min-h-[340px]">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -513,7 +289,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                 type="button"
                 onClick={() => {
                   onSearchChange('');
-                  handleCategoryClick('TODOS');
+                  onSelectCategory('TODOS');
                 }}
                 className="mt-6 px-6 py-2.5 rounded-lg bg-[#E51B1B] hover:bg-[#C41414] text-white button-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
               >

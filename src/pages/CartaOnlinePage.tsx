@@ -325,6 +325,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 250);
 
+  const catalogSearchInputRef = useRef<HTMLInputElement | null>(null);
+
   const handleSelectCategory = useCallback((catId: string) => {
     setActiveCategory(catId);
     setSearchQuery((prev) => (prev ? '' : prev));
@@ -333,6 +335,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const handleJumpToCategory = useCallback(
     (catId: string) => {
       handleSelectCategory(catId);
+      setActiveSection('catalogo-carta');
       if (typeof window !== 'undefined') {
         const target = document.getElementById('catalogo-carta');
         if (target) {
@@ -343,6 +346,20 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     },
     [handleSelectCategory]
   );
+
+  const handleFocusCatalogSearch = useCallback(() => {
+    setActiveSection('catalogo-carta');
+    if (typeof window !== 'undefined') {
+      const target = document.getElementById('catalogo-carta');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (target) {
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+      window.setTimeout(() => {
+        catalogSearchInputRef.current?.focus({ preventScroll: true });
+      }, reduced ? 0 : 280);
+    }
+  }, []);
 
   // ── 4. Navegación y Sección Activa ──
   const [isScrolled, setIsScrolled] = useState(false);
@@ -1241,6 +1258,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         filterPills={filterPills}
         activeCategory={activeCategory}
         onSelectCategory={handleSelectCategory}
+        onJumpToCategory={handleJumpToCategory}
+        onFocusSearch={handleFocusCatalogSearch}
         onOpenLegal={handleOpenLegal}
         onOpenReservaModal={() => setIsReservaModalOpen(true)}
         activeSection={activeSection}
@@ -1294,6 +1313,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           lastOrder={!lastOrderDismissed && cart.length === 0 ? lastOrder : null}
           onRepeatLastOrder={handleRepeatLastOrder}
           onDismissLastOrder={() => setLastOrderDismissed(true)}
+          searchInputRef={catalogSearchInputRef}
         />
 
         {/* 7. Preguntas Frecuentes + CTA Final */}

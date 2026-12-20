@@ -1,8 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ShoppingBag,
   ArrowRight,
   CalendarBlank,
+  CaretLeft,
+  CaretRight,
+  MagnifyingGlass,
   MapPin,
   Clock,
   BookOpen,
@@ -26,6 +29,8 @@ export interface PublicHeaderDrawerProps {
   filterPills: { id: string; label: string; matchCategorias: string[] }[];
   activeCategory: string;
   onSelectCategory: (catId: string) => void;
+  onJumpToCategory?: (catId: string) => void;
+  onFocusSearch?: () => void;
   onOpenLegal: (topic: LegalTopicId) => void;
   onOpenReservaModal: () => void;
   activeSection?: string;
@@ -67,6 +72,8 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
   filterPills,
   activeCategory,
   onSelectCategory,
+  onJumpToCategory,
+  onFocusSearch,
   onOpenLegal,
   onOpenReservaModal,
   activeSection,
@@ -74,6 +81,61 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const prevCartCountRef = useRef<number>(totalCartItems);
   const [isCartPopping, setIsCartPopping] = useState(false);
+
+  const catRailRef = useRef<HTMLElement | null>(null);
+  const catBtnRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateCatRailScroll = useCallback(() => {
+    const rail = catRailRef.current;
+    if (!rail) return;
+    const { scrollLeft, scrollWidth, clientWidth } = rail;
+    setCanScrollLeft(scrollLeft > 2);
+    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 2);
+  }, []);
+
+  useEffect(() => {
+    const rail = catRailRef.current;
+    if (!rail) return;
+    updateCatRailScroll();
+
+    rail.addEventListener('scroll', updateCatRailScroll, { passive: true });
+    window.addEventListener('resize', updateCatRailScroll, { passive: true });
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateCatRailScroll);
+      observer.observe(rail);
+    }
+
+    return () => {
+      rail.removeEventListener('scroll', updateCatRailScroll);
+      window.removeEventListener('resize', updateCatRailScroll);
+      observer?.disconnect();
+    };
+  }, [updateCatRailScroll, filterPills]);
+
+  useEffect(() => {
+    const inCatalog =
+      activeSection === 'catalogo-carta' || activeSection === '#catalogo-carta';
+    if (!inCatalog) return;
+    const rail = catRailRef.current;
+    const btn = catBtnRefs.current.get(activeCategory);
+    if (!rail || !btn || btn.offsetWidth === 0) return;
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const targetLeft = Math.max(
+      0,
+      btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2
+    );
+    rail.scrollTo({
+      left: targetLeft,
+      behavior: reduced ? 'auto' : 'smooth',
+    });
+  }, [activeCategory, activeSection]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -276,6 +338,94 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
                 </>
               )}
             </button>
+          </div>
+        </div>
+
+        {/* Sub-barra horizontal fija de acceso rápido a categorías */}
+        <div className="w-full bg-[#111111]/95 backdrop-blur-md border-t border-white/10 border-b border-white/10">
+          <div className="max-w-7xl mx-auto w-full px-3 sm:px-8 h-11 flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => onFocusSearch?.()}
+              aria-label="Buscar en la carta"
+              className="w-8 h-8 rounded-full text-[#C8C2B8] hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer"
+            >
+              <MagnifyingGlass size={17} weight="bold" />
+            </button>
+
+            <span aria-hidden="true" className="h-4 w-px bg-white/12 shrink-0" />
+
+            <div className="relative flex-1 min-w-0 h-full flex items-center">
+              {canScrollLeft && (
+                <div className="hidden md:flex items-center absolute left-0 inset-y-0 z-10 pr-4 bg-gradient-to-r from-[#111111] via-[#111111]/90 to-transparent pointer-events-none">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      catRailRef.current?.scrollBy({ left: -260, behavior: 'smooth' })
+                    }
+                    aria-label="Desplazar categorías a la izquierda"
+                    className="pointer-events-auto w-7 h-7 rounded-full text-[#D6D1C8] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <CaretLeft size={15} weight="bold" />
+                  </button>
+                </div>
+              )}
+
+              <nav
+                aria-label="Categorías de la carta"
+                ref={catRailRef}
+                className="w-full h-full overflow-x-auto hide-scrollbar flex items-stretch gap-1 sm:gap-2 scroll-smooth"
+              >
+                {filterPills.map((pill) => {
+                  const showActiveUnderline =
+                    isSectionActive('catalogo-carta') && activeCategory === pill.id;
+                  return (
+                    <button
+                      key={pill.id}
+                      ref={(el) => {
+                        if (el) catBtnRefs.current.set(pill.id, el);
+                        else catBtnRefs.current.delete(pill.id);
+                      }}
+                      type="button"
+                      onClick={() =>
+                        onJumpToCategory
+                          ? onJumpToCategory(pill.id)
+                          : onSelectCategory(pill.id)
+                      }
+                      aria-current={showActiveUnderline ? 'true' : undefined}
+                      className={`relative h-full px-2.5 sm:px-3 inline-flex items-center whitespace-nowrap shrink-0 text-xs sm:text-[13px] font-medium transition-colors duration-200 cursor-pointer ${
+                        showActiveUnderline
+                          ? 'text-white'
+                          : 'text-[#D6D1C8] hover:text-white'
+                      }`}
+                    >
+                      <span>{pill.label}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`absolute bottom-0.5 left-2 right-2 h-[2px] rounded-full bg-[#E51B1B] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          showActiveUnderline ? 'scale-x-100' : 'scale-x-0'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {canScrollRight && (
+                <div className="hidden md:flex items-center absolute right-0 inset-y-0 z-10 pl-4 bg-gradient-to-l from-[#111111] via-[#111111]/90 to-transparent pointer-events-none">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      catRailRef.current?.scrollBy({ left: 260, behavior: 'smooth' })
+                    }
+                    aria-label="Desplazar categorías a la derecha"
+                    className="pointer-events-auto w-7 h-7 rounded-full text-[#D6D1C8] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <CaretRight size={15} weight="bold" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

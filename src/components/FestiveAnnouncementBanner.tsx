@@ -44,7 +44,7 @@ export const FestiveAnnouncementBanner: React.FC<FestiveAnnouncementBannerProps>
   const titulo = cleanBannerCopy(isCustom ? customText : festivo?.titulo);
 
   return (
-    <div className="pointer-events-none absolute top-[78px] sm:top-[92px] inset-x-0 z-20 px-4 sm:px-8">
+    <div className="pointer-events-none absolute top-[124px] sm:top-[136px] inset-x-0 z-20 px-4 sm:px-8">
       <div className="max-w-7xl mx-auto flex justify-start">
         <div
           role="status"

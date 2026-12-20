@@ -64,7 +64,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
   return (
     <footer
       id="ubicacion-footer"
-      className="nikkei-defer-section relative z-0 w-full scroll-mt-16 px-4 sm:px-8 pt-14 pb-8 lg:pb-10 bg-[#0D0D0D] border-t border-white/10 flex flex-col gap-10"
+      className="nikkei-defer-section relative z-0 w-full scroll-mt-[116px] sm:scroll-mt-[128px] px-4 sm:px-8 pt-14 pb-8 lg:pb-10 bg-[#0D0D0D] border-t border-white/10 flex flex-col gap-10"
     >
       {/* Bloque superior: Contacto editorial + Mapa oscuro */}
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">

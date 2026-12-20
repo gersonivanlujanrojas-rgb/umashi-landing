@@ -54,7 +54,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Contenido anclado abajo a la izquierda */}
       <div
         className={`relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 ${
-          hasTopBanner ? 'pt-36 sm:pt-36' : 'pt-28'
+          hasTopBanner ? 'pt-44 sm:pt-48' : 'pt-36 sm:pt-40'
         } pb-12 sm:pb-16 lg:pb-20`}
       >
         {/* Línea editorial minimalista de estado y ubicación */}
