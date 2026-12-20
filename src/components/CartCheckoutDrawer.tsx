@@ -54,6 +54,7 @@ export interface CartCheckoutDrawerProps {
   codeCopied?: boolean;
   onCopyCode?: () => void;
   onSendWhatsApp: () => void;
+  isSendingWhatsApp?: boolean;
   onUpdateCartQty: (cartItemId: string, delta: number) => void;
   onUpdateCartItemNote?: (cartItemId: string, note: string) => void;
   onRemoveCartItem: (cartItemId: string) => void;
@@ -93,6 +94,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   notasCocinaGeneral,
   setNotasCocinaGeneral,
   onSendWhatsApp,
+  isSendingWhatsApp = false,
   onUpdateCartQty,
   onUpdateCartItemNote,
   onRemoveCartItem,
@@ -896,7 +898,9 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                 <button
                   type="button"
                   onClick={onSendWhatsApp}
-                  className={`w-full py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+                  disabled={isSendingWhatsApp}
+                  aria-busy={isSendingWhatsApp || undefined}
+                  className={`w-full py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
                     isMissingRequiredLocation || !acceptedTerms
                       ? 'bg-[#1C1C1F] text-zinc-400 border border-white/12'
                       : 'bg-[#E51B1B] hover:bg-[#C41414] text-white shadow-[0_6px_24px_rgba(229,27,27,0.35)]'
@@ -906,7 +910,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.23 8.23 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.42 0-2.82-.37-4.06-1.07l-.29-.17-3.12.82.83-3.04-.19-.3a8.21 8.21 0 0 1-1.26-4.48c0-4.54 3.7-8.24 8.24-8.24m4.52 11.66c-.25-.12-1.47-.72-1.7-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.39-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43s-.56-1.35-.77-1.85c-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1 0 1.24.9 2.44 1.03 2.61.12.17 1.78 2.72 4.31 3.81.6.26 1.07.41 1.44.53.61.19 1.16.17 1.6.1.49-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.11-.23-.17-.48-.29z" />
                   </svg>
                   <span className="text-sm font-semibold tracking-wide uppercase whitespace-nowrap">
-                    Enviar Pedido por WhatsApp
+                    {isSendingWhatsApp ? 'Abriendo WhatsApp...' : 'Enviar Pedido por WhatsApp'}
                   </span>
                   <ArrowRight size={18} weight="bold" className="shrink-0" />
                 </button>

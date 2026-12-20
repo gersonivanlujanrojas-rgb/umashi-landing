@@ -24,6 +24,7 @@ import {
   normalizeDeliveryZonasConfig,
 } from '../utils/deliveryZones';
 import { useDebounce } from '../hooks/useDebounce';
+import { useActionCooldown, useSubmitCooldown } from '../hooks/useActionLock';
 import { obtenerFestividadPublicaPeru } from '../utils/festividadPublica';
 
 import type { WebCartItem, OrderMode, LastConfirmedOrder } from '../components/cartaTypes';
@@ -166,6 +167,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const { config, categorias, productos } = catalogo;
   const [liveFestividad, setLiveFestividad] = useState<FestividadPublica | null>(null);
   const lastSyncAttemptRef = useRef<number>(0);
+  const { runWithCooldown } = useActionCooldown();
+  const { isLocked: isSendingWhatsApp, trigger: triggerSendWhatsApp } = useSubmitCooldown(1500);
 
   useEffect(() => {
     let cancelled = false;
@@ -639,49 +642,61 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   const handleProductAction = useCallback(
     (producto: Producto) => {
-      const choiceGroups = getChoiceGroups(producto);
-      const beverageReq = getBeverageTempRequirement(producto, productos);
-      if (choiceGroups.length === 0 && !beverageReq.required) {
-        const pid = Number(producto.id);
-        const fixedList = getFixedOptions(producto);
-        setCart((prev) => {
-          const existingIdx = prev.findIndex(
-            (item) =>
-              Number(item.producto.id) === pid &&
-              Object.keys(item.saboresCounts).length === 0 &&
-              !item.observacion
-          );
-          if (existingIdx !== -1) {
-            return prev.map((item, idx) =>
-              idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
+      runWithCooldown(`add-${Number(producto.id)}`, 320, () => {
+        const choiceGroups = getChoiceGroups(producto);
+        const beverageReq = getBeverageTempRequirement(producto, productos);
+        if (choiceGroups.length === 0 && !beverageReq.required) {
+          const pid = Number(producto.id);
+          const fixedList = getFixedOptions(producto);
+          setCart((prev) => {
+            const existingIdx = prev.findIndex(
+              (item) =>
+                Number(item.producto.id) === pid &&
+                Object.keys(item.saboresCounts).length === 0 &&
+                !item.observacion
             );
-          }
-          return [
-            ...prev,
-            {
-              cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              producto,
-              cantidad: 1,
-              seleccionesPorGrupo: {},
-              saboresCounts: {},
-              saboresDetalle: [],
-              incluidosFijos: fixedList,
-            },
-          ];
-        });
-        return;
-      }
+            if (existingIdx !== -1) {
+              return prev.map((item, idx) =>
+                idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
+              );
+            }
+            return [
+              ...prev,
+              {
+                cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                producto,
+                cantidad: 1,
+                seleccionesPorGrupo: {},
+                saboresCounts: {},
+                saboresDetalle: [],
+                incluidosFijos: fixedList,
+              },
+            ];
+          });
+          return;
+        }
 
-      handleOpenCustomizer(producto);
+        handleOpenCustomizer(producto);
+      });
     },
-    [productos, handleOpenCustomizer]
+    [productos, handleOpenCustomizer, runWithCooldown]
   );
 
   const handleUpdateCartQty = (cartItemId: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) => (item.cartItemId === cartItemId ? { ...item, cantidad: item.cantidad + delta } : item))
-        .filter((item) => item.cantidad > 0)
+    runWithCooldown(
+      `qty-${cartItemId}-${delta > 0 ? 'inc' : 'dec'}`,
+      150,
+      () => {
+        setCart((prev) =>
+          prev
+            .map((item) =>
+              item.cartItemId === cartItemId
+                ? { ...item, cantidad: item.cantidad + delta }
+                : item
+            )
+            .filter((item) => item.cantidad > 0)
+        );
+      }
     );
   };
 
@@ -698,22 +713,28 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   const handleAdjustDirectProductQty = (producto: Producto, delta: number) => {
     const pid = Number(producto.id);
-    const existingIndex = cart.findIndex(
-      (item) =>
-        Number(item.producto.id) === pid &&
-        Object.keys(item.saboresCounts).length === 0 &&
-        !item.observacion
-    );
-    if (existingIndex !== -1) {
-      handleUpdateCartQty(cart[existingIndex].cartItemId, delta);
-    } else if (delta < 0) {
-      const fallbackIdx = cart.findLastIndex((item) => Number(item.producto.id) === pid);
-      if (fallbackIdx !== -1) {
-        handleUpdateCartQty(cart[fallbackIdx].cartItemId, delta);
+    runWithCooldown(
+      `direct-${pid}-${delta > 0 ? 'inc' : 'dec'}`,
+      150,
+      () => {
+        const existingIndex = cart.findIndex(
+          (item) =>
+            Number(item.producto.id) === pid &&
+            Object.keys(item.saboresCounts).length === 0 &&
+            !item.observacion
+        );
+        if (existingIndex !== -1) {
+          handleUpdateCartQty(cart[existingIndex].cartItemId, delta);
+        } else if (delta < 0) {
+          const fallbackIdx = cart.findLastIndex((item) => Number(item.producto.id) === pid);
+          if (fallbackIdx !== -1) {
+            handleUpdateCartQty(cart[fallbackIdx].cartItemId, delta);
+          }
+        } else if (delta > 0) {
+          handleProductAction(producto);
+        }
       }
-    } else if (delta > 0) {
-      handleProductAction(producto);
-    }
+    );
   };
 
   const handleEditCartItem = (item: WebCartItem) => {
@@ -730,36 +751,42 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     delta: number,
     maxAllowed: number
   ) => {
-    setGroupSelections((prev) => {
-      const currentGroup = { ...(prev[groupIdx] || {}) };
-      const currentTotal = Object.values(currentGroup).reduce((acc, v) => acc + v, 0);
-      const currentVal = currentGroup[optionProdId] || 0;
+    runWithCooldown(
+      `opt-${groupIdx}-${optionProdId}-${delta > 0 ? 'inc' : 'dec'}`,
+      140,
+      () => {
+        setGroupSelections((prev) => {
+          const currentGroup = { ...(prev[groupIdx] || {}) };
+          const currentTotal = Object.values(currentGroup).reduce((acc, v) => acc + v, 0);
+          const currentVal = currentGroup[optionProdId] || 0;
 
-      if (delta > 0 && currentTotal >= maxAllowed) return prev;
-      if (delta < 0 && currentVal <= 0) return prev;
+          if (delta > 0 && currentTotal >= maxAllowed) return prev;
+          if (delta < 0 && currentVal <= 0) return prev;
 
-      const nextVal = Math.max(0, currentVal + delta);
-      if (nextVal === 0) delete currentGroup[optionProdId];
-      else currentGroup[optionProdId] = nextVal;
+          const nextVal = Math.max(0, currentVal + delta);
+          if (nextVal === 0) delete currentGroup[optionProdId];
+          else currentGroup[optionProdId] = nextVal;
 
-      const nextState = { ...prev, [groupIdx]: currentGroup };
+          const nextState = { ...prev, [groupIdx]: currentGroup };
 
-      if (customizingProduct && delta > 0 && currentTotal + delta === maxAllowed) {
-        const groups = getChoiceGroups(customizingProduct);
-        if (groups.length > 1) {
-          const nextIncompleteIdx = groups.findIndex((_g, idx) => {
-            if (idx === groupIdx) return false;
-            const gMap = nextState[idx] || {};
-            const gSum = Object.values(gMap).reduce((a, b) => a + b, 0);
-            return gSum < Number(groups[idx].cantidad_max);
-          });
-          if (nextIncompleteIdx !== -1) {
-            setTimeout(() => setActiveGroupIdx(nextIncompleteIdx), 180);
+          if (customizingProduct && delta > 0 && currentTotal + delta === maxAllowed) {
+            const groups = getChoiceGroups(customizingProduct);
+            if (groups.length > 1) {
+              const nextIncompleteIdx = groups.findIndex((_g, idx) => {
+                if (idx === groupIdx) return false;
+                const gMap = nextState[idx] || {};
+                const gSum = Object.values(gMap).reduce((a, b) => a + b, 0);
+                return gSum < Number(groups[idx].cantidad_max);
+              });
+              if (nextIncompleteIdx !== -1) {
+                setTimeout(() => setActiveGroupIdx(nextIncompleteIdx), 180);
+              }
+            }
           }
-        }
+          return nextState;
+        });
       }
-      return nextState;
-    });
+    );
   };
 
   const customizingBeverageTempReq = useMemo<BeverageTempRequirement>(() => {
@@ -819,89 +846,93 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       return;
     }
 
-    const combinedCounts: Record<number, number> = {};
-    const detalleList: { id: number; nombre: string; count: number }[] = [];
+    runWithCooldown(`confirm-custom-${Number(customizingProduct.id)}`, 500, () => {
+      const combinedCounts: Record<number, number> = {};
+      const detalleList: { id: number; nombre: string; count: number }[] = [];
 
-    Object.values(groupSelections).forEach((gMap) => {
-      Object.entries(gMap).forEach(([sidStr, count]) => {
-        const sid = Number(sidStr);
-        if (count > 0) combinedCounts[sid] = (combinedCounts[sid] || 0) + count;
+      Object.values(groupSelections).forEach((gMap) => {
+        Object.entries(gMap).forEach(([sidStr, count]) => {
+          const sid = Number(sidStr);
+          if (count > 0) combinedCounts[sid] = (combinedCounts[sid] || 0) + count;
+        });
       });
-    });
 
-    Object.entries(combinedCounts).forEach(([sidStr, count]) => {
-      const sid = Number(sidStr);
-      const p = productMap.get(sid);
-      if (p && count > 0) {
-        detalleList.push({ id: sid, nombre: cleanFlavorDisplayName(p.nombre), count });
+      Object.entries(combinedCounts).forEach(([sidStr, count]) => {
+        const sid = Number(sidStr);
+        const p = productMap.get(sid);
+        if (p && count > 0) {
+          detalleList.push({ id: sid, nombre: cleanFlavorDisplayName(p.nombre), count });
+        }
+      });
+
+      const fixedList = getFixedOptions(customizingProduct);
+      const formattedNote = formatNoteWithBeverageTemp(
+        customizingBeverageTempReq.required ? itemBeverageTemp : null,
+        itemModalNote,
+        customizingBeverageTempReq.isCombo
+      );
+      const cleanNote = formattedNote || undefined;
+
+      if (editingCartItemId) {
+        setCart((prev) =>
+          prev.map((item) =>
+            item.cartItemId === editingCartItemId
+              ? {
+                  ...item,
+                  seleccionesPorGrupo: groupSelections,
+                  saboresCounts: combinedCounts,
+                  saboresDetalle: detalleList,
+                  incluidosFijos: fixedList,
+                  observacion: cleanNote,
+                }
+              : item
+          )
+        );
+        setCustomizingProduct(null);
+        setEditingCartItemId(null);
+        setItemBeverageTemp(null);
+        setIsCartDrawerOpen(true);
+      } else {
+        const pid = Number(customizingProduct.id);
+        const hasChoiceGroups = getChoiceGroups(customizingProduct).length > 0;
+        setCart((prev) => {
+          if (!hasChoiceGroups) {
+            const existingIdx = prev.findIndex(
+              (item) =>
+                Number(item.producto.id) === pid &&
+                Object.keys(item.saboresCounts).length === 0 &&
+                (item.observacion || undefined) === cleanNote
+            );
+            if (existingIdx !== -1) {
+              return prev.map((item, idx) =>
+                idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
+              );
+            }
+          }
+          return [
+            ...prev,
+            {
+              cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              producto: customizingProduct,
+              cantidad: 1,
+              seleccionesPorGrupo: groupSelections,
+              saboresCounts: combinedCounts,
+              saboresDetalle: detalleList,
+              incluidosFijos: fixedList,
+              observacion: cleanNote,
+            },
+          ];
+        });
+        setCustomizingProduct(null);
+        setItemBeverageTemp(null);
       }
     });
-
-    const fixedList = getFixedOptions(customizingProduct);
-    const formattedNote = formatNoteWithBeverageTemp(
-      customizingBeverageTempReq.required ? itemBeverageTemp : null,
-      itemModalNote,
-      customizingBeverageTempReq.isCombo
-    );
-    const cleanNote = formattedNote || undefined;
-
-    if (editingCartItemId) {
-      setCart((prev) =>
-        prev.map((item) =>
-          item.cartItemId === editingCartItemId
-            ? {
-                ...item,
-                seleccionesPorGrupo: groupSelections,
-                saboresCounts: combinedCounts,
-                saboresDetalle: detalleList,
-                incluidosFijos: fixedList,
-                observacion: cleanNote,
-              }
-            : item
-        )
-      );
-      setCustomizingProduct(null);
-      setEditingCartItemId(null);
-      setItemBeverageTemp(null);
-      setIsCartDrawerOpen(true);
-    } else {
-      const pid = Number(customizingProduct.id);
-      const hasChoiceGroups = getChoiceGroups(customizingProduct).length > 0;
-      setCart((prev) => {
-        if (!hasChoiceGroups) {
-          const existingIdx = prev.findIndex(
-            (item) =>
-              Number(item.producto.id) === pid &&
-              Object.keys(item.saboresCounts).length === 0 &&
-              (item.observacion || undefined) === cleanNote
-          );
-          if (existingIdx !== -1) {
-            return prev.map((item, idx) =>
-              idx === existingIdx ? { ...item, cantidad: item.cantidad + 1 } : item
-            );
-          }
-        }
-        return [
-          ...prev,
-          {
-            cartItemId: `${pid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            producto: customizingProduct,
-            cantidad: 1,
-            seleccionesPorGrupo: groupSelections,
-            saboresCounts: combinedCounts,
-            saboresDetalle: detalleList,
-            incluidosFijos: fixedList,
-            observacion: cleanNote,
-          },
-        ];
-      });
-      setCustomizingProduct(null);
-      setItemBeverageTemp(null);
-    }
   };
 
   const handleRemoveCartItem = (cartItemId: string) => {
-    setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+    runWithCooldown(`remove-${cartItemId}`, 300, () => {
+      setCart((prev) => prev.filter((item) => item.cartItemId !== cartItemId));
+    });
   };
 
   const totalCartItems = useMemo(() => cart.reduce((acc, item) => acc + item.cantidad, 0), [cart]);
@@ -982,171 +1013,175 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   };
 
   const handleSendWhatsApp = () => {
-    if (cart.length === 0) return;
+    triggerSendWhatsApp(() => {
+      if (cart.length === 0) return false;
 
-    if ((orderMode === 'DELIVERY' || orderMode === 'RECOJO') && !activeServiceDetail) {
-      const errMsg =
-        orderMode === 'DELIVERY'
-          ? 'Ingresa tu dirección y referencia para el delivery.'
-          : 'Indica el nombre de quién recoge el pedido.';
-      setServiceError(errMsg);
-      serviceInputRef.current?.focus();
-      return;
-    }
+      if ((orderMode === 'DELIVERY' || orderMode === 'RECOJO') && !activeServiceDetail) {
+        const errMsg =
+          orderMode === 'DELIVERY'
+            ? 'Ingresa tu dirección y referencia para el delivery.'
+            : 'Indica el nombre de quién recoge el pedido.';
+        setServiceError(errMsg);
+        serviceInputRef.current?.focus();
+        return false;
+      }
 
-    if (
-      orderMode === 'DELIVERY' &&
-      deliveryConfig.activo &&
-      deliveryConfig.requerir_ubicacion_mapa &&
-      !deliveryCoords
-    ) {
-      setLocationError(
-        'Sin acceso a tu ubicación no podemos calcular el delivery ni procesar tu pedido. Pulsa "Permitir acceso a mi ubicación".'
-      );
-      return;
-    }
-
-    if (!acceptedTerms) {
-      setTermsError('Debes aceptar los Términos y Condiciones para enviar tu pedido.');
-      return;
-    }
-
-    const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
-    const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
-
-    const modalidadLines: string[] = [];
-    if (orderMode === 'DELIVERY') {
-      if (deliveryCoords && deliveryQuote) {
-        modalidadLines.push(
-          `Modalidad: ${
-            deliveryQuote.modalidad === 'LOCAL'
-              ? 'Delivery a Domicilio (Repartidor Local)'
-              : 'Delivery vía InDrive'
-          }`
+      if (
+        orderMode === 'DELIVERY' &&
+        deliveryConfig.activo &&
+        deliveryConfig.requerir_ubicacion_mapa &&
+        !deliveryCoords
+      ) {
+        setLocationError(
+          'Sin acceso a tu ubicación no podemos calcular el delivery ni procesar tu pedido. Pulsa "Permitir acceso a mi ubicación".'
         );
-        modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
-        modalidadLines.push(`Ubicación Google Maps: ${buildGoogleMapsUrl(deliveryCoords)}`);
+        return false;
+      }
+
+      if (!acceptedTerms) {
+        setTermsError('Debes aceptar los Términos y Condiciones para enviar tu pedido.');
+        return false;
+      }
+
+      const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
+      const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
+
+      const modalidadLines: string[] = [];
+      if (orderMode === 'DELIVERY') {
+        if (deliveryCoords && deliveryQuote) {
+          modalidadLines.push(
+            `Modalidad: ${
+              deliveryQuote.modalidad === 'LOCAL'
+                ? 'Delivery a Domicilio (Repartidor Local)'
+                : 'Delivery vía InDrive'
+            }`
+          );
+          modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
+          modalidadLines.push(`Ubicación Google Maps: ${buildGoogleMapsUrl(deliveryCoords)}`);
+        } else {
+          modalidadLines.push(`Modalidad: Delivery a Domicilio`);
+          modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
+        }
+      } else if (orderMode === 'RECOJO') {
+        modalidadLines.push(
+          `Modalidad: Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`
+        );
+        modalidadLines.push(`Quién recoge: ${activeServiceDetail}`);
       } else {
-        modalidadLines.push(`Modalidad: Delivery a Domicilio`);
-        modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
+        modalidadLines.push(`Modalidad: Consumo en mesa (mesa por asignar en local)`);
+        if (activeServiceDetail) {
+          modalidadLines.push(`A nombre de: ${activeServiceDetail}`);
+        }
       }
-    } else if (orderMode === 'RECOJO') {
-      modalidadLines.push(
-        `Modalidad: Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`
-      );
-      modalidadLines.push(`Quién recoge: ${activeServiceDetail}`);
-    } else {
-      modalidadLines.push(`Modalidad: Consumo en mesa (mesa por asignar en local)`);
-      if (activeServiceDetail) {
-        modalidadLines.push(`A nombre de: ${activeServiceDetail}`);
-      }
-    }
 
-    const lines: string[] = [
-      `NUEVO PEDIDO - UMASHI MAKIBAR 🍣🔥`,
-      `----------------------------------`,
-      `Código Rápido: ${umashiFastCode}`,
-      ...modalidadLines,
-      `----------------------------------`,
-    ];
+      const lines: string[] = [
+        `NUEVO PEDIDO - UMASHI MAKIBAR 🍣🔥`,
+        `----------------------------------`,
+        `Código Rápido: ${umashiFastCode}`,
+        ...modalidadLines,
+        `----------------------------------`,
+      ];
 
-    cart.forEach((item) => {
-      const specs: string[] = [];
-      item.saboresDetalle.forEach((s) => {
-        specs.push(s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre);
+      cart.forEach((item) => {
+        const specs: string[] = [];
+        item.saboresDetalle.forEach((s) => {
+          specs.push(s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre);
+        });
+        item.incluidosFijos.forEach((f) => {
+          specs.push(`Incluye: ${f}`);
+        });
+        const specsStr = specs.length > 0 ? ` (${specs.join(', ')})` : '';
+        lines.push(`* ${item.cantidad}x ${item.producto.nombre}${specsStr}`);
+        if (item.observacion?.trim()) {
+          lines.push(`  Nota: ${item.observacion.trim()}`);
+        }
       });
-      item.incluidosFijos.forEach((f) => {
-        specs.push(`Incluye: ${f}`);
-      });
-      const specsStr = specs.length > 0 ? ` (${specs.join(', ')})` : '';
-      lines.push(`* ${item.cantidad}x ${item.producto.nombre}${specsStr}`);
-      if (item.observacion?.trim()) {
-        lines.push(`  Nota: ${item.observacion.trim()}`);
+
+      lines.push(`----------------------------------`);
+      if (notasCocinaGeneral.trim()) {
+        lines.push(`Notas para cocina: ${notasCocinaGeneral.trim()}`);
       }
+      lines.push(`Hola Umashi, envío mi pedido con mi código rápido para atención inmediata.`);
+
+      const encodedText = encodeURIComponent(lines.join('\n'));
+      window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`, '_blank');
+
+      // Guardar último pedido confirmado para permitir repetir en 1 toque sin cuentas
+      const previewLabels = cart
+        .slice(0, 2)
+        .map((item) => `${item.cantidad}× ${item.producto.nombre}`);
+      const extraCount = cart.length > 2 ? ` +${cart.length - 2}` : '';
+      const nextLastOrder: LastConfirmedOrder = {
+        savedAt: new Date().toISOString(),
+        items: structuredClone(cart),
+        totalItems: totalCartItems,
+        subtotal: subtotalCart,
+        summary: `${previewLabels.join(' + ')}${extraCount}`,
+      };
+      setLastOrder(nextLastOrder);
+      setLastOrderDismissed(false);
+      try {
+        localStorage.setItem(CACHE_KEY_LAST_ORDER, JSON.stringify(nextLastOrder));
+      } catch {
+        // ignore storage errors
+      }
+
+      // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
+      setCart([]);
+      setNotasCocinaGeneral('');
+      setAcceptedTerms(false);
+      setTermsError('');
+      setIsCartDrawerOpen(false);
+      try {
+        localStorage.removeItem(CACHE_KEY_CART);
+      } catch {
+        // ignore storage errors
+      }
+      toast.success('¡Pedido enviado a WhatsApp! Tu carrito quedó listo para un nuevo pedido.');
     });
-
-    lines.push(`----------------------------------`);
-    if (notasCocinaGeneral.trim()) {
-      lines.push(`Notas para cocina: ${notasCocinaGeneral.trim()}`);
-    }
-    lines.push(`Hola Umashi, envío mi pedido con mi código rápido para atención inmediata.`);
-
-    const encodedText = encodeURIComponent(lines.join('\n'));
-    window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`, '_blank');
-
-    // Guardar último pedido confirmado para permitir repetir en 1 toque sin cuentas
-    const previewLabels = cart
-      .slice(0, 2)
-      .map((item) => `${item.cantidad}× ${item.producto.nombre}`);
-    const extraCount = cart.length > 2 ? ` +${cart.length - 2}` : '';
-    const nextLastOrder: LastConfirmedOrder = {
-      savedAt: new Date().toISOString(),
-      items: structuredClone(cart),
-      totalItems: totalCartItems,
-      subtotal: subtotalCart,
-      summary: `${previewLabels.join(' + ')}${extraCount}`,
-    };
-    setLastOrder(nextLastOrder);
-    setLastOrderDismissed(false);
-    try {
-      localStorage.setItem(CACHE_KEY_LAST_ORDER, JSON.stringify(nextLastOrder));
-    } catch {
-      // ignore storage errors
-    }
-
-    // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
-    setCart([]);
-    setNotasCocinaGeneral('');
-    setAcceptedTerms(false);
-    setTermsError('');
-    setIsCartDrawerOpen(false);
-    try {
-      localStorage.removeItem(CACHE_KEY_CART);
-    } catch {
-      // ignore storage errors
-    }
-    toast.success('¡Pedido enviado a WhatsApp! Tu carrito quedó listo para un nuevo pedido.');
   };
 
   const handleRepeatLastOrder = useCallback(() => {
-    if (!lastOrder || lastOrder.items.length === 0) return;
+    runWithCooldown('repeat-last-order', 700, () => {
+      if (!lastOrder || lastOrder.items.length === 0) return;
 
-    const liveMap = new Map<number, Producto>();
-    for (const p of productosCarta) {
-      liveMap.set(Number(p.id), p);
-    }
+      const liveMap = new Map<number, Producto>();
+      for (const p of productosCarta) {
+        liveMap.set(Number(p.id), p);
+      }
 
-    const validItems: WebCartItem[] = [];
-    lastOrder.items.forEach((savedItem, idx) => {
-      const liveProd = liveMap.get(Number(savedItem.producto?.id));
-      if (!liveProd) return;
-      validItems.push({
-        cartItemId: `${liveProd.id}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-        producto: liveProd,
-        cantidad: Math.max(1, Number(savedItem.cantidad) || 1),
-        seleccionesPorGrupo: structuredClone(savedItem.seleccionesPorGrupo || {}),
-        saboresCounts: structuredClone(savedItem.saboresCounts || {}),
-        saboresDetalle: structuredClone(savedItem.saboresDetalle || []),
-        incluidosFijos: structuredClone(savedItem.incluidosFijos || []),
-        observacion: savedItem.observacion,
+      const validItems: WebCartItem[] = [];
+      lastOrder.items.forEach((savedItem, idx) => {
+        const liveProd = liveMap.get(Number(savedItem.producto?.id));
+        if (!liveProd) return;
+        validItems.push({
+          cartItemId: `${liveProd.id}-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          producto: liveProd,
+          cantidad: Math.max(1, Number(savedItem.cantidad) || 1),
+          seleccionesPorGrupo: structuredClone(savedItem.seleccionesPorGrupo || {}),
+          saboresCounts: structuredClone(savedItem.saboresCounts || {}),
+          saboresDetalle: structuredClone(savedItem.saboresDetalle || []),
+          incluidosFijos: structuredClone(savedItem.incluidosFijos || []),
+          observacion: savedItem.observacion,
+        });
       });
+
+      if (validItems.length > 0) {
+        setCart(validItems);
+        setIsCartDrawerOpen(true);
+        toast.success('Último pedido cargado en tu carrito');
+        return;
+      }
+
+      setLastOrder(null);
+      try {
+        localStorage.removeItem(CACHE_KEY_LAST_ORDER);
+      } catch {
+        // ignore
+      }
+      toast('Los platos de tu último pedido ya no están disponibles en carta.');
     });
-
-    if (validItems.length > 0) {
-      setCart(validItems);
-      setIsCartDrawerOpen(true);
-      toast.success('Último pedido cargado en tu carrito');
-      return;
-    }
-
-    setLastOrder(null);
-    try {
-      localStorage.removeItem(CACHE_KEY_LAST_ORDER);
-    } catch {
-      // ignore
-    }
-    toast('Los platos de tu último pedido ya no están disponibles en carta.');
-  }, [lastOrder, productosCarta]);
+  }, [lastOrder, productosCarta, runWithCooldown]);
 
   // ── 8. Compartir Producto Directo ──
   const handleShareProduct = useCallback((prod: Producto) => {
@@ -1416,6 +1451,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         codeCopied={codeCopied}
         onCopyCode={handleCopyCode}
         onSendWhatsApp={handleSendWhatsApp}
+        isSendingWhatsApp={isSendingWhatsApp}
         onUpdateCartQty={handleUpdateCartQty}
         onUpdateCartItemNote={handleUpdateCartItemNote}
         onRemoveCartItem={handleRemoveCartItem}

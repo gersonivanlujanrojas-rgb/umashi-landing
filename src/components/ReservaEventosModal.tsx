@@ -11,6 +11,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import type { ConfiguracionWeb } from '../types/landing';
+import { useSubmitCooldown } from '../hooks/useActionLock';
 
 export interface ReservaEventosModalProps {
   isOpen: boolean;
@@ -48,6 +49,7 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
   const [notas, setNotas] = useState('');
   const [formError, setFormError] = useState('');
   const [copied, setCopied] = useState(false);
+  const { isLocked: isSendingReserva, trigger: triggerReserva } = useSubmitCooldown(1500);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -110,22 +112,24 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
 
   const handleSendWhatsApp = (e: React.FormEvent) => {
     e.preventDefault();
-    if (nombre.trim().length < 2) {
-      setFormError('Por favor ingresa tu nombre completo.');
-      return;
-    }
-    const num = parseInt(personas, 10);
-    if (personas !== '15+' && (isNaN(num) || num < 1)) {
-      setFormError('Indica una cantidad válida de personas.');
-      return;
-    }
-    setFormError('');
+    triggerReserva(() => {
+      if (nombre.trim().length < 2) {
+        setFormError('Por favor ingresa tu nombre completo.');
+        return false;
+      }
+      const num = parseInt(personas, 10);
+      if (personas !== '15+' && (isNaN(num) || num < 1)) {
+        setFormError('Indica una cantidad válida de personas.');
+        return false;
+      }
+      setFormError('');
 
-    const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
-    const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
-    const text = encodeURIComponent(buildReservaMessage());
+      const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
+      const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
+      const text = encodeURIComponent(buildReservaMessage());
 
-    window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, '_blank');
+    });
   };
 
   return (
@@ -364,10 +368,12 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
             <div className="pt-2 flex flex-col sm:flex-row items-center gap-2.5">
               <button
                 type="submit"
-                className="w-full sm:flex-1 py-3.5 px-5 rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(229,27,27,0.35)] active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                disabled={isSendingReserva}
+                aria-busy={isSendingReserva || undefined}
+                className="w-full sm:flex-1 py-3.5 px-5 rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-[0_6px_20px_rgba(229,27,27,0.35)] active:scale-[0.98] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer disabled:opacity-75 disabled:cursor-wait"
               >
                 <ChatCircleDots size={18} weight="regular" />
-                <span>Enviar Reserva por WhatsApp</span>
+                <span>{isSendingReserva ? 'Abriendo WhatsApp...' : 'Enviar Reserva por WhatsApp'}</span>
               </button>
 
               <button
