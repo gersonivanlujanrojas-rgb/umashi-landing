@@ -34,8 +34,8 @@ import {
   cleanFlavorDisplayName,
   getEstadoLocalLima,
   getBeverageTempRequirement,
-  parseBeverageTempFromNote,
-  formatNoteWithBeverageTemp,
+  parseBeverageTempsFromNote,
+  formatNoteWithBeverageTemps,
   type BeverageTemp,
   type BeverageTempRequirement,
 } from '../components/cartaUtils';
@@ -360,7 +360,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [activeGroupIdx, setActiveGroupIdx] = useState(0);
   const [groupSelections, setGroupSelections] = useState<Record<number, Record<number, number>>>({});
   const [itemModalNote, setItemModalNote] = useState('');
-  const [itemBeverageTemp, setItemBeverageTemp] = useState<BeverageTemp | null>(null);
+  const [itemBeverageTemps, setItemBeverageTemps] = useState<(BeverageTemp | null)[]>([]);
 
   // ── 6. Drawer de Pedido ──
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
@@ -616,6 +616,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const handleOpenCustomizer = useCallback(
     (producto: Producto, existingCartItem?: WebCartItem) => {
       const choiceGroups = getChoiceGroups(producto);
+      const bevReq = getBeverageTempRequirement(producto, productos);
       setCustomizingProduct(producto);
       setEditingCartItemId(existingCartItem ? existingCartItem.cartItemId : null);
       setActiveGroupIdx(0);
@@ -624,8 +625,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         setGroupSelections(
           structuredClone(existingCartItem.seleccionesPorGrupo || {})
         );
-        const parsedNote = parseBeverageTempFromNote(existingCartItem.observacion);
-        setItemBeverageTemp(parsedNote.temp);
+        const parsedNote = parseBeverageTempsFromNote(
+          existingCartItem.observacion,
+          bevReq.count
+        );
+        setItemBeverageTemps(parsedNote.temps);
         setItemModalNote(parsedNote.cleanNote);
       } else {
         const initialGroups: Record<number, Record<number, number>> = {};
@@ -633,11 +637,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           initialGroups[idx] = {};
         });
         setGroupSelections(initialGroups);
-        setItemBeverageTemp(null);
+        setItemBeverageTemps(Array(bevReq.count).fill(null));
         setItemModalNote('');
       }
     },
-    []
+    [productos]
   );
 
   const handleProductAction = useCallback(
@@ -771,15 +775,22 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
           if (customizingProduct && delta > 0 && currentTotal + delta === maxAllowed) {
             const groups = getChoiceGroups(customizingProduct);
-            if (groups.length > 1) {
-              const nextIncompleteIdx = groups.findIndex((_g, idx) => {
-                if (idx === groupIdx) return false;
-                const gMap = nextState[idx] || {};
-                const gSum = Object.values(gMap).reduce((a, b) => a + b, 0);
-                return gSum < Number(groups[idx].cantidad_max);
-              });
-              if (nextIncompleteIdx !== -1) {
-                setTimeout(() => setActiveGroupIdx(nextIncompleteIdx), 180);
+            const nextIncompleteIdx = groups.findIndex((_g, idx) => {
+              if (idx === groupIdx) return false;
+              const gMap = nextState[idx] || {};
+              const gSum = Object.values(gMap).reduce((a, b) => a + b, 0);
+              return gSum < Number(groups[idx].cantidad_max);
+            });
+            if (nextIncompleteIdx !== -1) {
+              setTimeout(() => setActiveGroupIdx(nextIncompleteIdx), 180);
+            } else if (customizingBeverageTempReq.required) {
+              const bevCount = Math.max(1, customizingBeverageTempReq.count);
+              const missingAnyBev = Array.from(
+                { length: bevCount },
+                (_, i) => itemBeverageTemps[i] ?? null
+              ).some((t) => !t);
+              if (missingAnyBev) {
+                setTimeout(() => setActiveGroupIdx(groups.length), 200);
               }
             }
           }
@@ -791,14 +802,38 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
   const customizingBeverageTempReq = useMemo<BeverageTempRequirement>(() => {
     if (!customizingProduct) {
-      return { required: false, label: '', isCombo: false };
+      return { required: false, label: '', isCombo: false, count: 0 };
     }
     return getBeverageTempRequirement(customizingProduct, productos);
   }, [customizingProduct, productos]);
 
+  const handleSetBeverageTempAt = (index: number, temp: BeverageTemp) => {
+    setItemBeverageTemps((prev) => {
+      const next = Array.from(
+        { length: Math.max(prev.length, index + 1) },
+        (_, i) => prev[i] ?? null
+      );
+      next[index] = temp;
+      return next;
+    });
+  };
+
+  const handleSetAllBeverageTemps = (temp: BeverageTemp) => {
+    const count = Math.max(1, customizingBeverageTempReq.count);
+    setItemBeverageTemps(Array(count).fill(temp));
+  };
+
   const modalValidation = useMemo(() => {
     if (!customizingProduct) {
-      return { isComplete: false, totalSelected: 0, totalRequired: 0, remainingInActive: 0, firstIncompleteIdx: 0 };
+      return {
+        isComplete: false,
+        totalSelected: 0,
+        totalRequired: 0,
+        remainingInActive: 0,
+        firstIncompleteIdx: 0,
+        selectedBeveragesCount: 0,
+        requiredBeveragesCount: 0,
+      };
     }
     const groups = getChoiceGroups(customizingProduct);
     let totalSelected = 0;
@@ -819,7 +854,14 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     const remainingInActive = activeGroup ? Math.max(0, Number(activeGroup.cantidad_max) - activeSum) : 0;
 
     const groupsComplete = totalSelected === totalRequired;
-    const beverageComplete = !customizingBeverageTempReq.required || itemBeverageTemp !== null;
+    const bevReqCount = customizingBeverageTempReq.required
+      ? customizingBeverageTempReq.count
+      : 0;
+    const selectedBeveragesCount = itemBeverageTemps
+      .slice(0, bevReqCount)
+      .filter(Boolean).length;
+    const beverageComplete =
+      !customizingBeverageTempReq.required || selectedBeveragesCount === bevReqCount;
     const hasAnyRequirement = totalRequired > 0 || customizingBeverageTempReq.required;
 
     return {
@@ -828,13 +870,16 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       totalRequired,
       remainingInActive,
       firstIncompleteIdx: firstIncompleteIdx === -1 ? 0 : firstIncompleteIdx,
+      selectedBeveragesCount,
+      requiredBeveragesCount: bevReqCount,
     };
   }, [
     customizingProduct,
     groupSelections,
     activeGroupIdx,
     customizingBeverageTempReq.required,
-    itemBeverageTemp,
+    customizingBeverageTempReq.count,
+    itemBeverageTemps,
   ]);
 
   const handleConfirmCustomProduct = () => {
@@ -842,6 +887,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     if (!modalValidation.isComplete) {
       if (modalValidation.totalSelected < modalValidation.totalRequired) {
         setActiveGroupIdx(modalValidation.firstIncompleteIdx);
+      } else if (
+        customizingBeverageTempReq.required &&
+        modalValidation.selectedBeveragesCount < modalValidation.requiredBeveragesCount
+      ) {
+        setActiveGroupIdx(getChoiceGroups(customizingProduct).length);
       }
       return;
     }
@@ -866,8 +916,10 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       });
 
       const fixedList = getFixedOptions(customizingProduct);
-      const formattedNote = formatNoteWithBeverageTemp(
-        customizingBeverageTempReq.required ? itemBeverageTemp : null,
+      const formattedNote = formatNoteWithBeverageTemps(
+        customizingBeverageTempReq.required
+          ? itemBeverageTemps.slice(0, customizingBeverageTempReq.count)
+          : [],
         itemModalNote,
         customizingBeverageTempReq.isCombo
       );
@@ -890,7 +942,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         );
         setCustomizingProduct(null);
         setEditingCartItemId(null);
-        setItemBeverageTemp(null);
+        setItemBeverageTemps([]);
         setIsCartDrawerOpen(true);
       } else {
         const pid = Number(customizingProduct.id);
@@ -924,7 +976,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           ];
         });
         setCustomizingProduct(null);
-        setItemBeverageTemp(null);
+        setItemBeverageTemps([]);
       }
     });
   };
@@ -1413,12 +1465,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         itemModalNote={itemModalNote}
         setItemModalNote={setItemModalNote}
         beverageTempReq={customizingBeverageTempReq}
-        beverageTemp={itemBeverageTemp}
-        setBeverageTemp={setItemBeverageTemp}
+        beverageTemps={itemBeverageTemps}
+        onSetBeverageTempAt={handleSetBeverageTempAt}
+        onSetAllBeverageTemps={handleSetAllBeverageTemps}
         onClose={() => {
           setCustomizingProduct(null);
           setEditingCartItemId(null);
-          setItemBeverageTemp(null);
+          setItemBeverageTemps([]);
         }}
         onAdjustOptionQty={handleAdjustOptionQty}
         onConfirmCustomProduct={handleConfirmCustomProduct}

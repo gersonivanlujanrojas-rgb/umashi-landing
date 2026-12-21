@@ -28,6 +28,7 @@ export interface BeverageTempRequirement {
   required: boolean;
   label: string;
   isCombo: boolean;
+  count: number;
 }
 
 const EXCLUDED_DRINK_CAT_RE = /(ALCOHOL|TRAGO|COCTEL)/;
@@ -70,12 +71,13 @@ export function getBeverageTempRequirement(
   allProducts?: Producto[]
 ): BeverageTempRequirement {
   if (isEligibleDrink(prod.categoria, prod.nombre)) {
-    return { required: true, label: prod.nombre, isCombo: false };
+    return { required: true, label: prod.nombre, isCombo: false, count: 1 };
   }
 
   if (prod.opciones && prod.opciones.length > 0) {
     for (const op of prod.opciones) {
       if (op.es_fijo && op.producto_nombre) {
+        const count = Math.max(1, Number(op.cantidad_max) || 1);
         const opNameNorm = normalizeBeverageText(op.producto_nombre);
         const matched = allProducts?.find(
           (p) =>
@@ -86,24 +88,107 @@ export function getBeverageTempRequirement(
 
         if (matched) {
           if (isEligibleDrink(matched.categoria, matched.nombre)) {
-            return { required: true, label: op.producto_nombre, isCombo: true };
+            return { required: true, label: op.producto_nombre, isCombo: true, count };
           }
         } else if (
           !EXCLUDED_DRINK_NAME_RE.test(opNameNorm) &&
           (opNameNorm.includes('SIN ALCOHOL') || !opNameNorm.includes('ALCOHOL')) &&
           INCLUDED_FIXED_DRINK_NAME_RE.test(opNameNorm)
         ) {
-          return { required: true, label: op.producto_nombre, isCombo: true };
+          return { required: true, label: op.producto_nombre, isCombo: true, count };
         }
       }
 
       if (!op.es_fijo && op.categoria_nombre && isEligibleDrink(op.categoria_nombre, '')) {
-        return { required: true, label: op.categoria_nombre, isCombo: true };
+        const count = Math.max(1, Number(op.cantidad_max) || 1);
+        return { required: true, label: op.categoria_nombre, isCombo: true, count };
       }
     }
   }
 
-  return { required: false, label: '', isCombo: false };
+  return { required: false, label: '', isCombo: false, count: 0 };
+}
+
+export function parseBeverageTempsFromNote(
+  note: string | undefined,
+  expectedCount: number
+): {
+  temps: (BeverageTemp | null)[];
+  cleanNote: string;
+} {
+  const trimmed = (note || '').trim();
+  if (expectedCount <= 0) {
+    return { temps: [], cleanNote: trimmed };
+  }
+  if (!trimmed) {
+    return { temps: Array(expectedCount).fill(null), cleanNote: '' };
+  }
+
+  const multiMatch = trimmed.match(
+    /^Bebidas:\s*(\d+)\s*(Heladas?|Sin helar)(?:\s*,\s*(\d+)\s*(Heladas?|Sin helar))?(?:\s*·\s*)?/i
+  );
+  if (multiMatch) {
+    const parsed: (BeverageTemp | null)[] = [];
+    const appendEntries = (countStr?: string, labelStr?: string) => {
+      if (!countStr || !labelStr) return;
+      const qty = Math.max(0, parseInt(countStr, 10) || 0);
+      const val: BeverageTemp = /^helada/i.test(labelStr) ? 'Helada' : 'Sin helar';
+      for (let i = 0; i < qty && parsed.length < expectedCount; i += 1) {
+        parsed.push(val);
+      }
+    };
+    appendEntries(multiMatch[1], multiMatch[2]);
+    appendEntries(multiMatch[3], multiMatch[4]);
+    while (parsed.length < expectedCount) {
+      parsed.push(null);
+    }
+    const cleanNote = trimmed.slice(multiMatch[0].length).trim();
+    return { temps: parsed.slice(0, expectedCount), cleanNote };
+  }
+
+  const singleMatch = trimmed.match(/^(?:Bebida:\s*)?(Helada|Sin helar)(?:\s*·\s*)?/i);
+  if (singleMatch) {
+    const rawTemp = singleMatch[1].toLowerCase();
+    const temp: BeverageTemp = rawTemp === 'helada' ? 'Helada' : 'Sin helar';
+    const cleanNote = trimmed.slice(singleMatch[0].length).trim();
+    return { temps: Array(expectedCount).fill(temp), cleanNote };
+  }
+
+  return { temps: Array(expectedCount).fill(null), cleanNote: trimmed };
+}
+
+export function formatNoteWithBeverageTemps(
+  temps: (BeverageTemp | null)[],
+  cleanNote: string,
+  isCombo: boolean
+): string {
+  const valid = temps.filter(
+    (t): t is BeverageTemp => t === 'Helada' || t === 'Sin helar'
+  );
+  const trimmedNote = cleanNote.trim();
+
+  if (valid.length === 0) {
+    return trimmedNote;
+  }
+
+  if (valid.length === 1) {
+    const prefix = isCombo ? `Bebida: ${valid[0]}` : valid[0];
+    return trimmedNote ? `${prefix} · ${trimmedNote}` : prefix;
+  }
+
+  const heladas = valid.filter((t) => t === 'Helada').length;
+  const sinHelar = valid.filter((t) => t === 'Sin helar').length;
+  let prefix = '';
+
+  if (sinHelar === 0) {
+    prefix = `Bebidas: ${heladas} Heladas`;
+  } else if (heladas === 0) {
+    prefix = `Bebidas: ${sinHelar} Sin helar`;
+  } else {
+    prefix = `Bebidas: ${heladas} ${heladas === 1 ? 'Helada' : 'Heladas'}, ${sinHelar} Sin helar`;
+  }
+
+  return trimmedNote ? `${prefix} · ${trimmedNote}` : prefix;
 }
 
 export function parseBeverageTempFromNote(note: string | undefined): {

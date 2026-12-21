@@ -1,8 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ArrowRight,
+  Check,
   CheckCircle,
-  ForkKnife,
   Info,
+  MagnifyingGlass,
   Minus,
   NotePencil,
   Plus,
@@ -36,8 +38,9 @@ export interface ProductCustomizerModalProps {
   itemModalNote: string;
   setItemModalNote: (note: string) => void;
   beverageTempReq: BeverageTempRequirement;
-  beverageTemp: BeverageTemp | null;
-  setBeverageTemp: (temp: BeverageTemp) => void;
+  beverageTemps: (BeverageTemp | null)[];
+  onSetBeverageTempAt: (index: number, temp: BeverageTemp) => void;
+  onSetAllBeverageTemps: (temp: BeverageTemp) => void;
   onClose: () => void;
   onAdjustOptionQty: (groupIdx: number, optionProdId: number, delta: number, maxAllowed: number) => void;
   onConfirmCustomProduct: () => void;
@@ -47,9 +50,23 @@ export interface ProductCustomizerModalProps {
     totalRequired: number;
     remainingInActive: number;
     firstIncompleteIdx: number;
+    selectedBeveragesCount: number;
+    requiredBeveragesCount: number;
   };
   getCandidateProductsForOption: (op: OpcionProducto) => Producto[];
   onShareProduct?: (prod: Producto) => void;
+}
+
+function getCleanTabLabel(grp: OpcionProducto): string {
+  const cleaned = cleanOptionGroupLabel(
+    grp.nombre_grupo,
+    grp.categoria_nombre,
+    grp.cantidad_max
+  );
+  if (/alitas/i.test(cleaned)) return 'Alitas';
+  if (/makis?/i.test(cleaned)) return 'Makis';
+  if (/salsas?/i.test(cleaned)) return 'Salsas';
+  return cleaned;
 }
 
 export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
@@ -61,8 +78,9 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
   itemModalNote,
   setItemModalNote,
   beverageTempReq,
-  beverageTemp,
-  setBeverageTemp,
+  beverageTemps,
+  onSetBeverageTempAt,
+  onSetAllBeverageTemps,
   onClose,
   onAdjustOptionQty,
   onConfirmCustomProduct,
@@ -70,6 +88,12 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
   getCandidateProductsForOption,
   onShareProduct,
 }) => {
+  const [flavorQuery, setFlavorQuery] = useState('');
+
+  useEffect(() => {
+    setFlavorQuery('');
+  }, [activeGroupIdx, customizingProduct?.id]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -85,22 +109,70 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
   if (!customizingProduct) return null;
 
   const activeChoiceGroups = getChoiceGroups(customizingProduct);
-  const currentOptionGroup = activeChoiceGroups[activeGroupIdx] || null;
+  const beverageTabIdx = activeChoiceGroups.length;
+  const isBeverageTab = beverageTempReq.required && activeGroupIdx === beverageTabIdx;
+  const totalTabs = activeChoiceGroups.length + (beverageTempReq.required ? 1 : 0);
+
+  const currentOptionGroup = !isBeverageTab ? activeChoiceGroups[activeGroupIdx] || null : null;
   const currentGroupCandidates = currentOptionGroup
     ? getCandidateProductsForOption(currentOptionGroup)
     : [];
+  const trimmedFlavorQuery = flavorQuery.trim().toLowerCase();
+  const visibleCandidates = trimmedFlavorQuery
+    ? currentGroupCandidates.filter((p) => {
+        const nameMatch = cleanFlavorDisplayName(p.nombre)
+          .toLowerCase()
+          .includes(trimmedFlavorQuery);
+        const descMatch = (p.descripcion || '').toLowerCase().includes(trimmedFlavorQuery);
+        return nameMatch || descMatch;
+      })
+    : currentGroupCandidates;
+
   const currentGroupMax = currentOptionGroup ? Number(currentOptionGroup.cantidad_max) || 1 : 1;
-  const currentGroupSelectedMap = groupSelections[activeGroupIdx] || {};
-  const currentGroupSelectedCount = Object.values(currentGroupSelectedMap).reduce((a, b) => a + b, 0);
-  const currentGroupProgressPct = Math.min(
+  const currentGroupSelectedMap = !isBeverageTab ? groupSelections[activeGroupIdx] || {} : {};
+  const currentGroupSelectedCount = Object.values(currentGroupSelectedMap).reduce(
+    (a, b) => a + b,
+    0
+  );
+
+  const requiredBevCount = beverageTempReq.required ? Math.max(1, beverageTempReq.count) : 0;
+  const selectedBeveragesCount = modalValidation.selectedBeveragesCount;
+  const missingFlavors = Math.max(0, modalValidation.totalRequired - modalValidation.totalSelected);
+  const missingBeverages = Math.max(0, requiredBevCount - selectedBeveragesCount);
+
+  const totalStepsRequired = modalValidation.totalRequired + requiredBevCount;
+  const totalStepsCompleted = modalValidation.totalSelected + selectedBeveragesCount;
+  const overallProgressPct = Math.min(
     100,
-    Math.round((currentGroupSelectedCount / Math.max(1, currentGroupMax)) * 100)
+    Math.round((totalStepsCompleted / Math.max(1, totalStepsRequired)) * 100)
   );
-  const missingFlavors = Math.max(
-    0,
-    modalValidation.totalRequired - modalValidation.totalSelected
+
+  const fixedOptions = getFixedOptions(customizingProduct);
+
+  const kitchenNoteBlock = (
+    <div className="pt-2 flex flex-col gap-1.5">
+      <label
+        htmlFor="item-kitchen-note"
+        className="flex items-center gap-1.5 text-xs text-[#A8A29E] uppercase tracking-wider font-semibold"
+      >
+        <NotePencil size={15} weight="regular" className="text-[#E51B1B]" />
+        <span>Nota especial (opcional)</span>
+      </label>
+      <input
+        id="item-kitchen-note"
+        type="text"
+        value={itemModalNote}
+        onChange={(e) => setItemModalNote(e.target.value)}
+        maxLength={120}
+        placeholder={
+          activeChoiceGroups.length > 0
+            ? 'Ej. Sin ajonjolí, salsa acevichada aparte...'
+            : 'Ej. Con vaso adicional, poco hielo...'
+        }
+        className="w-full bg-[#1C1C1F] border border-white/12 focus:border-[#E51B1B] rounded-lg px-3.5 py-2.5 text-sm text-[#F4EFE6] placeholder:text-zinc-500 outline-none transition-colors"
+      />
+    </div>
   );
-  const missingBeverageTemp = beverageTempReq.required && !beverageTemp;
 
   return (
     <>
@@ -113,350 +185,506 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`Personalizar ${customizingProduct.nombre}`}
-          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-xl flex flex-col max-h-[85dvh] bg-[#161616] rounded-t-2xl md:rounded-2xl shadow-[0_-8px_32px_rgba(0,0,0,0.85)] overflow-hidden border border-white/10"
+          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-xl flex flex-col max-h-[88dvh] bg-[#0D0D0D] text-[#F4EFE6] rounded-t-2xl md:rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.9)] overflow-hidden border border-white/12"
         >
           {/* Drag Handle (móvil) */}
-          <div className="w-full flex items-center justify-center pt-3 pb-1 md:hidden shrink-0">
+          <div className="w-full flex items-center justify-center pt-3 pb-1 md:hidden bg-[#111111] shrink-0">
             <div className="w-12 h-1.5 rounded-full bg-white/20" />
           </div>
 
-          {/* Cabecera del Modal */}
-          <header className="px-5 pt-3 pb-3 bg-[#161616] flex flex-col gap-1.5 border-b border-white/10 shrink-0">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="font-display text-2xl leading-tight font-bold text-[#F4EFE6]">
-                    {customizingProduct.nombre}
-                  </h2>
-                  {onShareProduct && (
+          {/* Cabecera Editorial */}
+          <header className="relative bg-[#111111] border-b border-white/10 shrink-0">
+            <div className="px-5 pt-3.5 pb-3.5 flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="font-display text-xl sm:text-2xl leading-tight font-bold text-white">
+                      {customizingProduct.nombre}
+                    </h2>
+                    {onShareProduct && (
+                      <button
+                        type="button"
+                        onClick={() => onShareProduct(customizingProduct)}
+                        aria-label="Compartir este plato"
+                        className="p-1.5 rounded-full bg-white/[0.06] hover:bg-white/12 text-[#A8A29E] hover:text-white transition-colors active:scale-[0.98] cursor-pointer"
+                      >
+                        <ShareNetwork size={15} weight="regular" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1">
+                    <span className="font-mono-ui tabular-nums text-sm font-semibold text-[#F4EFE6]">
+                      S/ {Number(customizingProduct.precio).toFixed(2)}
+                    </span>
+                    {fixedOptions.length > 0 && (
+                      <span className="text-xs text-emerald-400 font-medium inline-flex items-center gap-1">
+                        <CheckCircle size={13} weight="regular" className="shrink-0" />
+                        <span>Incluye {fixedOptions.join(' + ')}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Cerrar personalización"
+                  className="w-9 h-9 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/12 text-zinc-300 hover:text-white flex items-center justify-center transition-colors active:scale-[0.98] cursor-pointer border border-white/10"
+                >
+                  <X size={18} weight="regular" />
+                </button>
+              </div>
+
+              {/* Pestañas de pasos unificadas (Sabores + Bebidas) */}
+              {totalTabs > 1 && (
+                <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
+                  {activeChoiceGroups.map((grp, idx) => {
+                    const gSum = Object.values(groupSelections[idx] || {}).reduce(
+                      (a, b) => a + b,
+                      0
+                    );
+                    const gMax = Number(grp.cantidad_max) || 1;
+                    const isDone = gSum === gMax;
+                    const isCurrent = activeGroupIdx === idx;
+                    return (
+                      <button
+                        key={grp.id || idx}
+                        type="button"
+                        onClick={() => setActiveGroupIdx(idx)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] cursor-pointer ${
+                          isCurrent
+                            ? 'bg-[#E51B1B] text-white'
+                            : isDone
+                            ? 'bg-emerald-500/12 border border-emerald-500/30 text-emerald-300'
+                            : 'bg-[#1C1C1F] border border-white/12 text-[#C8C2B8] hover:text-white'
+                        }`}
+                      >
+                        {!isCurrent && isDone && <Check size={12} weight="bold" />}
+                        <span>{getCleanTabLabel(grp)}</span>
+                        <span className="font-mono-ui tabular-nums opacity-85">
+                          {gSum}/{gMax}
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  {beverageTempReq.required && (
                     <button
                       type="button"
-                      onClick={() => onShareProduct(customizingProduct)}
-                      aria-label="Compartir este plato"
-                      className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-[#F4EFE6] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer"
+                      onClick={() => setActiveGroupIdx(beverageTabIdx)}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors active:scale-[0.98] cursor-pointer ${
+                        isBeverageTab
+                          ? 'bg-[#E51B1B] text-white'
+                          : missingBeverages === 0
+                          ? 'bg-emerald-500/12 border border-emerald-500/30 text-emerald-300'
+                          : 'bg-[#1C1C1F] border border-white/12 text-[#C8C2B8] hover:text-white'
+                      }`}
                     >
-                      <ShareNetwork size={16} weight="regular" />
+                      {!isBeverageTab && missingBeverages === 0 ? (
+                        <Check size={12} weight="bold" />
+                      ) : (
+                        <Snowflake size={13} weight="regular" />
+                      )}
+                      <span>{beverageTempReq.count > 1 ? 'Bebidas' : 'Bebida'}</span>
+                      <span className="font-mono-ui tabular-nums opacity-85">
+                        {selectedBeveragesCount}/{requiredBevCount}
+                      </span>
                     </button>
                   )}
                 </div>
-                {getFixedOptions(customizingProduct).length > 0 && (
-                  <span className="text-xs text-emerald-400 mt-1 font-medium flex items-center gap-1">
-                    <CheckCircle size={14} weight="regular" className="shrink-0" />
-                    <span>Incluye: {getFixedOptions(customizingProduct).join(' + ')}</span>
-                  </span>
-                )}
+              )}
+
+              {/* Línea única limpia de instrucción y conteo del paso actual */}
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-[#C8C2B8] font-medium">
+                  {isBeverageTab
+                    ? beverageTempReq.count > 1
+                      ? `Elige la temperatura de tus ${beverageTempReq.count} bebidas`
+                      : 'Elige si deseas tu bebida helada o sin helar'
+                    : currentOptionGroup
+                    ? `Elige ${currentGroupMax} ${
+                        currentGroupMax === 1 ? 'sabor' : 'sabores'
+                      } de ${getCleanTabLabel(currentOptionGroup).toLowerCase()}`
+                    : 'Personaliza tu pedido'}
+                </span>
+                <span className="font-mono-ui tabular-nums font-semibold text-[#F4EFE6] shrink-0">
+                  {isBeverageTab
+                    ? `${selectedBeveragesCount} / ${requiredBevCount}`
+                    : `${currentGroupSelectedCount} / ${currentGroupMax}`}
+                </span>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Cerrar personalización"
-                className="w-9 h-9 rounded-full bg-[#1F1F1F] hover:bg-[#272727] text-zinc-400 hover:text-white flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border border-white/10"
-              >
-                <X size={18} weight="regular" />
-              </button>
             </div>
 
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-zinc-400">
-                {activeChoiceGroups.length > 0
-                  ? 'Elige tus sabores favoritos.'
-                  : 'Elige si deseas tu bebida helada o sin helar.'}
-              </p>
-              <span className="font-mono-ui tabular-nums text-base text-[#F4EFE6] font-semibold tracking-tight shrink-0 ml-2">
-                S/ {Number(customizingProduct.precio).toFixed(2)}
-              </span>
+            {/* Barra de progreso fina integrada al borde inferior */}
+            <div aria-hidden="true" className="h-[3px] w-full bg-white/[0.08]">
+              <div
+                className="h-full bg-[#E51B1B] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{ width: `${overallProgressPct}%` }}
+              />
             </div>
-
-            {/* Pestañas si el combo tiene más de 1 grupo de opciones */}
-            {activeChoiceGroups.length > 1 && (
-              <div className="flex gap-2 mt-1.5 overflow-x-auto hide-scrollbar">
-                {activeChoiceGroups.map((grp, idx) => {
-                  const gSum = Object.values(groupSelections[idx] || {}).reduce(
-                    (a, b) => a + b,
-                    0
-                  );
-                  const gMax = Number(grp.cantidad_max) || 1;
-                  const isDone = gSum === gMax;
-                  const isCurrent = activeGroupIdx === idx;
-                  return (
-                    <button
-                      key={grp.id || idx}
-                      type="button"
-                      onClick={() => setActiveGroupIdx(idx)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold uppercase flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
-                        isCurrent
-                          ? 'bg-[#E51B1B] text-white shadow'
-                          : isDone
-                          ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
-                          : 'bg-[#1F1F1F] text-zinc-400 hover:text-white border border-white/10'
-                      }`}
-                    >
-                      <span>
-                        {idx + 1}. {cleanOptionGroupLabel(grp.nombre_grupo, grp.categoria_nombre, grp.cantidad_max)}
-                      </span>
-                      <span className="font-mono-ui tabular-nums px-1.5 py-0.5 rounded-md bg-black/30 text-xs">
-                        {gSum}/{gMax}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* Barra de Progreso y Badge interactivo */}
-            {currentOptionGroup && (
-              <div className="mt-1 p-2.5 rounded-xl bg-[#0D0D0D] border border-white/10 flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <ForkKnife size={16} weight="regular" className="text-[#E51B1B]" />
-                    <span className="text-xs text-zinc-200 uppercase tracking-wider font-semibold">
-                      {cleanOptionGroupLabel(
-                        currentOptionGroup.nombre_grupo,
-                        currentOptionGroup.categoria_nombre,
-                        currentOptionGroup.cantidad_max
-                      )}
-                    </span>
-                  </div>
-                  <div
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wider ${
-                      currentGroupSelectedCount === currentGroupMax
-                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
-                    }`}
-                  >
-                    <span className="font-mono-ui tabular-nums">
-                      {currentGroupSelectedCount} / {currentGroupMax} seleccionados
-                    </span>
-                  </div>
-                </div>
-                <div className="w-full h-1.5 bg-[#1F1F1F] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[#E51B1B] rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    style={{ width: `${currentGroupProgressPct}%` }}
-                  />
-                </div>
-              </div>
-            )}
           </header>
 
-          {/* Lista Desplazable de Sabores Reales */}
+          {/* Cuerpo Scrollable */}
           <div
             key={activeGroupIdx}
-            className="flex-1 min-h-0 overflow-y-auto px-4 py-3 flex flex-col gap-2.5 custom-scrollbar nikkei-soft-reveal"
+            className="flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col gap-3.5 custom-scrollbar nikkei-soft-reveal"
           >
-            {currentGroupCandidates.map((saborProd) => {
-              const sid = Number(saborProd.id);
-              const count = currentGroupSelectedMap[sid] || 0;
-              const isSelected = count > 0;
-              const displayName = cleanFlavorDisplayName(saborProd.nombre);
-              const imgSrc = getProductoImagen(saborProd);
-              const isDefaultImg = isDefaultProductImage(imgSrc);
-
-              return (
-                <article
-                  key={saborProd.id}
-                  className={`p-2.5 rounded-xl flex items-center justify-between gap-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] border ${
-                    isSelected
-                      ? 'bg-[#1F1F1F] border-[#E51B1B]/60 shadow-[0_0_16px_rgba(229,27,27,0.15)]'
-                      : 'bg-[#0D0D0D] border-white/10 hover:bg-[#1F1F1F]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                    <div
-                      className={`relative w-14 h-14 rounded-lg overflow-hidden shrink-0 shadow-sm ${
-                        isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#0D0D0D]'
-                      }`}
-                    >
-                      <img
-                        className={`w-full h-full ${isDefaultImg ? 'object-contain' : 'object-cover'}`}
-                        src={imgSrc}
-                        alt={displayName}
-                        loading="lazy"
-                        onError={(e) => {
-                          if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault)) return;
-                          e.currentTarget.src = UMASHI_IMAGES.productoDefault;
-                          e.currentTarget.style.objectFit = 'contain';
-                          e.currentTarget.style.backgroundColor = '#E51B1B';
-                        }}
-                      />
-                      {isSelected && (
-                        <span className="font-mono-ui tabular-nums absolute bottom-0 right-0 px-1.5 py-0.5 bg-[#E51B1B] text-white text-xs font-bold rounded-tl-md">
-                          x{count}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex flex-col min-w-0 pr-1">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="text-sm sm:text-base font-semibold text-white line-clamp-2 leading-snug break-words">
-                          {displayName}
-                        </h3>
-                        {saborProd.etiqueta_web && (
-                          <span className="px-1.5 py-0.5 rounded-md bg-white/5 text-[#F4EFE6] border border-white/15 text-xs uppercase font-semibold">
-                            {saborProd.etiqueta_web}
-                          </span>
-                        )}
-                      </div>
-                      {saborProd.descripcion && (
-                        <p className="text-xs text-zinc-400 line-clamp-1 mt-0.5">
-                          {saborProd.descripcion}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Selector Numérico - / + */}
-                  <div className="flex items-center bg-[#0D0D0D] border border-white/10 rounded-lg p-0.5 shrink-0 shadow-inner">
-                    <button
-                      type="button"
-                      disabled={count <= 0}
-                      onClick={() =>
-                        onAdjustOptionQty(activeGroupIdx, sid, -1, currentGroupMax)
-                      }
-                      aria-label={`Disminuir ${displayName}`}
-                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        count > 0
-                          ? 'bg-[#161616] text-zinc-200 hover:bg-[#1F1F1F] active:scale-[0.98] cursor-pointer'
-                          : 'bg-[#161616]/30 text-zinc-600 cursor-not-allowed'
-                      }`}
-                    >
-                      <Minus size={14} weight="bold" />
-                    </button>
-
-                    <span
-                      className={`font-mono-ui tabular-nums w-7 text-center text-sm font-semibold ${
-                        isSelected ? 'text-[#F4EFE6]' : 'text-zinc-400'
-                      }`}
-                    >
-                      {count}
+            {isBeverageTab ? (
+              <>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Snowflake size={16} weight="duotone" className="text-[#E51B1B]" />
+                    <span className="text-sm font-semibold text-white">
+                      {beverageTempReq.label}
                     </span>
-
-                    <button
-                      type="button"
-                      disabled={currentGroupSelectedCount >= currentGroupMax}
-                      onClick={() =>
-                        onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax)
-                      }
-                      aria-label={`Aumentar ${displayName}`}
-                      className={`w-8 h-8 rounded-md flex items-center justify-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        currentGroupSelectedCount >= currentGroupMax
-                          ? 'bg-[#161616]/30 text-zinc-600 cursor-not-allowed'
-                          : isSelected
-                          ? 'bg-[#E51B1B] text-white hover:bg-[#C41414] active:scale-[0.98] cursor-pointer shadow-sm'
-                          : 'bg-[#161616] hover:bg-[#1F1F1F] text-zinc-200 active:scale-[0.98] cursor-pointer'
-                      }`}
-                    >
-                      <Plus size={14} weight="bold" />
-                    </button>
                   </div>
-                </article>
-              );
-            })}
-
-            {/* Selector Obligatorio de Temperatura de Bebida (Helada / Sin helar) */}
-            {beverageTempReq.required && (
-              <div className="mt-1 p-3 rounded-xl bg-[#0D0D0D] border border-white/10 flex flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-zinc-200 uppercase tracking-wider font-semibold">
-                    {beverageTempReq.isCombo
-                      ? `¿Cómo deseas la bebida (${beverageTempReq.label})? *`
-                      : '¿Cómo deseas tu bebida? *'}
-                  </span>
-                  {!beverageTemp && (
-                    <span className="px-2 py-0.5 rounded-full bg-white/5 text-[#F4EFE6] border border-white/15 text-[10px] uppercase font-bold tracking-wider shrink-0">
-                      Obligatorio
+                  {beverageTempReq.count > 1 && (
+                    <span className="text-xs font-mono-ui text-[#A8A29E]">
+                      {beverageTempReq.count} unidades incluidas
                     </span>
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setBeverageTemp('Helada')}
-                    aria-pressed={beverageTemp === 'Helada'}
-                    className={`py-3 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
-                      beverageTemp === 'Helada'
-                        ? 'bg-[#E51B1B] border-[#E51B1B] text-white shadow-[0_0_16px_rgba(229,27,27,0.22)]'
-                        : 'bg-[#161616] border-white/10 text-zinc-300 hover:bg-[#272727] hover:text-white'
-                    }`}
-                  >
-                    <Snowflake
-                      size={18}
-                      weight={beverageTemp === 'Helada' ? 'fill' : 'regular'}
-                    />
-                    <span>Helada</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBeverageTemp('Sin helar')}
-                    aria-pressed={beverageTemp === 'Sin helar'}
-                    className={`py-3 px-3 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer border ${
-                      beverageTemp === 'Sin helar'
-                        ? 'bg-[#E51B1B] border-[#E51B1B] text-white shadow-[0_0_16px_rgba(229,27,27,0.22)]'
-                        : 'bg-[#161616] border-white/10 text-zinc-300 hover:bg-[#272727] hover:text-white'
-                    }`}
-                  >
-                    <ThermometerSimple
-                      size={18}
-                      weight={beverageTemp === 'Sin helar' ? 'fill' : 'regular'}
-                    />
-                    <span>Sin helar</span>
-                  </button>
-                </div>
-              </div>
-            )}
+                {beverageTempReq.count <= 1 ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onSetBeverageTempAt(0, 'Helada')}
+                      aria-pressed={beverageTemps[0] === 'Helada'}
+                      className={`p-4 rounded-xl border text-left flex flex-col gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                        beverageTemps[0] === 'Helada'
+                          ? 'bg-[#E51B1B] border-[#E51B1B] text-white shadow-[0_8px_20px_rgba(229,27,27,0.28)]'
+                          : 'bg-[#141414] border-white/12 hover:border-white/30 text-[#F4EFE6]'
+                      }`}
+                    >
+                      <Snowflake
+                        size={22}
+                        weight="duotone"
+                        className={beverageTemps[0] === 'Helada' ? 'text-white' : 'text-[#E51B1B]'}
+                      />
+                      <div>
+                        <span className="block text-sm font-bold">Helada</span>
+                        <span
+                          className={`block text-xs mt-0.5 ${
+                            beverageTemps[0] === 'Helada' ? 'text-white/85' : 'text-[#A8A29E]'
+                          }`}
+                        >
+                          Fría, lista para tomar
+                        </span>
+                      </div>
+                    </button>
 
-            {/* Campo de Nota Especial del Plato */}
-            <div className="mt-2 pt-2 flex flex-col gap-1.5 pb-2">
-              <label
-                htmlFor="item-kitchen-note"
-                className="flex items-center gap-1.5 text-xs text-zinc-300 uppercase tracking-wider font-semibold"
-              >
-                <NotePencil size={16} weight="regular" className="text-[#E51B1B]" />
-                <span>Nota especial para cocina (opcional)</span>
-              </label>
-              <div className="w-full rounded-xl bg-[#0D0D0D] border border-white/10 p-2.5 focus-within:border-white/25 transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-inner">
-                <textarea
-                  id="item-kitchen-note"
-                  value={itemModalNote}
-                  onChange={(e) => setItemModalNote(e.target.value)}
-                  placeholder={
-                    activeChoiceGroups.length > 0
-                      ? 'Ej. sin ajonjolí, salsa acevichada aparte...'
-                      : 'Ej. con vaso adicional, poco hielo...'
-                  }
-                  rows={2}
-                  className="w-full bg-transparent text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none resize-none"
-                />
-              </div>
-            </div>
+                    <button
+                      type="button"
+                      onClick={() => onSetBeverageTempAt(0, 'Sin helar')}
+                      aria-pressed={beverageTemps[0] === 'Sin helar'}
+                      className={`p-4 rounded-xl border text-left flex flex-col gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                        beverageTemps[0] === 'Sin helar'
+                          ? 'bg-[#E51B1B] border-[#E51B1B] text-white shadow-[0_8px_20px_rgba(229,27,27,0.28)]'
+                          : 'bg-[#141414] border-white/12 hover:border-white/30 text-[#F4EFE6]'
+                      }`}
+                    >
+                      <ThermometerSimple
+                        size={22}
+                        weight="duotone"
+                        className={
+                          beverageTemps[0] === 'Sin helar' ? 'text-white' : 'text-[#E51B1B]'
+                        }
+                      />
+                      <div>
+                        <span className="block text-sm font-bold">Sin helar</span>
+                        <span
+                          className={`block text-xs mt-0.5 ${
+                            beverageTemps[0] === 'Sin helar' ? 'text-white/85' : 'text-[#A8A29E]'
+                          }`}
+                        >
+                          A temperatura ambiente
+                        </span>
+                      </div>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {/* Atajos rápidos de 1 toque */}
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-xs text-[#A8A29E]">Atajo rápido:</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onSetAllBeverageTemps('Helada')}
+                          className="px-3 py-1 rounded-full bg-[#1C1C1F] hover:bg-[#E51B1B] border border-white/12 hover:border-[#E51B1B] text-xs font-semibold text-[#F4EFE6] hover:text-white transition-colors cursor-pointer"
+                        >
+                          Todas heladas
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onSetAllBeverageTemps('Sin helar')}
+                          className="px-3 py-1 rounded-full bg-[#1C1C1F] hover:bg-[#E51B1B] border border-white/12 hover:border-[#E51B1B] text-xs font-semibold text-[#F4EFE6] hover:text-white transition-colors cursor-pointer"
+                        >
+                          Todas sin helar
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Lista individual por bebida */}
+                    <div className="rounded-xl bg-[#141414] border border-white/10 divide-y divide-white/[0.08] overflow-hidden">
+                      {Array.from({ length: beverageTempReq.count }, (_, idx) => {
+                        const selectedTemp = beverageTemps[idx] ?? null;
+                        return (
+                          <div
+                            key={idx}
+                            className="px-4 py-3 flex items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <span className="block text-sm font-semibold text-[#F4EFE6]">
+                                Bebida {idx + 1}
+                              </span>
+                              <span className="block text-xs text-[#A8A29E] truncate">
+                                {beverageTempReq.label}
+                              </span>
+                            </div>
+
+                            <div className="inline-flex items-center rounded-full bg-[#0D0D0D] border border-white/12 p-0.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => onSetBeverageTempAt(idx, 'Helada')}
+                                aria-pressed={selectedTemp === 'Helada'}
+                                className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                                  selectedTemp === 'Helada'
+                                    ? 'bg-[#E51B1B] text-white'
+                                    : 'text-[#A8A29E] hover:text-white'
+                                }`}
+                              >
+                                <Snowflake size={13} weight="regular" />
+                                <span>Helada</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onSetBeverageTempAt(idx, 'Sin helar')}
+                                aria-pressed={selectedTemp === 'Sin helar'}
+                                className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                                  selectedTemp === 'Sin helar'
+                                    ? 'bg-[#E51B1B] text-white'
+                                    : 'text-[#A8A29E] hover:text-white'
+                                }`}
+                              >
+                                <ThermometerSimple size={13} weight="regular" />
+                                <span>Sin helar</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {kitchenNoteBlock}
+              </>
+            ) : (
+              <>
+                {/* Buscador discreto si el grupo tiene más de 8 sabores */}
+                {currentGroupCandidates.length > 8 && (
+                  <div className="relative">
+                    <MagnifyingGlass
+                      size={15}
+                      weight="bold"
+                      className="text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                    />
+                    <input
+                      type="text"
+                      value={flavorQuery}
+                      onChange={(e) => setFlavorQuery(e.target.value)}
+                      placeholder="Buscar sabor..."
+                      aria-label="Buscar sabor"
+                      className="w-full bg-[#1C1C1F] border border-white/12 focus:border-[#E51B1B] rounded-lg pl-9 pr-8 py-2 text-xs text-[#F4EFE6] placeholder:text-zinc-500 outline-none transition-colors"
+                    />
+                    {flavorQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setFlavorQuery('')}
+                        aria-label="Limpiar búsqueda de sabor"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-0.5 cursor-pointer"
+                      >
+                        <X size={14} weight="bold" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* Lista editorial continua de sabores */}
+                {visibleCandidates.length === 0 ? (
+                  <div className="rounded-xl bg-[#141414] border border-white/10 p-6 text-center">
+                    <p className="text-xs text-[#A8A29E]">
+                      No encontramos sabores que coincidan con &ldquo;{flavorQuery}&rdquo;.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-[#141414] border border-white/10 divide-y divide-white/[0.07] overflow-hidden">
+                    {visibleCandidates.map((saborProd) => {
+                      const sid = Number(saborProd.id);
+                      const count = currentGroupSelectedMap[sid] || 0;
+                      const isSelected = count > 0;
+                      const canQuickAdd =
+                        count === 0 && currentGroupSelectedCount < currentGroupMax;
+                      const displayName = cleanFlavorDisplayName(saborProd.nombre);
+                      const imgSrc = getProductoImagen(saborProd);
+                      const isDefaultImg = isDefaultProductImage(imgSrc);
+
+                      return (
+                        <article
+                          key={saborProd.id}
+                          className={`px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors ${
+                            isSelected ? 'bg-[#E51B1B]/[0.07]' : 'hover:bg-white/[0.03]'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            disabled={!canQuickAdd}
+                            onClick={() => {
+                              if (canQuickAdd) {
+                                onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax);
+                              }
+                            }}
+                            className={`flex items-center gap-3 flex-1 min-w-0 text-left ${
+                              canQuickAdd ? 'cursor-pointer' : 'cursor-default'
+                            }`}
+                          >
+                            <div
+                              className={`w-11 h-11 rounded-lg overflow-hidden shrink-0 ${
+                                isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#0D0D0D]'
+                              }`}
+                            >
+                              <img
+                                className={`w-full h-full ${
+                                  isDefaultImg ? 'object-contain' : 'object-cover'
+                                }`}
+                                src={imgSrc}
+                                alt={displayName}
+                                loading="lazy"
+                                onError={(e) => {
+                                  if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault))
+                                    return;
+                                  e.currentTarget.src = UMASHI_IMAGES.productoDefault;
+                                  e.currentTarget.style.objectFit = 'contain';
+                                  e.currentTarget.style.backgroundColor = '#E51B1B';
+                                }}
+                              />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <h3 className="text-sm font-semibold text-white line-clamp-1">
+                                  {displayName}
+                                </h3>
+                                {saborProd.etiqueta_web && (
+                                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.07] text-[#F4EFE6] text-[10px] uppercase font-semibold tracking-wider">
+                                    {saborProd.etiqueta_web}
+                                  </span>
+                                )}
+                              </div>
+                              {saborProd.descripcion && (
+                                <p className="text-xs text-[#A8A29E] line-clamp-1 mt-0.5">
+                                  {saborProd.descripcion}
+                                </p>
+                              )}
+                            </div>
+                          </button>
+
+                          <div className="shrink-0">
+                            {count === 0 ? (
+                              <button
+                                type="button"
+                                disabled={currentGroupSelectedCount >= currentGroupMax}
+                                onClick={() =>
+                                  onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax)
+                                }
+                                className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 transition-colors active:scale-[0.96] ${
+                                  currentGroupSelectedCount >= currentGroupMax
+                                    ? 'bg-white/[0.04] text-zinc-600 cursor-not-allowed'
+                                    : 'bg-white/10 hover:bg-[#E51B1B] text-[#F4EFE6] hover:text-white cursor-pointer'
+                                }`}
+                              >
+                                <Plus size={12} weight="bold" />
+                                <span>Elegir</span>
+                              </button>
+                            ) : (
+                              <div className="flex items-center bg-[#0D0D0D] border border-white/15 rounded-full p-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onAdjustOptionQty(activeGroupIdx, sid, -1, currentGroupMax)
+                                  }
+                                  aria-label={`Disminuir ${displayName}`}
+                                  className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 active:scale-[0.96] transition-colors cursor-pointer"
+                                >
+                                  <Minus size={12} weight="bold" />
+                                </button>
+                                <span className="font-mono-ui tabular-nums w-6 text-center text-xs font-bold text-white">
+                                  {count}
+                                </span>
+                                <button
+                                  type="button"
+                                  disabled={currentGroupSelectedCount >= currentGroupMax}
+                                  onClick={() =>
+                                    onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax)
+                                  }
+                                  aria-label={`Aumentar ${displayName}`}
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                                    currentGroupSelectedCount >= currentGroupMax
+                                      ? 'text-zinc-600 cursor-not-allowed'
+                                      : 'bg-[#E51B1B] hover:bg-[#C41414] text-white active:scale-[0.96] cursor-pointer'
+                                  }`}
+                                >
+                                  <Plus size={12} weight="bold" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {!beverageTempReq.required && kitchenNoteBlock}
+              </>
+            )}
           </div>
 
-          {/* Footer Sticky de Confirmación */}
-          <footer className="p-4 bg-[#161616] shadow-[0_-4px_20px_rgba(0,0,0,0.5)] flex flex-col gap-2 border-t border-white/10">
-            <div className="flex items-center justify-between px-1">
+          {/* Pie Fijo Inteligente */}
+          <footer className="bg-[#111111] border-t border-white/10 px-5 py-3.5 flex flex-col gap-2.5 shrink-0">
+            <div className="flex items-center justify-between gap-2 text-xs">
               {modalValidation.isComplete ? (
-                <span className="text-xs text-emerald-400 font-medium flex items-center gap-1.5">
-                  <CheckCircle size={16} weight="regular" />
-                  <span>¡Selección completa! Listo para agregar al pedido.</span>
+                <span className="text-emerald-400 font-medium flex items-center gap-1.5">
+                  <CheckCircle size={15} weight="regular" className="shrink-0" />
+                  <span>Todo listo para agregar</span>
                 </span>
               ) : (
-                <span className="text-xs text-[#F4EFE6] flex items-center gap-1.5">
-                  <Info size={16} weight="regular" className="text-[#E51B1B]" />
+                <span className="text-[#C8C2B8] flex items-center gap-1.5">
+                  <Info size={15} weight="regular" className="text-[#E51B1B] shrink-0" />
                   <span>
-                    {missingFlavors > 0
-                      ? `Falta elegir ${missingFlavors} ${
-                          missingFlavors === 1 ? 'opción' : 'opciones'
+                    {missingFlavors > 0 && missingBeverages > 0
+                      ? `Faltan ${missingFlavors} ${
+                          missingFlavors === 1 ? 'sabor' : 'sabores'
+                        } y ${missingBeverages} ${
+                          missingBeverages === 1 ? 'bebida' : 'bebidas'
                         }`
-                      : missingBeverageTemp
-                      ? 'Elige si deseas tu bebida Helada o Sin helar'
-                      : 'Completa las opciones requeridas'}
+                      : missingFlavors > 0
+                      ? `Falta elegir ${missingFlavors} ${
+                          missingFlavors === 1 ? 'sabor' : 'sabores'
+                        }`
+                      : missingBeverages === 1
+                      ? 'Elige si deseas tu bebida helada o sin helar'
+                      : `Falta elegir temperatura de ${missingBeverages} bebidas`}
                   </span>
                 </span>
               )}
-              {modalValidation.totalRequired > 0 && (
-                <span className="font-mono-ui tabular-nums text-xs text-zinc-400">
-                  {modalValidation.totalSelected}/{modalValidation.totalRequired} total
+
+              {totalStepsRequired > 0 && (
+                <span className="font-mono-ui tabular-nums text-[#A8A29E] shrink-0">
+                  {totalStepsCompleted}/{totalStepsRequired}
                 </span>
               )}
             </div>
@@ -464,23 +692,28 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
             <button
               type="button"
               onClick={onConfirmCustomProduct}
-              className={`w-full py-3.5 px-4 rounded-full text-sm font-semibold flex items-center justify-between transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
+              className={`w-full py-3.5 px-5 rounded-full text-sm font-semibold flex items-center justify-between transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                 modalValidation.isComplete
-                  ? 'bg-[#E51B1B] hover:bg-[#C41414] text-white shadow-[0_4px_24px_rgba(229,27,27,0.35)]'
-                  : 'bg-[#1F1F1F] text-zinc-500 border border-white/10 cursor-not-allowed'
+                  ? 'bg-[#E51B1B] hover:bg-[#C41414] text-white shadow-[0_6px_20px_rgba(229,27,27,0.3)]'
+                  : 'bg-[#1C1C1F] hover:bg-[#272727] border border-white/15 text-[#F4EFE6]'
               }`}
             >
               <span className="flex items-center gap-2">
-                <ShoppingCartSimple size={20} weight="regular" />
+                {modalValidation.isComplete && <ShoppingCartSimple size={18} weight="bold" />}
                 <span>
                   {modalValidation.isComplete
                     ? editingCartItemId
-                      ? 'Guardar Cambios'
-                      : 'Agregar al Pedido'
+                      ? 'Guardar cambios'
+                      : 'Agregar al pedido'
                     : missingFlavors > 0
-                    ? `Elegir ${missingFlavors} más`
-                    : 'Elige Helada o Sin helar'}
+                    ? `Falta elegir ${missingFlavors} ${
+                        missingFlavors === 1 ? 'sabor' : 'sabores'
+                      }`
+                    : missingBeverages === 1
+                    ? 'Elegir temperatura de bebida'
+                    : `Faltan ${missingBeverages} bebidas`}
                 </span>
+                {!modalValidation.isComplete && <ArrowRight size={15} weight="bold" />}
               </span>
               <span className="font-mono-ui tabular-nums text-base font-semibold">
                 S/ {Number(customizingProduct.precio).toFixed(2)}
