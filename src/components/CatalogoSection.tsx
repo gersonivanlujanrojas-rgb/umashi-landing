@@ -229,14 +229,14 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
       id="catalogo-carta"
       className="nikkei-paper-surface w-full scroll-mt-[116px] sm:scroll-mt-[128px] text-[#111111]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-12 sm:pt-7 sm:pb-16">
         {/* Cabecera tipo carta impresa */}
-        <RevealBox className="pb-6 mb-7 border-b border-black/12 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+        <RevealBox className="pb-3.5 mb-3.5 border-b border-black/12 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 className="font-display heading-3 sm:heading-2 text-[#111111]">
+            <h2 className="font-display heading-4 sm:heading-3 text-[#111111]">
               Nuestra carta
             </h2>
-            <p className="body-6 sm:body-3 text-[#524E47] mt-1.5">
+            <p className="body-6 sm:body-4 text-[#524E47] mt-0.5">
               Makis, alitas en salsas de la casa, barcos y combos hechos al momento.
             </p>
           </div>
@@ -313,7 +313,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
 
         {/* Grid / Lista rápida de Productos con Estabilidad Visual */}
         <div className="w-full min-w-0 min-h-[340px]">
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
             <p className="caption-2 text-[#524E47] font-mono-ui">
               {isSearching
                 ? `Resultados en toda la carta · ${productosFiltrados.length} platos`
@@ -924,8 +924,8 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                       </div>
 
                       {/* En Tablet y Desktop (sm+): Fila Precio + Botón ancho rojo oficial */}
-                      <div className="hidden sm:flex flex-col gap-3 px-4 pb-4 pt-2 mt-auto">
-                        <div className="flex items-center justify-between gap-2 border-t border-black/10 pt-3">
+                      <div className="hidden sm:flex flex-col gap-2.5 px-4 pb-3.5 pt-1.5 mt-auto">
+                        <div className="flex items-center justify-between gap-2 border-t border-black/10 pt-2.5">
                           <span className="caption-4 uppercase tracking-wider text-[#524E47]">
                             {producto.categoria}
                           </span>
