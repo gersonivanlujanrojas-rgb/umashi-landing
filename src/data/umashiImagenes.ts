@@ -67,7 +67,7 @@ export const OFFICIAL_PRODUCT_PHOTOS: Record<string, string> = {
   'shot de tequila': '/images/productos/shot-de-tequila.webp',
   '1.5 l coca cola': '/images/productos/coca-cola-1-5l.webp?v=2',
   '500 ml coca cola': '/images/productos/coca-cola-500ml.webp?v=2',
-  '500 ml fanta': '/images/productos/fanta-500ml.webp?v=2',
+  '500 ml fanta': '/images/productos/fanta-500ml.webp?v=3',
   '1.5 l inca kola': '/images/productos/inka-kola-1-5l.webp?v=2',
   '500 ml inca kola': '/images/productos/inka-kola-500ml.webp?v=2',
   '1l limonada': '/images/productos/limonada-1l.webp?v=2',
