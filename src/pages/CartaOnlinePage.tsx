@@ -519,13 +519,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     const basePills = [
       { id: 'MAKIS', label: 'Makis', matchCategorias: ['MAKIS'] },
       { id: 'ALITAS', label: 'Alitas', matchCategorias: ['ALITAS'] },
-      { id: 'COMBOS', label: 'Combos', matchCategorias: ['COMBOS'] },
-      { id: 'BARCOS_ALITAS', label: 'Barcos de Alitas', matchCategorias: ['BARCOS DE ALITAS'] },
-      { id: 'BARCOS_MAKIS', label: 'Barcos de Makis', matchCategorias: ['BARCOS DE MAKIS'] },
       { id: 'COMBIMAKIS', label: 'Combimakis', matchCategorias: ['COMBIMAKIS'] },
       { id: 'POKES', label: 'Pokes', matchCategorias: ['POKES'] },
-      { id: 'EXTRAS', label: 'Extras', matchCategorias: ['EXTRAS'] },
+      { id: 'COMBOS', label: 'Combos', matchCategorias: ['COMBOS'] },
       { id: 'JUGOS', label: 'Jugos y Bebidas', matchCategorias: ['JUGOS', 'BEBIDAS SIN ALCOHOL', 'GASEOSAS'] },
+      { id: 'BARCOS_MAKIS', label: 'Barcos de Makis', matchCategorias: ['BARCOS DE MAKIS'] },
+      { id: 'BARCOS_ALITAS', label: 'Barcos de Alitas', matchCategorias: ['BARCOS DE ALITAS'] },
+      { id: 'EXTRAS', label: 'Extras', matchCategorias: ['EXTRAS'] },
       { id: 'COCTELES', label: 'Cocteles', matchCategorias: ['BEBIDAS CON ALCOHOL'] },
       { id: 'SALSAS', label: 'Salsas', matchCategorias: ['SABORES Y SALSAS ADICIONALES'] },
     ];
