@@ -120,12 +120,6 @@
       "nombre": "COMBIMAKIS",
       "descripcion": "Combos de media tabla de makis",
       "activo": true
-    },
-    {
-      "id": 100,
-      "nombre": "Cortesía cumpleaños",
-      "descripcion": "",
-      "activo": true
     }
   ],
   "productos": [
@@ -2395,60 +2389,6 @@
       "destacado_web": false,
       "etiqueta_web": null,
       "opciones": [],
-      "combo_items": []
-    },
-    {
-      "id": 669,
-      "nombre": "Cortesía de cumpleaños",
-      "descripcion": "",
-      "precio": "0.00",
-      "es_combo": false,
-      "es_solo_opcion": false,
-      "activo": true,
-      "categoria_id": 100,
-      "categoria": "Cortesía cumpleaños",
-      "imagen_url": null,
-      "destacado_web": false,
-      "etiqueta_web": null,
-      "opciones": [
-        {
-          "id": 62,
-          "producto_id": 669,
-          "nombre_grupo": "Sabores a elección",
-          "cantidad_max": 1,
-          "es_fijo": false,
-          "fuente_categoria_id": null,
-          "fuente_producto_id": null,
-          "productos_permitidos_ids": [
-            639,
-            636,
-            637,
-            638,
-            653,
-            654,
-            655,
-            627,
-            629,
-            626,
-            628
-          ],
-          "categoria_nombre": null,
-          "producto_nombre": null,
-          "productos_permitidos_nombres": [
-            "500 ml Coca Cola",
-            "500 ml Fanta",
-            "500 ml Inca Kola",
-            "500ML Limonada",
-            "500ML Limonada Frozen",
-            "500ML Maracuyá",
-            "500ML Maracuyá Frozen",
-            "Chilcano",
-            "Daiquiri",
-            "Mojito Clasico",
-            "Mojito de Maracuyá"
-          ]
-        }
-      ],
       "combo_items": []
     }
   ]

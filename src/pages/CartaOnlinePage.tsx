@@ -13,6 +13,7 @@ import type {
 } from '../types/landing';
 import {
   CARTA_PUBLICA,
+  isInternalCourtesyItem,
   parseCartaPublicaPayload,
   type CartaPublicaPayload,
 } from '../data/cartaPublicaLoader';
@@ -482,7 +483,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         p.activo &&
         !p.es_solo_opcion &&
         String(p.categoria_id) !== '81' &&
-        (p.categoria || '').toUpperCase() !== 'SABORES DE ALITAS'
+        (p.categoria || '').toUpperCase() !== 'SABORES DE ALITAS' &&
+        !isInternalCourtesyItem(p.nombre) &&
+        !isInternalCourtesyItem(p.categoria)
     );
   }, [productos]);
 

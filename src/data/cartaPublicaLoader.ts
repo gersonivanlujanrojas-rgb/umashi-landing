@@ -15,6 +15,15 @@ export interface CartaPublicaPayload {
   productos: Producto[];
 }
 
+export function isInternalCourtesyItem(text?: string | null): boolean {
+  if (!text) return false;
+  const normalized = text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return normalized.includes('cortesia') || normalized.includes('cumpleano');
+}
+
 export function parseCartaPublicaPayload(
   rawInput: Partial<CartaPublicaPayload> | null | undefined,
   fallbackGeneratedAt?: string
@@ -36,17 +45,25 @@ export function parseCartaPublicaPayload(
 
   const categoriasParsed: Categoria[] = (
     Array.isArray(input.categorias) ? input.categorias : []
-  ).map((c: any) => ({
-    id: String(c.id),
-    nombre: c.nombre || '',
-    descripcion: c.descripcion || null,
-    activo: Boolean(c.activo),
-  }));
+  )
+    .filter((c: any) => c && !isInternalCourtesyItem(c.nombre))
+    .map((c: any) => ({
+      id: String(c.id),
+      nombre: c.nombre || '',
+      descripcion: c.descripcion || null,
+      activo: Boolean(c.activo),
+    }));
 
   const productosParsed: Producto[] = (
     Array.isArray(input.productos) ? input.productos : []
   )
-    .filter((p: any) => p && Boolean(p.activo))
+    .filter(
+      (p: any) =>
+        p &&
+        Boolean(p.activo) &&
+        !isInternalCourtesyItem(p.nombre) &&
+        !isInternalCourtesyItem(p.categoria)
+    )
     .map((p: any) => {
       const precioNum =
         typeof p.precio === 'number'

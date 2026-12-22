@@ -18,7 +18,6 @@ import type { Producto, OpcionProducto } from '../types/landing';
 import {
   getProductoImagen,
   isDefaultProductImage,
-  UMASHI_IMAGES,
 } from '../data/umashiImagenes';
 import {
   getChoiceGroups,
@@ -89,6 +88,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
   onShareProduct,
 }) => {
   const [flavorQuery, setFlavorQuery] = useState('');
+  const [brokenImages, setBrokenImages] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     setFlavorQuery('');
@@ -185,7 +185,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`Personalizar ${customizingProduct.nombre}`}
-          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-xl flex flex-col max-h-[88dvh] bg-[#0D0D0D] text-[#F4EFE6] rounded-t-2xl md:rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.9)] overflow-hidden border border-white/12"
+          className="pointer-events-auto nikkei-modal-enter w-full max-w-2xl md:max-w-2xl flex flex-col max-h-[88dvh] bg-[#0D0D0D] text-[#F4EFE6] rounded-t-2xl md:rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.9)] overflow-hidden border border-white/12"
         >
           {/* Drag Handle (móvil) */}
           <div className="w-full flex items-center justify-center pt-3 pb-1 md:hidden bg-[#111111] shrink-0">
@@ -495,7 +495,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                   </div>
                 )}
 
-                {/* Lista editorial continua de sabores */}
+                {/* Grilla editorial de tarjetas de sabores */}
                 {visibleCandidates.length === 0 ? (
                   <div className="rounded-xl bg-[#141414] border border-white/10 p-6 text-center">
                     <p className="text-xs text-[#A8A29E]">
@@ -503,22 +503,25 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                     </p>
                   </div>
                 ) : (
-                  <div className="rounded-xl bg-[#141414] border border-white/10 divide-y divide-white/[0.07] overflow-hidden">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     {visibleCandidates.map((saborProd) => {
                       const sid = Number(saborProd.id);
                       const count = currentGroupSelectedMap[sid] || 0;
                       const isSelected = count > 0;
-                      const canQuickAdd =
-                        count === 0 && currentGroupSelectedCount < currentGroupMax;
+                      const isMaxReached = currentGroupSelectedCount >= currentGroupMax;
+                      const canQuickAdd = count === 0 && !isMaxReached;
                       const displayName = cleanFlavorDisplayName(saborProd.nombre);
                       const imgSrc = getProductoImagen(saborProd);
                       const isDefaultImg = isDefaultProductImage(imgSrc);
+                      const showPhoto = !isDefaultImg && !brokenImages[sid];
 
                       return (
                         <article
                           key={saborProd.id}
-                          className={`px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors ${
-                            isSelected ? 'bg-[#E51B1B]/[0.07]' : 'hover:bg-white/[0.03]'
+                          className={`group flex flex-col rounded-xl border overflow-hidden transition-all duration-150 ${
+                            isSelected
+                              ? 'bg-[#1B1212] border-[#E51B1B] ring-1 ring-[#E51B1B]/40'
+                              : 'bg-[#141414] border-white/10 hover:border-white/25'
                           }`}
                         >
                           <button
@@ -529,92 +532,105 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                                 onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax);
                               }
                             }}
-                            className={`flex items-center gap-3 flex-1 min-w-0 text-left ${
+                            aria-label={canQuickAdd ? `Elegir ${displayName}` : displayName}
+                            className={`flex-1 flex flex-col text-left ${
                               canQuickAdd ? 'cursor-pointer' : 'cursor-default'
                             }`}
                           >
                             <div
-                              className={`w-11 h-11 rounded-lg overflow-hidden shrink-0 ${
-                                isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#0D0D0D]'
+                              className={`relative w-full aspect-[4/3] overflow-hidden shrink-0 ${
+                                showPhoto ? 'bg-[#0D0D0D]' : 'bg-[#19191C]'
                               }`}
                             >
-                              <img
-                                className={`w-full h-full ${
-                                  isDefaultImg ? 'object-contain' : 'object-cover'
-                                }`}
-                                src={imgSrc}
-                                alt={displayName}
-                                loading="lazy"
-                                onError={(e) => {
-                                  if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault))
-                                    return;
-                                  e.currentTarget.src = UMASHI_IMAGES.productoDefault;
-                                  e.currentTarget.style.objectFit = 'contain';
-                                  e.currentTarget.style.backgroundColor = '#E51B1B';
-                                }}
-                              />
+                              {showPhoto ? (
+                                <img
+                                  src={imgSrc}
+                                  alt={displayName}
+                                  loading="lazy"
+                                  onError={() =>
+                                    setBrokenImages((prev) =>
+                                      prev[sid] ? prev : { ...prev, [sid]: true }
+                                    )
+                                  }
+                                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                                />
+                              ) : (
+                                <div className="w-full h-full flex items-center justify-center">
+                                  <div className="w-11 h-11 rounded-lg bg-[#E51B1B]/12 border border-[#E51B1B]/25 flex items-center justify-center">
+                                    <span className="font-display text-[10px] font-extrabold tracking-tight text-[#E51B1B]/80">
+                                      UMĀSHI
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+
+                              {saborProd.etiqueta_web && (
+                                <span className="absolute top-1.5 left-1.5 bg-black/70 backdrop-blur-sm text-[#F4EFE6] text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md">
+                                  {saborProd.etiqueta_web}
+                                </span>
+                              )}
+
+                              {count > 0 && (
+                                <span className="absolute top-1.5 right-1.5 bg-[#E51B1B] text-white font-mono-ui tabular-nums text-[11px] font-bold px-2 py-0.5 rounded-full shadow-md">
+                                  ×{count}
+                                </span>
+                              )}
                             </div>
 
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <h3 className="text-sm font-semibold text-white line-clamp-1">
-                                  {displayName}
-                                </h3>
-                                {saborProd.etiqueta_web && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-white/[0.07] text-[#F4EFE6] text-[10px] uppercase font-semibold tracking-wider">
-                                    {saborProd.etiqueta_web}
-                                  </span>
-                                )}
-                              </div>
+                            <div className="p-2.5 pb-0 flex-1 flex flex-col">
+                              <h3 className="text-xs sm:text-[13px] font-semibold text-white leading-snug line-clamp-2">
+                                {displayName}
+                              </h3>
                               {saborProd.descripcion && (
-                                <p className="text-xs text-[#A8A29E] line-clamp-1 mt-0.5">
+                                <p className="text-[11px] text-[#A8A29E] line-clamp-1 mt-0.5">
                                   {saborProd.descripcion}
                                 </p>
                               )}
                             </div>
                           </button>
 
-                          <div className="shrink-0">
+                          <div className="p-2.5 pt-2">
                             {count === 0 ? (
                               <button
                                 type="button"
-                                disabled={currentGroupSelectedCount >= currentGroupMax}
+                                disabled={isMaxReached}
                                 onClick={() =>
                                   onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax)
                                 }
-                                className={`px-3 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1 transition-colors active:scale-[0.96] ${
-                                  currentGroupSelectedCount >= currentGroupMax
-                                    ? 'bg-white/[0.04] text-zinc-600 cursor-not-allowed'
-                                    : 'bg-white/10 hover:bg-[#E51B1B] text-[#F4EFE6] hover:text-white cursor-pointer'
+                                aria-label={`Elegir ${displayName}`}
+                                className={`w-full py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors ${
+                                  isMaxReached
+                                    ? 'bg-white/[0.03] text-zinc-600 cursor-not-allowed'
+                                    : 'bg-white/[0.08] hover:bg-[#E51B1B] text-[#F4EFE6] hover:text-white cursor-pointer'
                                 }`}
                               >
                                 <Plus size={12} weight="bold" />
                                 <span>Elegir</span>
                               </button>
                             ) : (
-                              <div className="flex items-center bg-[#0D0D0D] border border-white/15 rounded-full p-0.5">
+                              <div className="w-full flex items-center justify-between bg-[#0D0D0D] border border-white/15 rounded-lg p-0.5">
                                 <button
                                   type="button"
                                   onClick={() =>
                                     onAdjustOptionQty(activeGroupIdx, sid, -1, currentGroupMax)
                                   }
                                   aria-label={`Disminuir ${displayName}`}
-                                  className="w-7 h-7 rounded-full flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 active:scale-[0.96] transition-colors cursor-pointer"
+                                  className="w-7 h-7 rounded-md flex items-center justify-center text-zinc-300 hover:text-white hover:bg-white/10 active:scale-[0.96] transition-colors cursor-pointer"
                                 >
                                   <Minus size={12} weight="bold" />
                                 </button>
-                                <span className="font-mono-ui tabular-nums w-6 text-center text-xs font-bold text-white">
+                                <span className="font-mono-ui tabular-nums text-xs font-bold text-white">
                                   {count}
                                 </span>
                                 <button
                                   type="button"
-                                  disabled={currentGroupSelectedCount >= currentGroupMax}
+                                  disabled={isMaxReached}
                                   onClick={() =>
                                     onAdjustOptionQty(activeGroupIdx, sid, 1, currentGroupMax)
                                   }
                                   aria-label={`Aumentar ${displayName}`}
-                                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
-                                    currentGroupSelectedCount >= currentGroupMax
+                                  className={`w-7 h-7 rounded-md flex items-center justify-center transition-colors ${
+                                    isMaxReached
                                       ? 'text-zinc-600 cursor-not-allowed'
                                       : 'bg-[#E51B1B] hover:bg-[#C41414] text-white active:scale-[0.96] cursor-pointer'
                                   }`}
