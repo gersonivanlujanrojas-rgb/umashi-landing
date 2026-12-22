@@ -328,7 +328,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
           {/* Cuerpo Scrollable */}
           <div
             key={activeGroupIdx}
-            className="flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col gap-3.5 custom-scrollbar nikkei-soft-reveal"
+            className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 space-y-3.5 custom-scrollbar nikkei-soft-reveal"
           >
             {isBeverageTab ? (
               <>
@@ -352,56 +352,38 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                       type="button"
                       onClick={() => onSetBeverageTempAt(0, 'Helada')}
                       aria-pressed={beverageTemps[0] === 'Helada'}
-                      className={`p-4 rounded-xl border text-left flex flex-col gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                      className={`px-4 py-3.5 rounded-xl border flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                         beverageTemps[0] === 'Helada'
                           ? 'bg-[#E51B1B] border-[#E51B1B] text-white shadow-[0_8px_20px_rgba(229,27,27,0.28)]'
                           : 'bg-[#141414] border-white/12 hover:border-white/30 text-[#F4EFE6]'
                       }`}
                     >
                       <Snowflake
-                        size={22}
+                        size={20}
                         weight="duotone"
                         className={beverageTemps[0] === 'Helada' ? 'text-white' : 'text-[#E51B1B]'}
                       />
-                      <div>
-                        <span className="block text-sm font-bold">Helada</span>
-                        <span
-                          className={`block text-xs mt-0.5 ${
-                            beverageTemps[0] === 'Helada' ? 'text-white/85' : 'text-[#A8A29E]'
-                          }`}
-                        >
-                          Fría, lista para tomar
-                        </span>
-                      </div>
+                      <span className="text-sm font-bold">Helada</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => onSetBeverageTempAt(0, 'Sin helar')}
                       aria-pressed={beverageTemps[0] === 'Sin helar'}
-                      className={`p-4 rounded-xl border text-left flex flex-col gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                      className={`px-4 py-3.5 rounded-xl border flex items-center justify-center gap-2.5 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                         beverageTemps[0] === 'Sin helar'
                           ? 'bg-[#E51B1B] border-[#E51B1B] text-white shadow-[0_8px_20px_rgba(229,27,27,0.28)]'
                           : 'bg-[#141414] border-white/12 hover:border-white/30 text-[#F4EFE6]'
                       }`}
                     >
                       <ThermometerSimple
-                        size={22}
+                        size={20}
                         weight="duotone"
                         className={
                           beverageTemps[0] === 'Sin helar' ? 'text-white' : 'text-[#E51B1B]'
                         }
                       />
-                      <div>
-                        <span className="block text-sm font-bold">Sin helar</span>
-                        <span
-                          className={`block text-xs mt-0.5 ${
-                            beverageTemps[0] === 'Sin helar' ? 'text-white/85' : 'text-[#A8A29E]'
-                          }`}
-                        >
-                          A temperatura ambiente
-                        </span>
-                      </div>
+                      <span className="text-sm font-bold">Sin helar</span>
                     </button>
                   </div>
                 ) : (
