@@ -1048,10 +1048,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const umashiFastCode = useMemo(() => {
     const cleanContactPhone = contactPhone.trim();
     const detalleServicioForCode =
-      activeServiceDetail && cleanContactPhone
-        ? `${activeServiceDetail} · Cel: ${cleanContactPhone}`
-        : activeServiceDetail ||
-          (cleanContactPhone ? `Cel: ${cleanContactPhone}` : orderMode === 'MESA' ? '' : undefined);
+      cleanContactPhone && activeServiceDetail
+        ? `${cleanContactPhone} - ${activeServiceDetail}`
+        : cleanContactPhone || activeServiceDetail || (orderMode === 'MESA' ? '' : undefined);
 
     return encodeUmashiOrderCode(
       cart.map((item) => ({
