@@ -17,7 +17,7 @@ import {
   parseCartaPublicaPayload,
   type CartaPublicaPayload,
 } from '../data/cartaPublicaLoader';
-import { fetchLivePublicCatalogo } from '../services/publicApi';
+import { fetchLivePublicCatalogo, registerShortWebOrder } from '../services/publicApi';
 import { encodeUmashiOrderCode } from '../utils/umashiOrderCode';
 import {
   buildGoogleMapsUrl,
@@ -184,7 +184,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [liveFestividad, setLiveFestividad] = useState<FestividadPublica | null>(null);
   const lastSyncAttemptRef = useRef<number>(0);
   const { runWithCooldown } = useActionCooldown();
-  const { isLocked: isSendingWhatsApp, trigger: triggerSendWhatsApp } = useSubmitCooldown(1500);
+  const { isLocked: isSendingWhatsApp, trigger: triggerSendWhatsApp } = useSubmitCooldown(2500);
 
   useEffect(() => {
     let cancelled = false;
@@ -1149,6 +1149,30 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       const safeDetail = safeWa(activeServiceDetail);
       const safePhone = safeWa(contactPhone);
 
+      const cleanContactPhone = contactPhone.trim();
+      const detalleServicioForCode =
+        cleanContactPhone && activeServiceDetail
+          ? `${cleanContactPhone} - ${activeServiceDetail}`
+          : cleanContactPhone || activeServiceDetail || (orderMode === 'MESA' ? '' : undefined);
+
+      const resumenItems = cart
+        .map((i) => `${i.cantidad}x ${i.producto.nombre}`)
+        .join(', ')
+        .slice(0, 380);
+
+      const localDeliveryFee =
+        orderMode === 'DELIVERY' &&
+        deliveryQuote?.modalidad === 'LOCAL' &&
+        typeof deliveryQuote.costoEnvio === 'number'
+          ? deliveryQuote.costoEnvio
+          : 0;
+
+      const costoEnvioForOrder =
+        orderMode === 'DELIVERY' && deliveryQuote ? localDeliveryFee : undefined;
+
+      const estimatedTotal =
+        Math.round((subtotalCart + localDeliveryFee + Number.EPSILON) * 100) / 100;
+
       const modalidadLines: string[] = [];
       if (orderMode === 'DELIVERY') {
         if (deliveryCoords && deliveryQuote) {
@@ -1181,71 +1205,116 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         modalidadLines.push(`Teléfono de contacto: *${safePhone}*`);
       }
 
-      const lines: string[] = [
-        `NUEVO PEDIDO - UMASHI MAKIBAR 🍣🔥`,
-        `----------------------------------`,
-        `Código Rápido: ${umashiFastCode}`,
-        ...modalidadLines,
-        `----------------------------------`,
-      ];
+      const cartSnapshot = structuredClone(cart);
+      const totalCartItemsSnapshot = totalCartItems;
+      const subtotalCartSnapshot = subtotalCart;
+      const notasCocinaSnapshot = notasCocinaGeneral.trim();
+      const umashiFastCodeSnapshot = umashiFastCode;
+      const serviceTypeSnapshot = activeServiceType;
+      const repartidorTipoSnapshot =
+        orderMode === 'DELIVERY' ? deliveryQuote?.modalidad : undefined;
 
-      cart.forEach((item) => {
-        const flavorSpecs = item.saboresDetalle.map((s) =>
-          s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre
-        );
-        const fixedText =
-          item.incluidosFijos.length > 0
-            ? `Incluye: ${item.incluidosFijos.join(' + ')}`
-            : '';
-        const specSections = [flavorSpecs.join(', '), fixedText].filter(Boolean);
-        const specsStr = specSections.length > 0 ? ` (${specSections.join(' · ')})` : '';
-        lines.push(`• ${item.cantidad}x ${item.producto.nombre}${specsStr}`);
-        if (item.observacion?.trim()) {
-          lines.push(`  Nota: ${safeWa(item.observacion)}`);
+      const isMobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const waWindow = !isMobileDevice ? window.open('about:blank', '_blank') : null;
+      if (waWindow) {
+        try {
+          waWindow.document.title = 'Abriendo WhatsApp · Umashi Makibar';
+          waWindow.document.body.innerHTML =
+            '<div style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#111111;color:#F4EFE6;text-align:center;padding:24px;"><div><p style="font-size:16px;font-weight:600;margin:0 0 6px;">Preparando tu pedido...</p><p style="font-size:13px;color:#A8A29E;margin:0;">Redirigiendo a WhatsApp en un instante.</p></div></div>';
+        } catch {
+          // ignore popup document write errors
         }
-      });
-
-      lines.push(`----------------------------------`);
-      if (notasCocinaGeneral.trim()) {
-        lines.push(`Notas para cocina: ${notasCocinaGeneral.trim()}`);
-      }
-      lines.push(`Hola Umashi, envío mi pedido con mi código rápido para atención inmediata.`);
-
-      const encodedText = encodeURIComponent(lines.join('\n'));
-      window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`, '_blank');
-
-      // Guardar último pedido confirmado para permitir repetir en 1 toque sin cuentas
-      const previewLabels = cart
-        .slice(0, 2)
-        .map((item) => `${item.cantidad}× ${item.producto.nombre}`);
-      const extraCount = cart.length > 2 ? ` +${cart.length - 2}` : '';
-      const nextLastOrder: LastConfirmedOrder = {
-        savedAt: new Date().toISOString(),
-        items: structuredClone(cart),
-        totalItems: totalCartItems,
-        subtotal: subtotalCart,
-        summary: `${previewLabels.join(' + ')}${extraCount}`,
-      };
-      setLastOrder(nextLastOrder);
-      setLastOrderDismissed(false);
-      try {
-        localStorage.setItem(CACHE_KEY_LAST_ORDER, JSON.stringify(nextLastOrder));
-      } catch {
-        // ignore storage errors
       }
 
-      // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
-      setCart([]);
-      setNotasCocinaGeneral('');
-      setAcceptedTerms(false);
-      setTermsError('');
-      setIsCartDrawerOpen(false);
-      try {
-        localStorage.removeItem(CACHE_KEY_CART);
-      } catch {
-        // ignore storage errors
-      }
-      toast.success('¡Pedido enviado a WhatsApp! Tu carrito quedó listo para un nuevo pedido.');
+      void (async () => {
+        const shortResult = await registerShortWebOrder(
+          {
+            codigo_largo: umashiFastCodeSnapshot,
+            tipo_servicio: serviceTypeSnapshot,
+            detalle_servicio: detalleServicioForCode,
+            repartidor_tipo: repartidorTipoSnapshot,
+            costo_envio: costoEnvioForOrder,
+            total_estimado: estimatedTotal,
+            cantidad_items: totalCartItemsSnapshot,
+            resumen_items: resumenItems,
+          },
+          1500
+        );
+
+        const codeForWhatsApp = shortResult?.codigo || umashiFastCodeSnapshot;
+
+        const lines: string[] = [
+          `NUEVO PEDIDO - UMASHI MAKIBAR 🍣🔥`,
+          `----------------------------------`,
+          `Código Rápido: \`${codeForWhatsApp}\``,
+          ...modalidadLines,
+          `----------------------------------`,
+        ];
+
+        cartSnapshot.forEach((item) => {
+          const flavorSpecs = item.saboresDetalle.map((s) =>
+            s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre
+          );
+          const fixedText =
+            item.incluidosFijos.length > 0
+              ? `Incluye: ${item.incluidosFijos.join(' + ')}`
+              : '';
+          const specSections = [flavorSpecs.join(', '), fixedText].filter(Boolean);
+          const specsStr = specSections.length > 0 ? ` (${specSections.join(' · ')})` : '';
+          lines.push(`• ${item.cantidad}x ${item.producto.nombre}${specsStr}`);
+          if (item.observacion?.trim()) {
+            lines.push(`  Nota: ${safeWa(item.observacion)}`);
+          }
+        });
+
+        lines.push(`----------------------------------`);
+        if (notasCocinaSnapshot) {
+          lines.push(`Notas para cocina: ${notasCocinaSnapshot}`);
+        }
+        lines.push(`Hola Umashi, envío mi pedido con mi código rápido para atención inmediata.`);
+
+        const encodedText = encodeURIComponent(lines.join('\n'));
+        const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`;
+
+        if (waWindow && !waWindow.closed) {
+          waWindow.location.href = whatsappUrl;
+        } else {
+          window.location.href = whatsappUrl;
+        }
+
+        // Guardar último pedido confirmado para permitir repetir en 1 toque sin cuentas
+        const previewLabels = cartSnapshot
+          .slice(0, 2)
+          .map((item) => `${item.cantidad}× ${item.producto.nombre}`);
+        const extraCount = cartSnapshot.length > 2 ? ` +${cartSnapshot.length - 2}` : '';
+        const nextLastOrder: LastConfirmedOrder = {
+          savedAt: new Date().toISOString(),
+          items: cartSnapshot,
+          totalItems: totalCartItemsSnapshot,
+          subtotal: subtotalCartSnapshot,
+          summary: `${previewLabels.join(' + ')}${extraCount}`,
+        };
+        setLastOrder(nextLastOrder);
+        setLastOrderDismissed(false);
+        try {
+          localStorage.setItem(CACHE_KEY_LAST_ORDER, JSON.stringify(nextLastOrder));
+        } catch {
+          // ignore storage errors
+        }
+
+        // Limpiar carrito y notas al confirmar para que el próximo pedido empiece en limpio
+        setCart([]);
+        setNotasCocinaGeneral('');
+        setAcceptedTerms(false);
+        setTermsError('');
+        setIsCartDrawerOpen(false);
+        try {
+          localStorage.removeItem(CACHE_KEY_CART);
+        } catch {
+          // ignore storage errors
+        }
+        toast.success('¡Pedido enviado a WhatsApp! Tu carrito quedó listo para un nuevo pedido.');
+      })();
     });
   };
 

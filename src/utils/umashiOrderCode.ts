@@ -67,6 +67,24 @@ function sanitizeControlSeparators(str: string): string {
   return str.replace(/[\u001e\u001f]/g, ' ');
 }
 
+function compressNoteText(note: string): string {
+  return note
+    .replace(/Bebidas:\s*/g, '~B:')
+    .replace(/Bebida:\s*/g, '~b:')
+    .replace(/\bHeladas\b/g, '~H')
+    .replace(/\bHelada\b/g, '~h')
+    .replace(/\b[Ss]in helar\b/g, '~s');
+}
+
+function expandNoteText(note: string): string {
+  return note
+    .replace(/~B:/g, 'Bebidas: ')
+    .replace(/~b:/g, 'Bebida: ')
+    .replace(/~H/g, 'Heladas')
+    .replace(/~h/g, 'Helada')
+    .replace(/~s/g, 'Sin helar');
+}
+
 function appendFixedSabores(producto: Producto, sabores: string[]): void {
   if (!Array.isArray(producto.opciones)) return;
   for (const op of producto.opciones) {
@@ -116,7 +134,7 @@ export function encodeUmashiOrderCode(
     blocks.push(flavorParts.length > 0 ? `${header}.${flavorParts.join(',')}` : header);
 
     if (item.observacion && item.observacion.trim()) {
-      itemNotes[index] = sanitizeControlSeparators(item.observacion.trim());
+      itemNotes[index] = compressNoteText(sanitizeControlSeparators(item.observacion.trim()));
     }
   });
 
@@ -144,7 +162,7 @@ export function encodeUmashiOrderCode(
     ? sanitizeControlSeparators(meta.detalleServicio.trim().slice(0, 140))
     : '';
   const cleanGeneralNote = notasCocina?.trim()
-    ? sanitizeControlSeparators(notasCocina.trim())
+    ? compressNoteText(sanitizeControlSeparators(notasCocina.trim()))
     : '';
   const itemNoteEntries = Object.entries(itemNotes);
   const hasItemNotes = itemNoteEntries.length > 0;
@@ -172,22 +190,36 @@ export function encodeUmashiOrderCode(
 }
 
 /**
+ * Extrae un código corto de pedido web (formato UM-XXXX) desde cualquier texto
+ */
+export function extractShortUmashiCode(rawText: string): string | null {
+  if (!rawText) return null;
+  const match = rawText.match(/\bUM-(\d{4,6})\b/i);
+  return match ? `UM-${match[1]}` : null;
+}
+
+/**
  * Extrae el código UMA2-... o UMA-... desde cualquier texto (incluso si pegan todo el mensaje de WhatsApp)
  */
 export function extractUmashiCode(rawText: string): string | null {
   if (!rawText) return null;
 
-  const v2Match = rawText.match(/UMA2-[0-9a-zA-Z.:,/_\-]+/i);
+  const normalizedText = rawText.replace(
+    /(?=(?:Modalidad|Direcci[oó]n|Qui[eé]n recoge|Tel[eé]fono de contacto|Ubicaci[oó]n Google Maps|A nombre de)\s*:)/gi,
+    '\n'
+  );
+
+  const v2Match = normalizedText.match(/UMA2-[0-9a-zA-Z.:,/_\-]+/i);
   if (v2Match) {
-    const candidate = v2Match[0].replace(/[.,;:!?)]+$/, '');
+    const candidate = v2Match[0].replace(/[.,;:!?)\`]+$/, '');
     if (/^UMA2-[0-9a-z]+/i.test(candidate)) {
       return candidate;
     }
   }
 
-  const v1Match = rawText.match(/UMA-[A-Za-z0-9._~-]+/i);
+  const v1Match = normalizedText.match(/UMA-[A-Za-z0-9._~-]+/i);
   if (!v1Match) return null;
-  const candidate = v1Match[0].replace(/[.,;:!?)]+$/, '');
+  const candidate = v1Match[0].replace(/[.,;:!?)\`]+$/, '');
   if (candidate.toUpperCase() === 'UMA-VACIO') return null;
   if (!/^UMA-\d+\.\d+/i.test(candidate)) return null;
   return candidate;
@@ -238,14 +270,14 @@ function decodeUmashiV2(
         detalleServicio = detallePart.trim();
       }
       if (generalNotePart.trim()) {
-        notasCocina = generalNotePart.trim();
+        notasCocina = expandNoteText(generalNotePart.trim());
       }
       if (itemNotesPart) {
         for (const entry of itemNotesPart.split('\u001e')) {
           const eqIdx = entry.indexOf('=');
           if (eqIdx > 0) {
             const idx = Number(entry.slice(0, eqIdx));
-            const note = entry.slice(eqIdx + 1);
+            const note = expandNoteText(entry.slice(eqIdx + 1));
             if (Number.isInteger(idx) && idx >= 0 && note) {
               itemNotesMap[idx] = note;
             }

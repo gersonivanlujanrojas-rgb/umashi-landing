@@ -110,3 +110,44 @@ export async function postLiveLegalRecord(
     return { status: 'offline' };
   }
 }
+
+export interface RegisterShortWebOrderInput {
+  codigo_largo: string;
+  tipo_servicio?: 'DELIVERY' | 'TAKEAWAY' | 'LOCAL';
+  detalle_servicio?: string;
+  repartidor_tipo?: 'LOCAL' | 'INDRIVE';
+  costo_envio?: number;
+  total_estimado?: number;
+  cantidad_items?: number;
+  resumen_items?: string;
+}
+
+export async function registerShortWebOrder(
+  payload: RegisterShortWebOrderInput,
+  timeoutMs = 1500
+): Promise<{ codigo: string } | null> {
+  try {
+    const res = await fetch(`${PUBLIC_POS_API_BASE}/api/public/pedidos-web`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    if (!res.ok) {
+      return null;
+    }
+
+    const json = await res.json().catch(() => null);
+    if (json?.success === true && typeof json?.data?.codigo === 'string' && json.data.codigo.trim()) {
+      return { codigo: json.data.codigo.trim() };
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+}
