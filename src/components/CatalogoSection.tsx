@@ -17,7 +17,6 @@ import {
   ClockCounterClockwise,
   SquaresFour,
   ListBullets,
-  CaretDown,
 } from '@phosphor-icons/react';
 import type { Producto } from '../types/landing';
 import type { LastConfirmedOrder } from './cartaTypes';
@@ -34,6 +33,7 @@ import {
   isDineInOnlyProduct,
 } from './cartaUtils';
 import { ProductPlaceholderTile } from './ProductPlaceholderTile';
+import { PersonalAlitasModal } from './PersonalAlitasModal';
 
 const INITIAL_VISIBLE_COUNT = 6;
 const LOAD_MORE_STEP = 9;
@@ -59,12 +59,6 @@ export interface CatalogoSectionProps {
 
 function cleanDescriptionCopy(text: string): string {
   return text.replace(/\s+[—–-]+\s+/g, ', ').trim();
-}
-
-function formatAlitaPersonalLabel(nombre: string): string {
-  const clean = nombre.replace(/^Alitas\s+/i, '').trim();
-  if (!clean) return nombre;
-  return clean.charAt(0).toUpperCase() + clean.slice(1);
 }
 
 export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
@@ -384,213 +378,61 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
             </div>
           ) : (
             <>
-              {isAlitasGroupedView && (
-                <>
-                  {/* Grupo desplegable de Alitas Personales (1 sabor) */}
-                  <div
-                    className={`mb-7 rounded-xl bg-[#FAF7F2] border overflow-hidden shadow-[0_8px_24px_rgba(17,17,17,0.05)] transition-colors ${
-                      totalPersonalAlitasQty > 0
-                        ? 'border-[#E51B1B] ring-1 ring-[#E51B1B]/20'
-                        : 'border-black/12'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isPersonalAlitasOpen}
-                      aria-controls="alitas-personales-panel"
-                      onClick={() => setIsPersonalAlitasOpen((prev) => !prev)}
-                      className="w-full p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left cursor-pointer hover:bg-black/[0.02] transition-colors"
-                    >
-                      <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-                        <div
-                          className={`relative w-16 h-16 sm:w-24 sm:h-[72px] rounded-lg overflow-hidden shrink-0 ${
-                            personalHeaderImg ? 'bg-[#111111]' : 'bg-[#161619]'
-                          }`}
-                        >
-                          {personalHeaderImg ? (
-                            <img
-                              src={personalHeaderImg.src}
-                              alt="Alitas Personales"
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                              onError={() =>
-                                setBrokenIds((prev) => ({
-                                  ...prev,
-                                  [personalHeaderImg.pid]: true,
-                                }))
-                              }
-                            />
-                          ) : (
-                            <ProductPlaceholderTile compact />
-                          )}
-                          {totalPersonalAlitasQty > 0 && (
-                            <span
-                              key={totalPersonalAlitasQty}
-                              className="nikkei-qty-pop absolute top-1 left-1 px-1.5 py-0.5 text-[11px] leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold"
-                            >
-                              {totalPersonalAlitasQty}×
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <span className="font-mono-ui text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E51B1B] block">
-                            1 SABOR · PORCIÓN PERSONAL
-                          </span>
-                          <div className="flex flex-wrap items-center gap-2 mt-0.5">
-                            <h3 className="font-display text-lg sm:text-xl font-bold text-[#111111]">
-                              Alitas Personales
-                            </h3>
-                            {totalPersonalAlitasQty > 0 && (
-                              <span className="px-2 py-0.5 rounded-full bg-[#E51B1B] text-white text-[11px] font-mono-ui font-semibold">
-                                {totalPersonalAlitasQty} en tu pedido
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-xs sm:text-sm text-[#524E47] mt-0.5 line-clamp-2">
-                            {alitasPersonales.length} sabores disponibles: BBQ, Acevichadas, Mango Habanero, Maracuyá y más.
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0 border-t sm:border-t-0 border-black/10 pt-3 sm:pt-0">
-                        <span className="font-mono-ui text-lg sm:text-xl font-bold text-[#111111] whitespace-nowrap">
-                          {personalPriceLabel}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#111111] text-white text-xs font-semibold whitespace-nowrap">
-                          <span>
-                            {isPersonalAlitasOpen
-                              ? 'Ocultar sabores'
-                              : `Ver ${alitasPersonales.length} sabores`}
-                          </span>
-                          <CaretDown
-                            size={14}
-                            weight="bold"
-                            className={`transition-transform duration-300 ${
-                              isPersonalAlitasOpen ? 'rotate-180' : ''
-                            }`}
-                          />
-                        </span>
-                      </div>
-                    </button>
-
-                    <div
-                      id="alitas-personales-panel"
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isPersonalAlitasOpen
-                          ? 'grid-rows-[1fr] opacity-100'
-                          : 'grid-rows-[0fr] opacity-0'
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="p-4 pt-3 bg-[#F2ECE0]/70 border-t border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                          {alitasPersonales.map((alita) => {
-                            const pid = Number(alita.id);
-                            const qty = cantidadesPorProducto.get(pid) || 0;
-                            const isJustAdded = justAddedId === pid && qty > 0;
-                            const isHighlighted = highlightedProductId === pid;
-
-                            return (
-                              <div
-                                key={alita.id}
-                                data-product-id={alita.id}
-                                className={`rounded-lg bg-[#FAF7F2] border px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-colors ${
-                                  isHighlighted
-                                    ? 'border-[#111111] ring-2 ring-[#E51B1B]'
-                                    : qty > 0
-                                    ? 'border-[#E51B1B] ring-1 ring-[#E51B1B]/15'
-                                    : 'border-black/10 hover:border-black/25'
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <p className="text-sm font-semibold text-[#111111] truncate">
-                                    {formatAlitaPersonalLabel(alita.nombre)}
-                                  </p>
-                                  <span className="font-mono-ui text-xs text-[#524E47]">
-                                    S/ {Number(alita.precio).toFixed(2)}
-                                  </span>
-                                </div>
-
-                                <div className="shrink-0">
-                                  {qty > 0 && !isJustAdded ? (
-                                    <div className="flex items-center bg-[#111111] border border-[#111111] rounded-lg p-0.5">
-                                      <button
-                                        type="button"
-                                        tabIndex={isPersonalAlitasOpen ? undefined : -1}
-                                        onClick={() => onAdjustDirectProductQty(alita, -1)}
-                                        aria-label={`Disminuir ${alita.nombre}`}
-                                        className="w-7 h-7 rounded-md flex items-center justify-center bg-[#272727] text-white hover:bg-[#3A3A3A] active:scale-[0.96] transition-colors cursor-pointer"
-                                      >
-                                        <Minus size={12} weight="bold" />
-                                      </button>
-                                      <span className="w-6 text-center font-mono-ui text-xs text-[#F4EFE6] font-semibold">
-                                        {qty}
-                                      </span>
-                                      <button
-                                        type="button"
-                                        tabIndex={isPersonalAlitasOpen ? undefined : -1}
-                                        onClick={(e) => {
-                                          launchCartFlyDot(e.currentTarget);
-                                          onAdjustDirectProductQty(alita, 1);
-                                        }}
-                                        aria-label={`Aumentar ${alita.nombre}`}
-                                        className="w-7 h-7 rounded-md flex items-center justify-center bg-[#E51B1B] hover:bg-[#C41414] text-white active:scale-[0.96] transition-colors cursor-pointer"
-                                      >
-                                        <Plus size={12} weight="bold" />
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      tabIndex={isPersonalAlitasOpen ? undefined : -1}
-                                      onClick={(e) => {
-                                        launchCartFlyDot(e.currentTarget);
-                                        triggerJustAdded(pid);
-                                        onProductAction(alita);
-                                      }}
-                                      className={`px-3 py-1.5 rounded-lg text-white text-xs font-semibold inline-flex items-center gap-1 active:scale-[0.96] transition-all duration-200 cursor-pointer ${
-                                        isJustAdded
-                                          ? 'bg-emerald-700 hover:bg-emerald-800'
-                                          : 'bg-[#E51B1B] hover:bg-[#C41414]'
-                                      }`}
-                                    >
-                                      {isJustAdded ? (
-                                        <>
-                                          <Check size={12} weight="bold" />
-                                          <span>Listo</span>
-                                        </>
-                                      ) : (
-                                        <>
-                                          <Plus size={12} weight="bold" />
-                                          <span>Agregar</span>
-                                        </>
-                                      )}
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Subtítulo de presentaciones multi-sabor */}
-                  <div className="mb-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                    <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.14em] text-[#E51B1B]">
-                      PARA COMPARTIR · VARIOS SABORES
-                    </span>
-                    <span className="text-xs sm:text-sm text-[#524E47]">
-                      Combina de 2 hasta 6 sabores en una sola orden
-                    </span>
-                  </div>
-                </>
-              )}
-
               {viewMode === 'list' ? (
             <>
               <div className="bg-[#FAF7F2] border border-black/12 rounded-xl divide-y divide-black/10 overflow-hidden">
+                {isAlitasGroupedView && (
+                  <div
+                    className={`nikkei-card-cascade px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3 transition-colors ${
+                      highlightedProductId != null &&
+                      alitasPersonales.some((p) => Number(p.id) === highlightedProductId)
+                        ? 'bg-[#E51B1B]/[0.06]'
+                        : 'hover:bg-black/[0.025]'
+                    }`}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline gap-2 min-w-0">
+                        <h3 className="font-semibold text-sm sm:text-base text-[#111111] truncate">
+                          Alitas Personales
+                        </h3>
+                        {totalPersonalAlitasQty > 0 && (
+                          <span
+                            key={totalPersonalAlitasQty}
+                            className="nikkei-qty-pop px-1.5 py-0.5 text-[10px] leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold shrink-0"
+                          >
+                            {totalPersonalAlitasQty}×
+                          </span>
+                        )}
+                        <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] leading-none rounded-md bg-black/[0.06] text-[#524E47] font-mono-ui shrink-0">
+                          5 piezas · {alitasPersonales.length} sabores
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="hidden sm:block flex-1 border-b border-dotted border-black/25 mx-2 translate-y-[-4px]"
+                        />
+                        <span className="font-mono-ui font-semibold text-sm sm:text-base text-[#111111] shrink-0">
+                          {personalPriceLabel}
+                        </span>
+                      </div>
+
+                      <p className="text-xs text-[#524E47] line-clamp-1 mt-0.5">
+                        5 alitas bañadas al instante + papas fritas · elige entre {alitasPersonales.length} sabores.
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setIsPersonalAlitasOpen(true)}
+                        className="px-3.5 py-1.5 rounded-lg bg-[#E51B1B] hover:bg-[#C41414] text-white button-xsm flex items-center gap-1 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(229,27,27,0.28)] active:scale-[0.96] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                      >
+                        <Plus size={13} weight="bold" />
+                        <span>Elegir</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {productosVisibles.map((producto, idx) => {
                   const pid = Number(producto.id);
                   const choiceGroups = getChoiceGroups(producto);
@@ -757,6 +599,119 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
           ) : (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5 sm:gap-y-8 w-full min-w-0">
+                {isAlitasGroupedView && (
+                  <article
+                    style={{ '--card-delay': '0ms' } as React.CSSProperties}
+                    className={`nikkei-card-cascade w-full min-w-0 overflow-hidden rounded-xl bg-[#FAF7F2] border flex flex-col justify-between p-0 transition-[transform,translate,opacity,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-black/30 hover:shadow-[0_12px_28px_rgba(17,17,17,0.08)] ${
+                      highlightedProductId != null &&
+                      alitasPersonales.some((p) => Number(p.id) === highlightedProductId)
+                        ? 'border-[#111111] ring-2 ring-[#E51B1B]'
+                        : totalPersonalAlitasQty > 0
+                        ? 'border-[#E51B1B] ring-1 ring-[#E51B1B]/20'
+                        : 'border-black/12'
+                    }`}
+                  >
+                    <div className="flex flex-col flex-1">
+                      <div
+                        onClick={() => setIsPersonalAlitasOpen(true)}
+                        className={`w-full aspect-[4/3] shrink-0 overflow-hidden relative cursor-pointer group ${
+                          personalHeaderImg ? 'bg-[#111111]' : 'bg-[#161619]'
+                        }`}
+                      >
+                        <div className="w-full h-full nikkei-scroll-img-reveal">
+                          {personalHeaderImg ? (
+                            <img
+                              className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                              src={personalHeaderImg.src}
+                              alt="Alitas Personales"
+                              loading="lazy"
+                              onError={() =>
+                                setBrokenIds((prev) => ({
+                                  ...prev,
+                                  [personalHeaderImg.pid]: true,
+                                }))
+                              }
+                            />
+                          ) : (
+                            <ProductPlaceholderTile />
+                          )}
+                        </div>
+
+                        <span className="absolute bottom-2 right-2 px-2 py-0.5 text-xs leading-none rounded-md bg-[#0D0D0D]/90 text-[#F4EFE6] font-mono-ui">
+                          5 piezas · {alitasPersonales.length} sabores
+                        </span>
+
+                        {totalPersonalAlitasQty > 0 && (
+                          <div className="absolute top-2 left-2 flex items-center gap-1.5">
+                            <span
+                              key={totalPersonalAlitasQty}
+                              className="nikkei-qty-pop px-2 py-0.5 text-xs leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold"
+                            >
+                              {totalPersonalAlitasQty}×
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-col flex-1 min-w-0 p-4 pb-2">
+                        <div className="flex items-start justify-between gap-1.5">
+                          <h3
+                            onClick={() => setIsPersonalAlitasOpen(true)}
+                            className="title-4 sm:title-3 font-semibold text-[#111111] line-clamp-2 break-words cursor-pointer hover:text-[#E51B1B] transition-colors"
+                          >
+                            Alitas Personales
+                          </h3>
+                        </div>
+
+                        <p className="caption-5 sm:caption-2 text-[#524E47] mt-1 line-clamp-2">
+                          5 alitas bañadas al instante + papas fritas · elige entre {alitasPersonales.length} sabores.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Fila inferior solo móvil (< sm): Precio + Acción */}
+                    <div className="sm:hidden px-4 pb-4 pt-2 mt-1">
+                      <div className="border-t border-black/10 pt-3 flex items-center justify-between gap-3">
+                        <span className="font-mono-ui text-lg font-bold text-[#111111]">
+                          {personalPriceLabel}
+                        </span>
+
+                        <div className="flex items-center shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setIsPersonalAlitasOpen(true)}
+                            className="px-4 py-2 rounded-lg bg-[#E51B1B] hover:bg-[#C41414] text-white text-sm font-semibold flex items-center gap-1.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(229,27,27,0.28)] active:scale-[0.96] cursor-pointer"
+                          >
+                            <Plus size={14} weight="bold" />
+                            <span>Elegir</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* En Tablet y Desktop (sm+): Fila Precio + Botón ancho rojo oficial */}
+                    <div className="hidden sm:flex flex-col gap-2.5 px-4 pb-3.5 pt-1.5 mt-auto">
+                      <div className="flex items-center justify-between gap-2 border-t border-black/10 pt-2.5">
+                        <span className="caption-4 uppercase tracking-wider text-[#524E47]">
+                          ALITAS
+                        </span>
+                        <span className="font-mono-ui title-2 font-semibold text-[#111111]">
+                          {personalPriceLabel}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsPersonalAlitasOpen(true)}
+                        className="w-full py-2.5 rounded-lg bg-[#E51B1B] hover:bg-[#C41414] text-white button-sm flex items-center justify-center gap-1.5 hover:-translate-y-0.5 hover:shadow-[0_8px_18px_rgba(229,27,27,0.28)] active:scale-[0.96] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                      >
+                        <Plus size={14} weight="bold" />
+                        <span>Elegir</span>
+                      </button>
+                    </div>
+                  </article>
+                )}
+
                 {productosVisibles.map((producto, idx) => {
                   const pid = Number(producto.id);
                   const choiceGroups = getChoiceGroups(producto);
@@ -1064,6 +1019,14 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
           )}
         </div>
       </div>
+
+      <PersonalAlitasModal
+        isOpen={isPersonalAlitasOpen}
+        onClose={() => setIsPersonalAlitasOpen(false)}
+        alitasPersonales={alitasPersonales}
+        cantidadesPorProducto={cantidadesPorProducto}
+        onAdjustDirectProductQty={onAdjustDirectProductQty}
+      />
     </section>
   );
 };
