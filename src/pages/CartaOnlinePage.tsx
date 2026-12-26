@@ -1146,6 +1146,10 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
       const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
 
+      const safeWa = (val: string) => val.replace(/\*/g, '').trim();
+      const safeDetail = safeWa(activeServiceDetail);
+      const safePhone = safeWa(contactPhone);
+
       const modalidadLines: string[] = [];
       if (orderMode === 'DELIVERY') {
         if (deliveryCoords && deliveryQuote) {
@@ -1156,26 +1160,26 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
                 : 'Delivery vía InDrive'
             }`
           );
-          modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
-          modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
+          modalidadLines.push(`Dirección: *${safeDetail}*`);
+          modalidadLines.push(`Teléfono de contacto: *${safePhone}*`);
           modalidadLines.push(`Ubicación Google Maps: ${buildGoogleMapsUrl(deliveryCoords)}`);
         } else {
           modalidadLines.push(`Modalidad: Delivery a Domicilio`);
-          modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
-          modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
+          modalidadLines.push(`Dirección: *${safeDetail}*`);
+          modalidadLines.push(`Teléfono de contacto: *${safePhone}*`);
         }
       } else if (orderMode === 'RECOJO') {
         modalidadLines.push(
           `Modalidad: Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`
         );
-        modalidadLines.push(`Quién recoge: ${activeServiceDetail}`);
-        modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
+        modalidadLines.push(`Quién recoge: ${safeDetail}`);
+        modalidadLines.push(`Teléfono de contacto: *${safePhone}*`);
       } else {
         modalidadLines.push(`Modalidad: Consumo en mesa (mesa por asignar en local)`);
-        if (activeServiceDetail) {
-          modalidadLines.push(`A nombre de: ${activeServiceDetail}`);
+        if (safeDetail) {
+          modalidadLines.push(`A nombre de: ${safeDetail}`);
         }
-        modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
+        modalidadLines.push(`Teléfono de contacto: *${safePhone}*`);
       }
 
       const lines: string[] = [
@@ -1187,17 +1191,18 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       ];
 
       cart.forEach((item) => {
-        const specs: string[] = [];
-        item.saboresDetalle.forEach((s) => {
-          specs.push(s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre);
-        });
-        item.incluidosFijos.forEach((f) => {
-          specs.push(`Incluye: ${f}`);
-        });
-        const specsStr = specs.length > 0 ? ` (${specs.join(', ')})` : '';
-        lines.push(`* ${item.cantidad}x ${item.producto.nombre}${specsStr}`);
+        const flavorSpecs = item.saboresDetalle.map((s) =>
+          s.count > 1 ? `${s.count}x ${s.nombre}` : s.nombre
+        );
+        const fixedText =
+          item.incluidosFijos.length > 0
+            ? `Incluye: ${item.incluidosFijos.join(' + ')}`
+            : '';
+        const specSections = [flavorSpecs.join(', '), fixedText].filter(Boolean);
+        const specsStr = specSections.length > 0 ? ` (${specSections.join(' · ')})` : '';
+        lines.push(`• ${item.cantidad}x ${item.producto.nombre}${specsStr}`);
         if (item.observacion?.trim()) {
-          lines.push(`  Nota: ${item.observacion.trim()}`);
+          lines.push(`  Nota: ${safeWa(item.observacion)}`);
         }
       });
 
