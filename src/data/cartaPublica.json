@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T20:52:00.000Z",
+  "generatedAt": "2026-12-26T23:24:57.435Z",
   "config": {
     "id": 1,
     "abierto_manual": null,
@@ -10,7 +10,7 @@
     "hero_titulo": "Los mejores Makis y Alitas en Salaverry",
     "hero_subtitulo": "Arma tu pedido en segundos, genera tu código rápido y envíalo directo a nuestro WhatsApp sin esperas.",
     "hero_imagen_url": null,
-    "actualizado_en": "2026-12-24T02:15:59.916Z",
+    "actualizado_en": "2026-12-26T23:24:53.423Z",
     "google_maps_place_url": "https://maps.app.goo.gl/aNkhpq57Tc1vkRUy5",
     "google_maps_embed_url": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3948.7997395180696!2d-78.97636659999999!3d-8.222884!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91ad19005c950a2b%3A0xe69be745eb09479b!2sUMAI%20MAKIS%20(makis%20y%20alitas)!5e0!3m2!1ses-419!2spe!4v1794583402631!5m2!1ses-419!2spe",
     "razon_social": "UMASHI MAKIBAR",
@@ -444,7 +444,7 @@
         {
           "id": 26,
           "producto_id": 565,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 2,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -455,7 +455,7 @@
           "productos_permitidos_nombres": []
         },
         {
-          "id": 61,
+          "id": 63,
           "producto_id": 565,
           "nombre_grupo": "Papas Fritas",
           "cantidad_max": 1,
@@ -468,7 +468,14 @@
           "productos_permitidos_nombres": []
         }
       ],
-      "combo_items": []
+      "combo_items": [
+        {
+          "id": 63,
+          "producto_hijo_id": 632,
+          "producto": "Papas Fritas",
+          "cantidad": 1
+        }
+      ]
     },
     {
       "id": 566,
@@ -487,7 +494,7 @@
         {
           "id": 27,
           "producto_id": 566,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 3,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -498,7 +505,7 @@
           "productos_permitidos_nombres": []
         },
         {
-          "id": 62,
+          "id": 64,
           "producto_id": 566,
           "nombre_grupo": "Papas Fritas",
           "cantidad_max": 1,
@@ -511,7 +518,14 @@
           "productos_permitidos_nombres": []
         }
       ],
-      "combo_items": []
+      "combo_items": [
+        {
+          "id": 64,
+          "producto_hijo_id": 632,
+          "producto": "Papas Fritas",
+          "cantidad": 1
+        }
+      ]
     },
     {
       "id": 567,
@@ -530,7 +544,7 @@
         {
           "id": 28,
           "producto_id": 567,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 4,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -541,7 +555,7 @@
           "productos_permitidos_nombres": []
         },
         {
-          "id": 63,
+          "id": 65,
           "producto_id": 567,
           "nombre_grupo": "Papas Fritas",
           "cantidad_max": 2,
@@ -554,7 +568,14 @@
           "productos_permitidos_nombres": []
         }
       ],
-      "combo_items": []
+      "combo_items": [
+        {
+          "id": 65,
+          "producto_hijo_id": 632,
+          "producto": "Papas Fritas",
+          "cantidad": 2
+        }
+      ]
     },
     {
       "id": 568,
@@ -573,7 +594,7 @@
         {
           "id": 29,
           "producto_id": 568,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 5,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -584,7 +605,7 @@
           "productos_permitidos_nombres": []
         },
         {
-          "id": 64,
+          "id": 66,
           "producto_id": 568,
           "nombre_grupo": "Papas Fritas",
           "cantidad_max": 2,
@@ -597,7 +618,14 @@
           "productos_permitidos_nombres": []
         }
       ],
-      "combo_items": []
+      "combo_items": [
+        {
+          "id": 66,
+          "producto_hijo_id": 632,
+          "producto": "Papas Fritas",
+          "cantidad": 2
+        }
+      ]
     },
     {
       "id": 569,
@@ -616,7 +644,7 @@
         {
           "id": 30,
           "producto_id": 569,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 6,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -627,7 +655,7 @@
           "productos_permitidos_nombres": []
         },
         {
-          "id": 65,
+          "id": 67,
           "producto_id": 569,
           "nombre_grupo": "Papas Fritas",
           "cantidad_max": 3,
@@ -640,7 +668,14 @@
           "productos_permitidos_nombres": []
         }
       ],
-      "combo_items": []
+      "combo_items": [
+        {
+          "id": 67,
+          "producto_hijo_id": 632,
+          "producto": "Papas Fritas",
+          "cantidad": 3
+        }
+      ]
     },
     {
       "id": 606,
@@ -905,13 +940,13 @@
         {
           "id": 53,
           "producto_hijo_id": 624,
-          "producto": "1L Maracuya",
+          "producto": "Maracuyá 1L",
           "cantidad": 1
         },
         {
           "id": 60,
           "producto_hijo_id": 632,
-          "producto": "Porción de papas fritas",
+          "producto": "Papas Fritas",
           "cantidad": 1
         }
       ]
@@ -987,13 +1022,13 @@
         {
           "id": 58,
           "producto_hijo_id": 624,
-          "producto": "1L Maracuya",
+          "producto": "Maracuyá 1L",
           "cantidad": 2
         },
         {
           "id": 59,
           "producto_hijo_id": 632,
-          "producto": "Porción de papas fritas",
+          "producto": "Papas Fritas",
           "cantidad": 1
         }
       ]
@@ -1045,7 +1080,7 @@
         {
           "id": 47,
           "producto_id": 633,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsas",
           "cantidad_max": 2,
           "es_fijo": false,
           "fuente_categoria_id": 82,
@@ -1075,7 +1110,7 @@
         {
           "id": 46,
           "producto_id": 634,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsas",
           "cantidad_max": 2,
           "es_fijo": false,
           "fuente_categoria_id": 82,
@@ -1118,13 +1153,13 @@
         {
           "id": 52,
           "producto_id": 598,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsa Taré",
           "cantidad_max": 1,
           "es_fijo": true,
-          "fuente_categoria_id": 81,
+          "fuente_categoria_id": null,
           "fuente_producto_id": 620,
           "productos_permitidos_ids": null,
-          "categoria_nombre": "SABORES DE ALITAS",
+          "categoria_nombre": null,
           "producto_nombre": "Salsa Taré",
           "productos_permitidos_nombres": []
         }
@@ -1155,7 +1190,7 @@
         {
           "id": 48,
           "producto_id": 599,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsas",
           "cantidad_max": 2,
           "es_fijo": false,
           "fuente_categoria_id": 82,
@@ -1168,7 +1203,7 @@
         {
           "id": 49,
           "producto_id": 599,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsa Taré",
           "cantidad_max": 1,
           "es_fijo": true,
           "fuente_categoria_id": null,
@@ -1235,7 +1270,7 @@
         {
           "id": 50,
           "producto_id": 621,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsa",
           "cantidad_max": 1,
           "es_fijo": false,
           "fuente_categoria_id": 82,
@@ -1248,7 +1283,7 @@
         {
           "id": 51,
           "producto_id": 621,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsa Taré",
           "cantidad_max": 1,
           "es_fijo": true,
           "fuente_categoria_id": null,
@@ -1333,7 +1368,7 @@
         {
           "id": 54,
           "producto_id": 656,
-          "nombre_grupo": "",
+          "nombre_grupo": "Salsa",
           "cantidad_max": 1,
           "es_fijo": false,
           "fuente_categoria_id": 82,
@@ -2069,7 +2104,7 @@
         {
           "id": 31,
           "producto_id": 577,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 4,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -2099,7 +2134,7 @@
         {
           "id": 32,
           "producto_id": 578,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 8,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -2129,7 +2164,7 @@
         {
           "id": 33,
           "producto_id": 579,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 10,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -2159,7 +2194,7 @@
         {
           "id": 34,
           "producto_id": 580,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 14,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -2189,7 +2224,7 @@
         {
           "id": 35,
           "producto_id": 581,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 18,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -2219,7 +2254,7 @@
         {
           "id": 36,
           "producto_id": 582,
-          "nombre_grupo": "Sabores Alitas",
+          "nombre_grupo": "Sabores de Alitas",
           "cantidad_max": 22,
           "es_fijo": false,
           "fuente_categoria_id": 81,
@@ -2347,7 +2382,7 @@
     {
       "id": 629,
       "nombre": "Limonada Frozen 500ml",
-      "descripcion": "Limonada frozen recién preparado · vaso 500ml.",
+      "descripcion": "Limonada frozen recién preparada · vaso 500ml.",
       "precio": "8.00",
       "es_combo": false,
       "es_solo_opcion": false,
