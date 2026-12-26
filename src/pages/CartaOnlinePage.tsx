@@ -1042,11 +1042,10 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const umashiFastCode = useMemo(() => {
     const cleanContactPhone = contactPhone.trim();
     const detalleServicioForCode =
-      orderMode === 'MESA'
-        ? activeServiceDetail || ''
-        : activeServiceDetail && cleanContactPhone
+      activeServiceDetail && cleanContactPhone
         ? `${activeServiceDetail} · Cel: ${cleanContactPhone}`
-        : activeServiceDetail || (cleanContactPhone ? `Cel: ${cleanContactPhone}` : undefined);
+        : activeServiceDetail ||
+          (cleanContactPhone ? `Cel: ${cleanContactPhone}` : orderMode === 'MESA' ? '' : undefined);
 
     return encodeUmashiOrderCode(
       cart.map((item) => ({
@@ -1106,13 +1105,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         return false;
       }
 
-      if (orderMode === 'DELIVERY' || orderMode === 'RECOJO') {
-        const pErr = validateContactPhone(contactPhone);
-        if (pErr) {
-          setPhoneError(pErr);
-          phoneInputRef.current?.focus();
-          return false;
-        }
+      const pErr = validateContactPhone(contactPhone);
+      if (pErr) {
+        setPhoneError(pErr);
+        phoneInputRef.current?.focus();
+        return false;
       }
 
       if (
@@ -1164,6 +1161,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         if (activeServiceDetail) {
           modalidadLines.push(`A nombre de: ${activeServiceDetail}`);
         }
+        modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
       }
 
       const lines: string[] = [
@@ -1530,10 +1528,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         totalCartItems={totalCartItems}
         subtotalCart={subtotalCart}
         orderMode={orderMode}
-        setOrderMode={(mode) => {
-          setOrderMode(mode);
-          if (mode === 'MESA' && phoneError) setPhoneError('');
-        }}
+        setOrderMode={setOrderMode}
         deliveryAddress={deliveryAddress}
         setDeliveryAddress={setDeliveryAddress}
         pickupPerson={pickupPerson}

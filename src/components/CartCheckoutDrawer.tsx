@@ -665,7 +665,6 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     onClick={() => {
                       setOrderMode('MESA');
                       if (serviceError) setServiceError('');
-                      if (phoneError) setPhoneError('');
                     }}
                     className={`py-2 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                       orderMode === 'MESA'
@@ -830,9 +829,11 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                             if (serviceError) setServiceError('');
                           }}
                           placeholder="Ej: Carlos Pérez"
-                          className="w-full bg-[#1C1C1F] border border-white/15 hover:border-white/25 focus:border-[#E51B1B] text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200"
+                          className="w-full bg-[#1C1C1F] border border-white/15 hover:border-white/25 focus:border-[#E51B1B] text-[#F4EFE6] text-base sm:text-sm min-h-[44px] px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200"
                         />
                       </div>
+
+                      {contactPhoneField}
                     </div>
                   )}
                 </div>
