@@ -249,7 +249,7 @@ export const PersonalAlitasModal: React.FC<PersonalAlitasModalProps> = ({
                             {displayName}
                           </h3>
                           {alita.descripcion && (
-                            <p className="text-[11px] text-[#A8A29E] leading-snug line-clamp-2 mt-0.5">
+                            <p className="text-[11px] text-[#A8A29E] leading-snug mt-0.5">
                               {alita.descripcion}
                             </p>
                           )}

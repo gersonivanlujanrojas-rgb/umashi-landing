@@ -415,7 +415,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         </span>
                       </div>
 
-                      <p className="text-xs text-[#524E47] line-clamp-1 mt-0.5">
+                      <p className="text-xs text-[#524E47] leading-snug mt-0.5">
                         5 alitas bañadas al instante + papas fritas · elige entre {alitasPersonales.length} sabores.
                       </p>
                     </div>
@@ -500,7 +500,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         </div>
 
                         {resumenReal.trim().toUpperCase() !== (producto.categoria || '').trim().toUpperCase() && (
-                          <p className="text-xs text-[#524E47] line-clamp-1 mt-0.5">
+                          <p className="text-xs text-[#524E47] leading-snug mt-0.5">
                             {resumenReal}
                           </p>
                         )}
@@ -663,7 +663,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                           </h3>
                         </div>
 
-                        <p className="caption-5 sm:caption-2 text-[#524E47] mt-1 line-clamp-2">
+                        <p className="caption-5 sm:caption-2 text-[#524E47] mt-1 leading-relaxed text-pretty">
                           5 alitas bañadas al instante + papas fritas · elige entre {alitasPersonales.length} sabores.
                         </p>
                       </div>
@@ -819,7 +819,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                           </div>
 
                           {resumenReal.trim().toUpperCase() !== (producto.categoria || '').trim().toUpperCase() && (
-                            <p className="caption-5 sm:caption-2 text-[#524E47] mt-1 line-clamp-2">
+                            <p className="caption-5 sm:caption-2 text-[#524E47] mt-1 leading-relaxed text-pretty">
                               {resumenReal}
                             </p>
                           )}

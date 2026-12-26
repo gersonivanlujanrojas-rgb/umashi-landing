@@ -582,7 +582,7 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
                                 {displayName}
                               </h3>
                               {saborProd.descripcion && (
-                                <p className="text-[11px] text-[#A8A29E] line-clamp-1 mt-0.5">
+                                <p className="text-[11px] text-[#A8A29E] leading-snug mt-0.5">
                                   {saborProd.descripcion}
                                 </p>
                               )}
