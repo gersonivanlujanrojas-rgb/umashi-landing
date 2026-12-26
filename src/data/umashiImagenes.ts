@@ -82,11 +82,15 @@ export const OFFICIAL_PRODUCT_PHOTOS: Record<string, string> = {
   'maki furay': '/images/productos/maki-furay.webp',
   'alitas bbq': '/images/productos/alitas-bbq.webp',
   'sabor bbq': '/images/productos/alitas-bbq.webp',
+  bbq: '/images/productos/alitas-bbq.webp',
   'combo umashi': '/images/productos/combo-umashi.webp?v=2',
   'combo antojo': '/images/productos/combo-antojo.webp',
 };
 
-export function getOfficialProductPhoto(nombre?: string | null): string | null {
+export function getOfficialProductPhoto(
+  nombre?: string | null,
+  categoria?: string | null
+): string | null {
   if (!nombre) return null;
   const key = nombre
     .normalize('NFD')
@@ -94,7 +98,54 @@ export function getOfficialProductPhoto(nombre?: string | null): string | null {
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
-  return OFFICIAL_PRODUCT_PHOTOS[key] || null;
+  if (!key) return null;
+
+  if (OFFICIAL_PRODUCT_PHOTOS[key]) {
+    return OFFICIAL_PRODUCT_PHOTOS[key];
+  }
+
+  const sinSabor = key.replace(/^sabor\s+/, '').trim();
+  const sinAlitas = key.replace(/^alitas\s+/, '').trim();
+  const sinMaki = key.replace(/^maki\s+/, '').trim();
+
+  if (sinSabor && OFFICIAL_PRODUCT_PHOTOS[sinSabor]) {
+    return OFFICIAL_PRODUCT_PHOTOS[sinSabor];
+  }
+  if (sinSabor && OFFICIAL_PRODUCT_PHOTOS[`alitas ${sinSabor}`]) {
+    return OFFICIAL_PRODUCT_PHOTOS[`alitas ${sinSabor}`];
+  }
+  if (sinAlitas && OFFICIAL_PRODUCT_PHOTOS[sinAlitas]) {
+    return OFFICIAL_PRODUCT_PHOTOS[sinAlitas];
+  }
+  if (sinAlitas && OFFICIAL_PRODUCT_PHOTOS[`sabor ${sinAlitas}`]) {
+    return OFFICIAL_PRODUCT_PHOTOS[`sabor ${sinAlitas}`];
+  }
+
+  const cat = (categoria || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .trim();
+
+  if (cat === 'SABORES DE ALITAS' || cat === 'ALITAS') {
+    if (OFFICIAL_PRODUCT_PHOTOS[`alitas ${key}`]) {
+      return OFFICIAL_PRODUCT_PHOTOS[`alitas ${key}`];
+    }
+    if (OFFICIAL_PRODUCT_PHOTOS[`sabor ${key}`]) {
+      return OFFICIAL_PRODUCT_PHOTOS[`sabor ${key}`];
+    }
+  }
+
+  if (cat === 'MAKIS') {
+    if (OFFICIAL_PRODUCT_PHOTOS[`maki ${key}`]) {
+      return OFFICIAL_PRODUCT_PHOTOS[`maki ${key}`];
+    }
+    if (sinMaki && OFFICIAL_PRODUCT_PHOTOS[sinMaki]) {
+      return OFFICIAL_PRODUCT_PHOTOS[sinMaki];
+    }
+  }
+
+  return null;
 }
 
 export function getProductoImagen(p: {
@@ -107,7 +158,7 @@ export function getProductoImagen(p: {
   if (isValidProductImageUrl(p.imagen_url) && !isDefaultProductImage(p.imagen_url)) {
     return p.imagen_url!.trim();
   }
-  const officialPhoto = getOfficialProductPhoto(p.nombre);
+  const officialPhoto = getOfficialProductPhoto(p.nombre, p.categoria);
   if (officialPhoto) {
     return officialPhoto;
   }
@@ -122,7 +173,7 @@ export const DEFAULT_CONFIG_WEB: ConfiguracionWeb = {
   direccion_texto: 'Calle Gamarra 358 - Salaverry',
   hero_titulo: 'Los mejores Makis y Alitas en Salaverry',
   hero_subtitulo:
-    '20 sabores de makis, 11 salsas de alitas y barcos hechos al instante. Pide por WhatsApp para salón, recojo o delivery.',
+    '20 sabores de makis, 12 salsas de alitas y barcos hechos al instante. Pide por WhatsApp para salón, recojo o delivery.',
   hero_imagen_url: UMASHI_IMAGES.hero,
   google_maps_place_url: 'https://maps.app.goo.gl/aNkhpq57Tc1vkRUy5',
   google_maps_embed_url:

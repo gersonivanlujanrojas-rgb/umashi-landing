@@ -1,6 +1,7 @@
 import cartaPublicaRaw from './cartaPublica.json';
 import {
   getProductoImagen,
+  isDefaultProductImage,
   isValidProductImageUrl,
   DEFAULT_CONFIG_WEB,
 } from './umashiImagenes';
@@ -22,6 +23,39 @@ export function isInternalCourtesyItem(text?: string | null): boolean {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
   return normalized.includes('cortesia') || normalized.includes('cumpleano');
+}
+
+function normalizeWingCategory(categoria?: string | null): string {
+  return (categoria || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .trim();
+}
+
+function isPersonalWingProduct(prod: Producto): boolean {
+  if (normalizeWingCategory(prod.categoria) !== 'ALITAS') return false;
+  const hasChoiceGroup = (prod.opciones || []).some(
+    (op) => !op.es_fijo && Number(op.cantidad_max) > 0
+  );
+  return !hasChoiceGroup;
+}
+
+function isWingFlavorOptionProduct(prod: Producto): boolean {
+  return normalizeWingCategory(prod.categoria) === 'SABORES DE ALITAS';
+}
+
+export function normalizeWingFlavorKey(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^(?:alitas|sabor)\s+/i, '')
+    .replace(/^(?:alitas|sabor)\s+/i, '')
+    .replace(/\bacevichadas\b/g, 'acevichado')
+    .trim();
 }
 
 export function parseCartaPublicaPayload(
@@ -119,6 +153,41 @@ export function parseCartaPublicaPayload(
 
       return prod;
     });
+
+  // Herencia cruzada de fotos entre alitas personales (ALITAS) y selectores (SABORES DE ALITAS)
+  const wingFlavorPhotoMap = new Map<string, string>();
+  for (const prod of productosParsed) {
+    if (isPersonalWingProduct(prod) && prod.imagen_url && !isDefaultProductImage(prod.imagen_url)) {
+      const key = normalizeWingFlavorKey(prod.nombre);
+      if (key) {
+        wingFlavorPhotoMap.set(key, prod.imagen_url);
+      }
+    }
+  }
+  for (const prod of productosParsed) {
+    if (
+      isWingFlavorOptionProduct(prod) &&
+      prod.imagen_url &&
+      !isDefaultProductImage(prod.imagen_url)
+    ) {
+      const key = normalizeWingFlavorKey(prod.nombre);
+      if (key && !wingFlavorPhotoMap.has(key)) {
+        wingFlavorPhotoMap.set(key, prod.imagen_url);
+      }
+    }
+  }
+  for (const prod of productosParsed) {
+    if (
+      (isPersonalWingProduct(prod) || isWingFlavorOptionProduct(prod)) &&
+      isDefaultProductImage(prod.imagen_url)
+    ) {
+      const key = normalizeWingFlavorKey(prod.nombre);
+      const inherited = key ? wingFlavorPhotoMap.get(key) : undefined;
+      if (inherited) {
+        prod.imagen_url = inherited;
+      }
+    }
+  }
 
   return {
     schemaVersion: Number(input.schemaVersion) || 1,

@@ -10,6 +10,8 @@ export interface HeroSectionProps {
   hasTopBanner: boolean;
   onOpenReservaModal: () => void;
   onExploreCategory?: (catId: string) => void;
+  makisCount?: number;
+  alitasCount?: number;
 }
 
 function cleanCopyText(value: string): string {
@@ -22,13 +24,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   hasTopBanner,
   onOpenReservaModal,
   onExploreCategory,
+  makisCount,
+  alitasCount,
 }) => {
   const heroTitulo = cleanCopyText(config.hero_titulo || DEFAULT_CONFIG_WEB.hero_titulo);
   const rawSubtitulo = (config.hero_subtitulo || '').trim();
   const useDefaultSubtitulo =
     !rawSubtitulo || /arma tu pedido en segundos|c[oó]digo r[aá]pido/i.test(rawSubtitulo);
+  const dynamicDefaultSubtitulo =
+    makisCount && alitasCount
+      ? `${makisCount} sabores de makis, ${alitasCount} salsas de alitas y barcos hechos al instante. Pide por WhatsApp para salón, recojo o delivery.`
+      : DEFAULT_CONFIG_WEB.hero_subtitulo;
   const heroSubtitulo = cleanCopyText(
-    useDefaultSubtitulo ? DEFAULT_CONFIG_WEB.hero_subtitulo : rawSubtitulo
+    useDefaultSubtitulo ? dynamicDefaultSubtitulo : rawSubtitulo
   );
 
   return (
