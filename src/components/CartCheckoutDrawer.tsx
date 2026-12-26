@@ -7,6 +7,7 @@ import {
   Minus,
   Moped,
   NotePencil,
+  Phone,
   Plus,
   ShoppingBag,
   Storefront,
@@ -45,6 +46,12 @@ export interface CartCheckoutDrawerProps {
   setPickupPerson: (val: string) => void;
   mesaNumeroWeb: string;
   setMesaNumeroWeb: (val: string) => void;
+  contactPhone: string;
+  setContactPhone: (val: string) => void;
+  phoneError: string;
+  setPhoneError: (err: string) => void;
+  onBlurContactPhone?: () => void;
+  phoneInputRef: React.RefObject<HTMLInputElement | null>;
   serviceError: string;
   setServiceError: (err: string) => void;
   serviceInputRef: React.RefObject<HTMLInputElement | null>;
@@ -88,6 +95,12 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   setPickupPerson,
   mesaNumeroWeb,
   setMesaNumeroWeb,
+  contactPhone,
+  setContactPhone,
+  phoneError,
+  setPhoneError,
+  onBlurContactPhone,
+  phoneInputRef,
   serviceError,
   setServiceError,
   serviceInputRef,
@@ -238,6 +251,59 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
       ? pickupPerson
       : mesaNumeroWeb
   ).trim();
+
+  const contactPhoneField = (
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor="checkout-contact-phone"
+        className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider flex items-center gap-1.5"
+      >
+        <Phone size={14} weight="regular" className="text-[#E51B1B]" aria-hidden="true" />
+        <span>
+          Número de contacto <span className="text-[#E51B1B]" aria-hidden="true">*</span>
+        </span>
+      </label>
+      <input
+        ref={phoneInputRef}
+        id="checkout-contact-phone"
+        name="tel"
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        enterKeyHint="next"
+        required
+        maxLength={15}
+        value={contactPhone}
+        onChange={(e) => {
+          const cleaned = e.target.value.replace(/[^\d+\s-]/g, '');
+          setContactPhone(cleaned);
+          if (phoneError) setPhoneError('');
+        }}
+        onBlur={() => {
+          if (contactPhone.trim()) {
+            onBlurContactPhone?.();
+          }
+        }}
+        aria-invalid={phoneError ? 'true' : 'false'}
+        aria-describedby={phoneError ? 'checkout-contact-phone-error' : undefined}
+        placeholder="Ej: 987 654 321"
+        className={`w-full bg-[#1C1C1F] border text-[#F4EFE6] text-base sm:text-sm min-h-[44px] px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ${
+          phoneError
+            ? 'border-[#E51B1B]'
+            : 'border-white/15 hover:border-white/25 focus:border-[#E51B1B]'
+        }`}
+      />
+      {phoneError && (
+        <span
+          id="checkout-contact-phone-error"
+          className="text-red-400 text-xs font-medium flex items-center gap-1"
+        >
+          <WarningCircle size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+          <span>{phoneError}</span>
+        </span>
+      )}
+    </div>
+  );
 
   return (
     <>
@@ -599,6 +665,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                     onClick={() => {
                       setOrderMode('MESA');
                       if (serviceError) setServiceError('');
+                      if (phoneError) setPhoneError('');
                     }}
                     className={`py-2 px-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer ${
                       orderMode === 'MESA'
@@ -616,31 +683,46 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   {orderMode === 'DELIVERY' && (
                     <div className="flex flex-col gap-3.5 pt-0.5">
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider">
-                          Dirección y referencia <span className="text-[#E51B1B]">*</span>
+                        <label
+                          htmlFor="checkout-delivery-address"
+                          className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider"
+                        >
+                          Dirección y referencia <span className="text-[#E51B1B]" aria-hidden="true">*</span>
                         </label>
                         <input
                           ref={serviceInputRef}
+                          id="checkout-delivery-address"
+                          name="street-address"
                           type="text"
+                          autoComplete="street-address"
+                          enterKeyHint="next"
+                          required
                           value={deliveryAddress}
                           onChange={(e) => {
                             setDeliveryAddress(e.target.value);
                             if (serviceError) setServiceError('');
                           }}
+                          aria-invalid={serviceError ? 'true' : 'false'}
+                          aria-describedby={serviceError ? 'checkout-delivery-address-error' : undefined}
                           placeholder="Ej: Calle Gamarra 358 / Frente al parque..."
-                          className={`w-full bg-[#1C1C1F] border text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ${
+                          className={`w-full bg-[#1C1C1F] border text-[#F4EFE6] text-base sm:text-sm min-h-[44px] px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ${
                             serviceError
                               ? 'border-[#E51B1B]'
                               : 'border-white/15 hover:border-white/25 focus:border-[#E51B1B]'
                           }`}
                         />
                         {serviceError && (
-                          <span className="text-red-400 text-xs font-medium flex items-center gap-1">
-                            <WarningCircle size={16} weight="regular" className="shrink-0" />
+                          <span
+                            id="checkout-delivery-address-error"
+                            className="text-red-400 text-xs font-medium flex items-center gap-1"
+                          >
+                            <WarningCircle size={16} weight="regular" className="shrink-0" aria-hidden="true" />
                             <span>{serviceError}</span>
                           </span>
                         )}
                       </div>
+
+                      {contactPhoneField}
 
                       {deliveryConfig.activo && (
                         <div className="flex flex-col gap-2 pt-3 border-t border-white/10">
@@ -665,31 +747,49 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   )}
 
                   {orderMode === 'RECOJO' && (
-                    <div className="flex flex-col gap-1.5 pt-0.5">
-                      <label className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider">
-                        <span>¿Quién recoge? (Nombre y celular) <span className="text-[#E51B1B]">*</span></span>
-                      </label>
-                      <input
-                        ref={serviceInputRef}
-                        type="text"
-                        value={pickupPerson}
-                        onChange={(e) => {
-                          setPickupPerson(e.target.value);
-                          if (serviceError) setServiceError('');
-                        }}
-                        placeholder="Ej: Carlos Pérez / 987 654 321"
-                        className={`w-full bg-[#1C1C1F] border text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ${
-                          serviceError
-                            ? 'border-[#E51B1B]'
-                            : 'border-white/15 hover:border-white/25 focus:border-[#E51B1B]'
-                        }`}
-                      />
-                      {serviceError && (
-                        <span className="text-red-400 text-xs font-medium flex items-center gap-1">
-                          <WarningCircle size={16} weight="regular" className="shrink-0" />
-                          <span>{serviceError}</span>
-                        </span>
-                      )}
+                    <div className="flex flex-col gap-3.5 pt-0.5">
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="checkout-pickup-person"
+                          className="text-xs font-semibold text-[#F4EFE6] uppercase tracking-wider"
+                        >
+                          <span>¿Quién recoge? (Nombre) <span className="text-[#E51B1B]" aria-hidden="true">*</span></span>
+                        </label>
+                        <input
+                          ref={serviceInputRef}
+                          id="checkout-pickup-person"
+                          name="name"
+                          type="text"
+                          autoComplete="name"
+                          enterKeyHint="next"
+                          required
+                          value={pickupPerson}
+                          onChange={(e) => {
+                            setPickupPerson(e.target.value);
+                            if (serviceError) setServiceError('');
+                          }}
+                          aria-invalid={serviceError ? 'true' : 'false'}
+                          aria-describedby={serviceError ? 'checkout-pickup-person-error' : undefined}
+                          placeholder="Ej: Carlos Pérez"
+                          className={`w-full bg-[#1C1C1F] border text-[#F4EFE6] text-base sm:text-sm min-h-[44px] px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200 ${
+                            serviceError
+                              ? 'border-[#E51B1B]'
+                              : 'border-white/15 hover:border-white/25 focus:border-[#E51B1B]'
+                          }`}
+                        />
+                        {serviceError && (
+                          <span
+                            id="checkout-pickup-person-error"
+                            className="text-red-400 text-xs font-medium flex items-center gap-1"
+                          >
+                            <WarningCircle size={16} weight="regular" className="shrink-0" aria-hidden="true" />
+                            <span>{serviceError}</span>
+                          </span>
+                        )}
+                      </div>
+
+                      {contactPhoneField}
+
                       <p className="text-xs text-[#A8A29E]">
                         Recojo directo en: {config.direccion_texto || 'Calle Gamarra 358, Salaverry'}
                       </p>

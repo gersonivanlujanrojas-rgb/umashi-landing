@@ -53,6 +53,20 @@ import { ReservaEventosModal } from '../components/ReservaEventosModal';
 import { InstitutionalFooter } from '../components/InstitutionalFooter';
 import { LegalComplianceModal } from '../components/LegalComplianceModal';
 
+function validateContactPhone(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return 'Ingresa tu número de contacto para coordinar el pedido.';
+  }
+  const digits = trimmed.replace(/\D/g, '');
+  const normalizedDigits =
+    digits.length === 11 && digits.startsWith('51') ? digits.slice(2) : digits;
+  if (normalizedDigits.length !== 9) {
+    return 'Ingresa un número válido de 9 dígitos (ej. 987 654 321).';
+  }
+  return '';
+}
+
 const CACHE_KEY_CART = 'umashi_web_cart_v2';
 const CACHE_KEY_CATALOGO = 'umashi_landing_catalogo_cache_v1';
 const CACHE_KEY_LAST_ORDER = 'umashi_web_last_order_v1';
@@ -293,6 +307,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [pickupPerson, setPickupPerson] = useState('');
   const [mesaNumeroWeb, setMesaNumeroWeb] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const phoneInputRef = useRef<HTMLInputElement>(null);
   const [serviceError, setServiceError] = useState('');
   const serviceInputRef = useRef<HTMLInputElement>(null);
   const [deliveryCoords, setDeliveryCoords] = useState<DeliveryLatLng | null>(null);
@@ -1023,6 +1040,14 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   );
 
   const umashiFastCode = useMemo(() => {
+    const cleanContactPhone = contactPhone.trim();
+    const detalleServicioForCode =
+      orderMode === 'MESA'
+        ? activeServiceDetail || ''
+        : activeServiceDetail && cleanContactPhone
+        ? `${activeServiceDetail} · Cel: ${cleanContactPhone}`
+        : activeServiceDetail || (cleanContactPhone ? `Cel: ${cleanContactPhone}` : undefined);
+
     return encodeUmashiOrderCode(
       cart.map((item) => ({
         producto_id: Number(item.producto.id),
@@ -1033,8 +1058,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       notasCocinaGeneral,
       {
         tipoServicio: activeServiceType,
-        detalleServicio:
-          orderMode === 'MESA' ? activeServiceDetail || '' : activeServiceDetail || undefined,
+        detalleServicio: detalleServicioForCode,
         ...(orderMode === 'DELIVERY' && deliveryQuote
           ? {
               costoEnvio:
@@ -1051,6 +1075,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     notasCocinaGeneral,
     activeServiceType,
     activeServiceDetail,
+    contactPhone,
     orderMode,
     deliveryQuote,
   ]);
@@ -1079,6 +1104,15 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         setServiceError(errMsg);
         serviceInputRef.current?.focus();
         return false;
+      }
+
+      if (orderMode === 'DELIVERY' || orderMode === 'RECOJO') {
+        const pErr = validateContactPhone(contactPhone);
+        if (pErr) {
+          setPhoneError(pErr);
+          phoneInputRef.current?.focus();
+          return false;
+        }
       }
 
       if (
@@ -1112,16 +1146,19 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
             }`
           );
           modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
+          modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
           modalidadLines.push(`Ubicación Google Maps: ${buildGoogleMapsUrl(deliveryCoords)}`);
         } else {
           modalidadLines.push(`Modalidad: Delivery a Domicilio`);
           modalidadLines.push(`Dirección: *${activeServiceDetail}*`);
+          modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
         }
       } else if (orderMode === 'RECOJO') {
         modalidadLines.push(
           `Modalidad: Recojo en Local (${config.direccion_texto || 'Calle Gamarra 358'})`
         );
         modalidadLines.push(`Quién recoge: ${activeServiceDetail}`);
+        modalidadLines.push(`Teléfono de contacto: *${contactPhone.trim()}*`);
       } else {
         modalidadLines.push(`Modalidad: Consumo en mesa (mesa por asignar en local)`);
         if (activeServiceDetail) {
@@ -1493,13 +1530,29 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         totalCartItems={totalCartItems}
         subtotalCart={subtotalCart}
         orderMode={orderMode}
-        setOrderMode={setOrderMode}
+        setOrderMode={(mode) => {
+          setOrderMode(mode);
+          if (mode === 'MESA' && phoneError) setPhoneError('');
+        }}
         deliveryAddress={deliveryAddress}
         setDeliveryAddress={setDeliveryAddress}
         pickupPerson={pickupPerson}
         setPickupPerson={setPickupPerson}
         mesaNumeroWeb={mesaNumeroWeb}
         setMesaNumeroWeb={setMesaNumeroWeb}
+        contactPhone={contactPhone}
+        setContactPhone={(val) => {
+          setContactPhone(val);
+          if (phoneError) setPhoneError('');
+        }}
+        phoneError={phoneError}
+        setPhoneError={setPhoneError}
+        onBlurContactPhone={() => {
+          if (contactPhone.trim()) {
+            setPhoneError(validateContactPhone(contactPhone));
+          }
+        }}
+        phoneInputRef={phoneInputRef}
         serviceError={serviceError}
         setServiceError={setServiceError}
         serviceInputRef={serviceInputRef}
