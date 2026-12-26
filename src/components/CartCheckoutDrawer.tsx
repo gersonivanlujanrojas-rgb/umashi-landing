@@ -29,7 +29,11 @@ import {
   UMASHI_IMAGES,
 } from '../data/umashiImagenes';
 import type { WebCartItem, OrderMode, EstadoLocalLima } from './cartaTypes';
-import { getChoiceGroups, getBeverageTempRequirement } from './cartaUtils';
+import {
+  getChoiceGroups,
+  getBeverageTempRequirement,
+  isDineInOnlyProduct,
+} from './cartaUtils';
 import { CustomerLocationMapPicker } from './CustomerLocationMapPicker';
 
 export interface CartCheckoutDrawerProps {
@@ -65,6 +69,7 @@ export interface CartCheckoutDrawerProps {
   onUpdateCartQty: (cartItemId: string, delta: number) => void;
   onUpdateCartItemNote?: (cartItemId: string, note: string) => void;
   onRemoveCartItem: (cartItemId: string) => void;
+  onRemoveDineInOnlyItems?: () => void;
   onEditCartItem: (item: WebCartItem) => void;
   productosCarta?: Producto[];
   onQuickAddSuggested?: (prod: Producto) => void;
@@ -111,6 +116,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   onUpdateCartQty,
   onUpdateCartItemNote,
   onRemoveCartItem,
+  onRemoveDineInOnlyItems,
   onEditCartItem,
   productosCarta = [],
   onQuickAddSuggested,
@@ -223,6 +229,12 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
 
     return selected.slice(0, 3);
   }, [cart, productosCarta]);
+
+  const dineInOnlyCartItems = useMemo(
+    () => cart.filter((item) => isDineInOnlyProduct(item.producto)),
+    [cart]
+  );
+  const hasDineInConflict = dineInOnlyCartItems.length > 0 && orderMode !== 'MESA';
 
   if (!isOpen) return null;
 
@@ -407,6 +419,11 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                           <h3 className="text-base font-semibold text-white truncate">
                             {item.producto.nombre}
                           </h3>
+                          {isDineInOnlyProduct(item.producto) && (
+                            <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                              Solo salón
+                            </span>
+                          )}
                         </div>
                         <span className="font-mono-ui tabular-nums text-sm text-[#F4EFE6] font-semibold whitespace-nowrap">
                           S/ {lineTotal.toFixed(2)}
@@ -996,13 +1013,49 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   )}
                 </div>
 
+                {hasDineInConflict && (
+                  <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-3 flex flex-col gap-2.5">
+                    <div className="flex items-start gap-2 text-amber-200 text-xs leading-relaxed">
+                      <WarningCircle
+                        size={16}
+                        weight="regular"
+                        className="text-amber-400 shrink-0 mt-0.5"
+                      />
+                      <span>
+                        Los cocteles y shots (
+                        {dineInOnlyCartItems.map((i) => i.producto.nombre).join(', ')}) son solo
+                        para consumo en salón (Mesa).
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 pl-6">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOrderMode('MESA');
+                          if (serviceError) setServiceError('');
+                        }}
+                        className="bg-[#E51B1B] hover:bg-[#C41414] text-white text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition-colors"
+                      >
+                        Cambiar a Mesa
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveDineInOnlyItems?.()}
+                        className="bg-white/10 hover:bg-white/20 text-[#F4EFE6] text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer transition-colors"
+                      >
+                        Quitar del pedido
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <button
                   type="button"
                   onClick={onSendWhatsApp}
                   disabled={isSendingWhatsApp}
                   aria-busy={isSendingWhatsApp || undefined}
                   className={`w-full py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
-                    isMissingRequiredLocation || !acceptedTerms
+                    isMissingRequiredLocation || !acceptedTerms || hasDineInConflict
                       ? 'bg-[#1C1C1F] text-zinc-400 border border-white/12'
                       : 'bg-[#E51B1B] hover:bg-[#C41414] text-white shadow-[0_6px_24px_rgba(229,27,27,0.35)]'
                   }`}

@@ -22,6 +22,21 @@ export function cleanFlavorDisplayName(name: string): string {
   return name.replace(/^Sabor\s+/i, '').trim();
 }
 
+/**
+ * Indica si un producto es exclusivo para consumo en salón (Mesa),
+ * como cocteles y shots. Excluye cervezas en lata/botella.
+ */
+export function isDineInOnlyProduct(prod: {
+  nombre?: string | null;
+  categoria?: string | null;
+}): boolean {
+  const normName = (prod.nombre || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return /\b(mojito|chilcano|daiquiri|tequila)\b/.test(normName);
+}
+
 export type BeverageTemp = 'Helada' | 'Sin helar';
 
 export interface BeverageTempRequirement {

@@ -349,7 +349,7 @@ function buildCatalogSeoContent(rootDir: string): CatalogSeoContent | null {
     '',
     '### Combos destacados',
     ...combos.map((c) => {
-      const desc = getComboDescription(c);
+      const desc = getComboDescription(c).replace(/\.+$/, '');
       return desc
         ? `- **${c.nombre} (${formatPrice(c.precio)}):** ${desc}.`
         : `- **${c.nombre} (${formatPrice(c.precio)})**`;

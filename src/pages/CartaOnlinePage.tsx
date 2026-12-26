@@ -37,6 +37,7 @@ import {
   getBeverageTempRequirement,
   parseBeverageTempsFromNote,
   formatNoteWithBeverageTemps,
+  isDineInOnlyProduct,
   type BeverageTemp,
   type BeverageTempRequirement,
 } from '../components/cartaUtils';
@@ -1007,6 +1008,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     });
   };
 
+  const handleRemoveDineInOnlyItems = useCallback(() => {
+    setCart((prev) => prev.filter((item) => !isDineInOnlyProduct(item.producto)));
+    toast.success('Cocteles retirados del pedido.');
+  }, []);
+
   const totalCartItems = useMemo(() => cart.reduce((acc, item) => acc + item.cantidad, 0), [cart]);
   const prevCartItemsRef = useRef<number>(totalCartItems);
   const [isMobileCartPopping, setIsMobileCartPopping] = useState(false);
@@ -1094,6 +1100,14 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const handleSendWhatsApp = () => {
     triggerSendWhatsApp(() => {
       if (cart.length === 0) return false;
+
+      const dineInItems = cart.filter((item) => isDineInOnlyProduct(item.producto));
+      if (dineInItems.length > 0 && orderMode !== 'MESA') {
+        toast.error(
+          'Los cocteles y shots son solo para consumo en salón. Cambia a Mesa o quítalos del pedido.'
+        );
+        return false;
+      }
 
       if ((orderMode === 'DELIVERY' || orderMode === 'RECOJO') && !activeServiceDetail) {
         const errMsg =
@@ -1561,6 +1575,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         onUpdateCartQty={handleUpdateCartQty}
         onUpdateCartItemNote={handleUpdateCartItemNote}
         onRemoveCartItem={handleRemoveCartItem}
+        onRemoveDineInOnlyItems={handleRemoveDineInOnlyItems}
         onEditCartItem={handleEditCartItem}
         productosCarta={productosCarta}
         onQuickAddSuggested={handleProductAction}

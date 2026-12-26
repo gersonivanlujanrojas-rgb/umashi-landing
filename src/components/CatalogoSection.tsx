@@ -31,6 +31,7 @@ import {
   getChoiceGroups,
   formatProductoDescripcion,
   getBeverageTempRequirement,
+  isDineInOnlyProduct,
 } from './cartaUtils';
 import { ProductPlaceholderTile } from './ProductPlaceholderTile';
 
@@ -611,6 +612,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                       : producto.nombre.match(/(\d+\s*Cortes|\d+\s*Alitas)/i)?.[0] || null;
                   const isHighlighted = highlightedProductId === pid;
                   const isBarco = producto.nombre.toLowerCase().includes('barco');
+                  const isDineInOnly = isDineInOnlyProduct(producto);
 
                   return (
                     <div
@@ -634,6 +636,11 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                               className="nikkei-qty-pop px-1.5 py-0.5 text-[10px] leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold shrink-0"
                             >
                               {qtyEnCarrito}×
+                            </span>
+                          )}
+                          {isDineInOnly && (
+                            <span className="self-center inline-flex items-center bg-amber-500/15 text-amber-900 border border-amber-600/30 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0">
+                              Solo salón
                             </span>
                           )}
                           {badgeCorner && (
@@ -773,6 +780,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                       ? '5+5 cortes'
                       : producto.nombre.match(/(\d+\s*Cortes|\d+\s*Alitas)/i)?.[0] || null;
                   const isHighlighted = highlightedProductId === pid;
+                  const isDineInOnly = isDineInOnlyProduct(producto);
 
                   return (
                     <article
@@ -817,13 +825,22 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                               {badgeCorner}
                             </span>
                           )}
-                          {qtyEnCarrito > 0 && (
-                            <span
-                              key={qtyEnCarrito}
-                              className="nikkei-qty-pop absolute top-2 left-2 px-2 py-0.5 text-xs leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold"
-                            >
-                              {qtyEnCarrito}×
-                            </span>
+                          {(qtyEnCarrito > 0 || isDineInOnly) && (
+                            <div className="absolute top-2 left-2 flex items-center gap-1.5">
+                              {qtyEnCarrito > 0 && (
+                                <span
+                                  key={qtyEnCarrito}
+                                  className="nikkei-qty-pop px-2 py-0.5 text-xs leading-none rounded-md bg-[#E51B1B] text-white font-mono-ui font-semibold"
+                                >
+                                  {qtyEnCarrito}×
+                                </span>
+                              )}
+                              {isDineInOnly && (
+                                <span className="bg-black/75 backdrop-blur-sm text-amber-300 border border-amber-400/30 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full">
+                                  Solo salón
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
 
