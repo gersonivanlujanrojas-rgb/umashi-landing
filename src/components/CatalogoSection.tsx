@@ -24,7 +24,6 @@ import type { LastConfirmedOrder } from './cartaTypes';
 import {
   getProductoImagen,
   isDefaultProductImage,
-  UMASHI_IMAGES,
 } from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
 import { launchCartFlyDot } from '../utils/cartFlyAnimation';
@@ -33,6 +32,7 @@ import {
   formatProductoDescripcion,
   getBeverageTempRequirement,
 } from './cartaUtils';
+import { ProductPlaceholderTile } from './ProductPlaceholderTile';
 
 const INITIAL_VISIBLE_COUNT = 6;
 const LOAD_MORE_STEP = 9;
@@ -99,6 +99,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
   const [justAddedId, setJustAddedId] = useState<number | null>(null);
   const justAddedTimerRef = useRef<number | null>(null);
   const [isPersonalAlitasOpen, setIsPersonalAlitasOpen] = useState(false);
+  const [brokenIds, setBrokenIds] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
     try {
@@ -208,13 +209,15 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
 
   const personalHeaderImg = useMemo(() => {
     for (const p of alitasPersonales) {
+      const pid = Number(p.id);
+      if (brokenIds[pid]) continue;
       const src = getProductoImagen(p);
       if (!isDefaultProductImage(src)) {
-        return { src, isDefault: false };
+        return { src, pid };
       }
     }
-    return { src: UMASHI_IMAGES.productoDefault, isDefault: true };
-  }, [alitasPersonales]);
+    return null;
+  }, [alitasPersonales, brokenIds]);
 
   const activeLabel =
     filterPills.find((p) => p.id === activeCategory)?.label || 'Nuestra carta';
@@ -400,17 +403,25 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                       <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
                         <div
                           className={`relative w-16 h-16 sm:w-24 sm:h-[72px] rounded-lg overflow-hidden shrink-0 ${
-                            personalHeaderImg.isDefault ? 'bg-[#E51B1B]' : 'bg-[#111111]'
+                            personalHeaderImg ? 'bg-[#111111]' : 'bg-[#161619]'
                           }`}
                         >
-                          <img
-                            src={personalHeaderImg.src}
-                            alt="Alitas Personales"
-                            className={`w-full h-full ${
-                              personalHeaderImg.isDefault ? 'object-contain' : 'object-cover'
-                            }`}
-                            loading="lazy"
-                          />
+                          {personalHeaderImg ? (
+                            <img
+                              src={personalHeaderImg.src}
+                              alt="Alitas Personales"
+                              className="w-full h-full object-cover"
+                              loading="lazy"
+                              onError={() =>
+                                setBrokenIds((prev) => ({
+                                  ...prev,
+                                  [personalHeaderImg.pid]: true,
+                                }))
+                              }
+                            />
+                          ) : (
+                            <ProductPlaceholderTile compact />
+                          )}
                           {totalPersonalAlitasQty > 0 && (
                             <span
                               key={totalPersonalAlitasQty}
@@ -753,6 +764,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                   const resumenReal = cleanDescriptionCopy(formatProductoDescripcion(producto));
                   const imgSrc = getProductoImagen(producto);
                   const isDefaultImg = isDefaultProductImage(imgSrc);
+                  const showPhoto = !isDefaultImg && !brokenIds[pid];
                   const catUpper = (producto.categoria || '').toUpperCase();
                   const badgeCorner =
                     catUpper === 'MAKIS'
@@ -781,26 +793,23 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
                         <div
                           onClick={() => onProductAction(producto)}
                           className={`w-full aspect-[4/3] shrink-0 overflow-hidden relative cursor-pointer group ${
-                            isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#111111]'
+                            showPhoto ? 'bg-[#111111]' : 'bg-[#161619]'
                           }`}
                         >
                           <div className="w-full h-full nikkei-scroll-img-reveal">
-                            <img
-                              className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                isDefaultImg
-                                  ? 'object-contain group-hover:scale-[1.03]'
-                                  : 'object-cover group-hover:scale-[1.04]'
-                              }`}
-                              src={imgSrc}
-                              alt={producto.nombre}
-                              loading="lazy"
-                              onError={(e) => {
-                                if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault)) return;
-                                e.currentTarget.src = UMASHI_IMAGES.productoDefault;
-                                e.currentTarget.style.objectFit = 'contain';
-                                e.currentTarget.style.backgroundColor = '#E51B1B';
-                              }}
-                            />
+                            {showPhoto ? (
+                              <img
+                                className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                                src={imgSrc}
+                                alt={producto.nombre}
+                                loading="lazy"
+                                onError={() =>
+                                  setBrokenIds((prev) => ({ ...prev, [pid]: true }))
+                                }
+                              />
+                            ) : (
+                              <ProductPlaceholderTile />
+                            )}
                           </div>
 
                           {badgeCorner && (

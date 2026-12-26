@@ -70,7 +70,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       >
         {/* Línea editorial minimalista de estado y ubicación */}
         <div
-          className="flex items-center gap-2.5 flex-wrap text-xs sm:text-sm text-[#E8E3DA] mb-4 nikkei-hero-left"
+          className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2.5 text-xs sm:text-sm text-[#E8E3DA] mb-4 nikkei-hero-left"
           style={{ '--hero-delay': '0ms' } as React.CSSProperties}
         >
           <span className="inline-flex items-center gap-2 font-medium text-white">
@@ -85,7 +85,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 : `Cerrado · Abre ${estadoLocal.aperturaFmt}`}
             </span>
           </span>
-          <span className="text-white/35">·</span>
+          <span className="hidden sm:inline text-white/35" aria-hidden="true">·</span>
           <span className="text-[#C8C2B8]">Salaverry · Salón, recojo y delivery</span>
         </div>
 

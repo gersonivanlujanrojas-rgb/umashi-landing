@@ -343,14 +343,14 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
           <div className="max-w-7xl mx-auto w-full px-3 sm:px-8 h-11 flex items-center">
             <div className="relative flex-1 min-w-0 h-full flex items-center">
               {canScrollLeft && (
-                <div className="hidden md:flex items-center absolute left-0 inset-y-0 z-10 pr-4 bg-gradient-to-r from-[#111111] via-[#111111]/90 to-transparent pointer-events-none">
+                <div className="flex items-center absolute left-0 inset-y-0 z-10 pr-3 sm:pr-4 bg-gradient-to-r from-[#111111] via-[#111111]/90 to-transparent pointer-events-none">
                   <button
                     type="button"
                     onClick={() =>
                       catRailRef.current?.scrollBy({ left: -260, behavior: 'smooth' })
                     }
                     aria-label="Desplazar categorías a la izquierda"
-                    className="pointer-events-auto w-7 h-7 rounded-full text-[#D6D1C8] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                    className="pointer-events-auto w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[#D6D1C8] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <CaretLeft size={15} weight="bold" />
                   </button>
@@ -398,14 +398,14 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
               </nav>
 
               {canScrollRight && (
-                <div className="hidden md:flex items-center absolute right-0 inset-y-0 z-10 pl-4 bg-gradient-to-l from-[#111111] via-[#111111]/90 to-transparent pointer-events-none">
+                <div className="flex items-center absolute right-0 inset-y-0 z-10 pl-3 sm:pl-4 bg-gradient-to-l from-[#111111] via-[#111111]/90 to-transparent pointer-events-none">
                   <button
                     type="button"
                     onClick={() =>
                       catRailRef.current?.scrollBy({ left: 260, behavior: 'smooth' })
                     }
                     aria-label="Desplazar categorías a la derecha"
-                    className="pointer-events-auto w-7 h-7 rounded-full text-[#D6D1C8] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                    className="pointer-events-auto w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[#D6D1C8] hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
                   >
                     <CaretRight size={15} weight="bold" />
                   </button>

@@ -1487,9 +1487,9 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
                 window.matchMedia('(prefers-reduced-motion: reduce)').matches;
               window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
             }}
-            className={`fixed right-4 z-30 ${
+            className={`fixed left-3.5 md:left-auto md:right-6 z-30 ${
               totalCartItems > 0 ? 'bottom-20 md:bottom-7' : 'bottom-5 md:bottom-7'
-            } w-11 h-11 rounded-full bg-[#111111] hover:bg-[#E51B1B] border border-white/20 hover:border-[#E51B1B] text-[#F4EFE6] hover:text-white shadow-[0_10px_24px_rgba(0,0,0,0.6)] flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer nikkei-scroll-top-enter`}
+            } w-9 h-9 md:w-11 md:h-11 rounded-full bg-[#111111]/85 backdrop-blur-md hover:bg-[#E51B1B] border border-white/20 hover:border-[#E51B1B] text-[#F4EFE6] hover:text-white shadow-[0_10px_24px_rgba(0,0,0,0.6)] flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer nikkei-scroll-top-enter`}
           >
             <ArrowUp size={20} weight="bold" />
           </button>

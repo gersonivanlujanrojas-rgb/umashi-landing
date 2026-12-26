@@ -1,10 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, ShareNetwork } from '@phosphor-icons/react';
 import type { Producto } from '../types/landing';
 import {
   getProductoImagen,
   isDefaultProductImage,
-  UMASHI_IMAGES,
 } from '../data/umashiImagenes';
 import { RevealBox } from '../hooks/useScrollReveal';
 import {
@@ -13,6 +12,7 @@ import {
   getBeverageTempRequirement,
 } from './cartaUtils';
 import { UmashiStamp } from './UmashiStamp';
+import { ProductPlaceholderTile } from './ProductPlaceholderTile';
 
 const FALLBACK_ALITAS_SABORES = [
   'BBQ',
@@ -114,6 +114,8 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
   saboresMakis,
   saboresAlitas,
 }) => {
+  const [brokenIds, setBrokenIds] = useState<Record<number, boolean>>({});
+
   if (productosDestacados.length === 0) return null;
 
   const makisList =
@@ -239,6 +241,8 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
             const resumenReal = cleanDescriptionCopy(formatProductoDescripcion(promo));
             const imgSrc = getProductoImagen(promo);
             const isDefaultImg = isDefaultProductImage(imgSrc);
+            const pid = Number(promo.id);
+            const showPhoto = !isDefaultImg && !brokenIds[pid];
             const revealDelay = Math.min(idx * 90, 180);
 
             return (
@@ -255,26 +259,23 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
                   <div
                     onClick={() => onProductAction(promo)}
                     className={`nikkei-photo-curtain rounded-xl overflow-hidden aspect-[4/3] cursor-pointer group ${
-                      isDefaultImg ? 'bg-[#E51B1B]' : 'bg-[#111111]'
+                      showPhoto ? 'bg-[#111111]' : 'bg-[#161619]'
                     }`}
                   >
                     <div className="w-full h-full nikkei-photo-zoom">
-                      <img
-                        src={imgSrc}
-                        alt={promo.nombre}
-                        className={`w-full h-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isDefaultImg
-                            ? 'object-contain group-hover:scale-[1.03]'
-                            : 'object-cover group-hover:scale-[1.04]'
-                        }`}
-                        loading="lazy"
-                        onError={(e) => {
-                          if (e.currentTarget.src.endsWith(UMASHI_IMAGES.productoDefault)) return;
-                          e.currentTarget.src = UMASHI_IMAGES.productoDefault;
-                          e.currentTarget.style.objectFit = 'contain';
-                          e.currentTarget.style.backgroundColor = '#E51B1B';
-                        }}
-                      />
+                      {showPhoto ? (
+                        <img
+                          src={imgSrc}
+                          alt={promo.nombre}
+                          className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                          loading="lazy"
+                          onError={() =>
+                            setBrokenIds((prev) => ({ ...prev, [pid]: true }))
+                          }
+                        />
+                      ) : (
+                        <ProductPlaceholderTile />
+                      )}
                     </div>
                   </div>
                 </RevealBox>

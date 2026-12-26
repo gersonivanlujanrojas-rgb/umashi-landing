@@ -284,12 +284,34 @@ export function getProductoResumenReal(producto: Producto): string {
           fijos.push(qty > 1 ? `${qty}x ${name}` : name);
         }
       } else {
-        const label = cleanOptionGroupLabel(
+        const qty = Math.max(1, Number(op.cantidad_max) || 1);
+        const rawLabel = cleanOptionGroupLabel(
           op.nombre_grupo,
           op.categoria_nombre,
-          op.cantidad_max
+          qty
         );
-        partes.push(label);
+        if (/^elige/i.test(rawLabel) || /\d/.test(rawLabel)) {
+          partes.push(rawLabel);
+        } else if (
+          /alitas/i.test(rawLabel) ||
+          /SABORES DE ALITAS/i.test(op.categoria_nombre || '')
+        ) {
+          partes.push(`Elige ${qty} ${qty === 1 ? 'sabor' : 'sabores'} de alitas`);
+        } else if (
+          /makis?/i.test(rawLabel) ||
+          /^MAKIS$/i.test(op.categoria_nombre || '')
+        ) {
+          partes.push(`Elige ${qty} ${qty === 1 ? 'sabor' : 'sabores'} de makis`);
+        } else if (
+          /salsas?/i.test(rawLabel) ||
+          /SALSAS/i.test(op.categoria_nombre || '')
+        ) {
+          partes.push(`Elige ${qty} ${qty === 1 ? 'salsa' : 'salsas'}`);
+        } else if (/^sabor(es)?$/i.test(rawLabel)) {
+          partes.push(`Elige ${qty} ${qty === 1 ? 'sabor' : 'sabores'}`);
+        } else {
+          partes.push(`Elige ${qty} · ${rawLabel}`);
+        }
       }
     }
 
