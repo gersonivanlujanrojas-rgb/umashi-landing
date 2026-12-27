@@ -1221,6 +1221,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           waWindow.document.title = 'Abriendo WhatsApp · Umashi Makibar';
           waWindow.document.body.innerHTML =
             '<div style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#111111;color:#F4EFE6;text-align:center;padding:24px;"><div><p style="font-size:16px;font-weight:600;margin:0 0 6px;">Preparando tu pedido...</p><p style="font-size:13px;color:#A8A29E;margin:0;">Redirigiendo a WhatsApp en un instante.</p></div></div>';
+          waWindow.opener = null;
         } catch {
           // ignore popup document write errors
         }
@@ -1277,6 +1278,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         const whatsappUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodedText}`;
 
         if (waWindow && !waWindow.closed) {
+          try {
+            waWindow.opener = null;
+          } catch {
+            // ignore opener clear errors
+          }
           waWindow.location.href = whatsappUrl;
         } else {
           window.location.href = whatsappUrl;

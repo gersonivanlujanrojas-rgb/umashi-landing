@@ -6,7 +6,8 @@ import type {
 } from '../types/landing';
 import { postLiveLegalRecord } from './publicApi';
 
-const STORAGE_KEY_LEGAL = 'umashi_legal_constancias_v1';
+const STORAGE_KEY_LEGAL_LEGACY = 'umashi_legal_constancias_v1';
+const STORAGE_KEY_LEGAL_SESSION = 'umashi_legal_constancia_activa_v1';
 
 export type DeliveryMethod = 'POS_Y_CONSTANCIA' | 'EMAIL_Y_CONSTANCIA' | 'LOCAL_CONSTANCIA';
 
@@ -106,17 +107,20 @@ function getRandom4(): string {
 }
 
 /**
- * Guarda el registro en localStorage con tolerancia a fallos.
+ * Limpia cualquier historial legado en localStorage y guarda únicamente
+ * la constancia activa de la sesión en sessionStorage con tolerancia a fallos.
  */
-function guardarEnLocalStorage(record: LegalRecord): void {
-  if (typeof window === 'undefined' || !window.localStorage) return;
+function guardarEnSessionStorage(record: LegalRecord): void {
+  if (typeof window === 'undefined') return;
   try {
-    const existingRaw = localStorage.getItem(STORAGE_KEY_LEGAL);
-    const list: LegalRecord[] = existingRaw ? JSON.parse(existingRaw) : [];
-    list.unshift(record);
-    localStorage.setItem(STORAGE_KEY_LEGAL, JSON.stringify(list.slice(0, 100)));
+    window.localStorage?.removeItem(STORAGE_KEY_LEGAL_LEGACY);
   } catch {
-    // Si localStorage está bloqueado o lleno, no interrumpe el flujo
+    // Si localStorage está bloqueado, no interrumpe el flujo
+  }
+  try {
+    window.sessionStorage?.setItem(STORAGE_KEY_LEGAL_SESSION, JSON.stringify(record));
+  } catch {
+    // Si sessionStorage está bloqueado o lleno, no interrumpe el flujo
   }
 }
 
@@ -209,7 +213,7 @@ export async function enviarLibroReclamaciones247(
     throw new Error(liveResult.message);
   }
   if (liveResult.status === 'ok') {
-    guardarEnLocalStorage(liveResult.record);
+    guardarEnSessionStorage(liveResult.record);
     return { record: liveResult.record, deliveryMethod: 'POS_Y_CONSTANCIA' };
   }
 
@@ -244,7 +248,7 @@ export async function enviarLibroReclamaciones247(
     fecha_limite_respuesta: fechaLimite,
   };
 
-  guardarEnLocalStorage(record);
+  guardarEnSessionStorage(record);
 
   const enviadoEmail = await intentarEnvioWeb3Forms(record, config);
   const deliveryMethod: DeliveryMethod = enviadoEmail ? 'EMAIL_Y_CONSTANCIA' : 'LOCAL_CONSTANCIA';
@@ -280,7 +284,7 @@ export async function enviarSolicitudArco247(
     throw new Error(liveResult.message);
   }
   if (liveResult.status === 'ok') {
-    guardarEnLocalStorage(liveResult.record);
+    guardarEnSessionStorage(liveResult.record);
     return { record: liveResult.record, deliveryMethod: 'POS_Y_CONSTANCIA' };
   }
 
@@ -313,7 +317,7 @@ export async function enviarSolicitudArco247(
     fecha_limite_respuesta: fechaLimite,
   };
 
-  guardarEnLocalStorage(record);
+  guardarEnSessionStorage(record);
 
   const enviadoEmail = await intentarEnvioWeb3Forms(record, config);
   const deliveryMethod: DeliveryMethod = enviadoEmail ? 'EMAIL_Y_CONSTANCIA' : 'LOCAL_CONSTANCIA';
@@ -397,7 +401,7 @@ export function generarConstanciaHtml(record: LegalRecord, config: Configuracion
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Constancia Oficial - ${record.codigo} | Umashi Makibar</title>
+  <title>Constancia Oficial - ${escapeHtml(record.codigo)} | Umashi Makibar</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background-color: #f4f4f5; color: #18181b; padding: 24px; font-size: 13px; line-height: 1.5; }

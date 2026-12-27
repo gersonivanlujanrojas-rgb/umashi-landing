@@ -26,6 +26,32 @@ function cleanScheduleText(value: string): string {
   return value.replace(/\s*[—–-]+\s*/g, ' a ').trim();
 }
 
+const ALLOWED_GOOGLE_MAPS_HOSTS = new Set([
+  'www.google.com',
+  'maps.google.com',
+  'google.com',
+  'maps.app.goo.gl',
+  'goo.gl',
+]);
+
+function sanitizeGoogleMapsUrl(
+  raw: string | null | undefined,
+  fallback: string
+): string {
+  const trimmed = raw?.trim();
+  if (!trimmed) return fallback;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return fallback;
+    if (!ALLOWED_GOOGLE_MAPS_HOSTS.has(parsed.hostname.toLowerCase())) {
+      return fallback;
+    }
+    return parsed.toString();
+  } catch {
+    return fallback;
+  }
+}
+
 function resolveCleanEmbedUrl(raw?: string | null): string {
   const trimmed = raw?.trim();
   if (
@@ -35,7 +61,7 @@ function resolveCleanEmbedUrl(raw?: string | null): string {
   ) {
     return UMASHI_GOOGLE_MAPS.embedUrl;
   }
-  return trimmed;
+  return sanitizeGoogleMapsUrl(trimmed, UMASHI_GOOGLE_MAPS.embedUrl);
 }
 
 export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
@@ -44,8 +70,10 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
   onOpenReservaModal,
   hideMapIframe = false,
 }) => {
-  const googlePlaceUrl =
-    config.google_maps_place_url?.trim() || UMASHI_GOOGLE_MAPS.placeUrl;
+  const googlePlaceUrl = sanitizeGoogleMapsUrl(
+    config.google_maps_place_url,
+    UMASHI_GOOGLE_MAPS.placeUrl
+  );
   const googleEmbedUrl = resolveCleanEmbedUrl(config.google_maps_embed_url);
 
   const direccionLimpia = cleanAddressText(
@@ -188,6 +216,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                 title="Ubicación de Umashi Makibar en Google Maps"
                 src={googleEmbedUrl}
                 tabIndex={-1}
+                sandbox="allow-scripts allow-same-origin allow-popups"
                 className="absolute inset-0 w-full h-full border-0 pointer-events-none select-none invert-[0.9] hue-rotate-180 brightness-[0.92] contrast-[0.95] saturate-[0.75]"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"

@@ -128,7 +128,11 @@ export const ReservaEventosModal: React.FC<ReservaEventosModalProps> = ({
       const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
       const text = encodeURIComponent(buildReservaMessage());
 
-      window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${text}`, '_blank');
+      window.open(
+        `https://api.whatsapp.com/send?phone=${phone}&text=${text}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
     });
   };
 

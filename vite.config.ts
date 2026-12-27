@@ -406,11 +406,13 @@ function umashiCatalogSeoPlugin(): Plugin {
 
       let updated = html.replace(
         /<!-- CATALOG_HERO_SUMMARY_START -->[\s\S]*?<!-- CATALOG_HERO_SUMMARY_END -->/,
-        `<!-- CATALOG_HERO_SUMMARY_START -->\n          ${seoData.heroSummaryHtml}\n          <!-- CATALOG_HERO_SUMMARY_END -->`
+        () =>
+          `<!-- CATALOG_HERO_SUMMARY_START -->\n          ${seoData.heroSummaryHtml}\n          <!-- CATALOG_HERO_SUMMARY_END -->`
       );
       updated = updated.replace(
         /<!-- CATALOG_SPECIALTIES_START -->[\s\S]*?<!-- CATALOG_SPECIALTIES_END -->/,
-        `<!-- CATALOG_SPECIALTIES_START -->\n            ${seoData.specialtiesHtml}\n            <!-- CATALOG_SPECIALTIES_END -->`
+        () =>
+          `<!-- CATALOG_SPECIALTIES_START -->\n            ${seoData.specialtiesHtml}\n            <!-- CATALOG_SPECIALTIES_END -->`
       );
       return updated;
     },

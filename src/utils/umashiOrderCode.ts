@@ -1,5 +1,10 @@
 import type { Producto, TipoServicio } from '../types/landing';
 
+const MAX_CODE_LEN = 4096;
+const MAX_BLOCKS = 40;
+const MAX_FLAVORS_PER_ITEM = 50;
+const MAX_TEXT_B64_LEN = 2000;
+
 export interface UmashiOrderMeta {
   tipoServicio?: TipoServicio; // 'DELIVERY' | 'TAKEAWAY' | 'LOCAL'
   detalleServicio?: string; // Dirección (Delivery), Quién recoge (Takeaway), Mesa N° / ref (Local)
@@ -212,7 +217,7 @@ export function extractUmashiCode(rawText: string): string | null {
   const v2Match = normalizedText.match(/UMA2-[0-9a-zA-Z.:,/_\-]+/i);
   if (v2Match) {
     const candidate = v2Match[0].replace(/[.,;:!?)\`]+$/, '');
-    if (/^UMA2-[0-9a-z]+/i.test(candidate)) {
+    if (candidate.length <= MAX_CODE_LEN && /^UMA2-[0-9a-z]+/i.test(candidate)) {
       return candidate;
     }
   }
@@ -220,6 +225,7 @@ export function extractUmashiCode(rawText: string): string | null {
   const v1Match = normalizedText.match(/UMA-[A-Za-z0-9._~-]+/i);
   if (!v1Match) return null;
   const candidate = v1Match[0].replace(/[.,;:!?)\`]+$/, '');
+  if (candidate.length > MAX_CODE_LEN) return null;
   if (candidate.toUpperCase() === 'UMA-VACIO') return null;
   if (!/^UMA-\d+\.\d+/i.test(candidate)) return null;
   return candidate;
@@ -229,6 +235,7 @@ function decodeUmashiV2(
   code: string,
   productMap: Map<number, Producto>
 ): DecodedUmashiOrder | null {
+  if (code.length > MAX_CODE_LEN) return null;
   const withoutPrefix = code.replace(/^UMA2-/i, '');
   const [itemsSegment = '', flagsSegment = '', textB64Segment = ''] = withoutPrefix.split('/');
 
@@ -262,7 +269,7 @@ function decodeUmashiV2(
     }
   }
 
-  if (textB64Segment) {
+  if (textB64Segment && textB64Segment.length <= MAX_TEXT_B64_LEN) {
     const rawText = fromBase64UrlUtf8(textB64Segment);
     if (rawText) {
       const [detallePart = '', generalNotePart = '', itemNotesPart = ''] = rawText.split('\u001f');
@@ -278,7 +285,7 @@ function decodeUmashiV2(
           if (eqIdx > 0) {
             const idx = Number(entry.slice(0, eqIdx));
             const note = expandNoteText(entry.slice(eqIdx + 1));
-            if (Number.isInteger(idx) && idx >= 0 && note) {
+            if (Number.isInteger(idx) && idx >= 0 && idx < MAX_BLOCKS && note) {
               itemNotesMap[idx] = note;
             }
           }
@@ -287,7 +294,7 @@ function decodeUmashiV2(
     }
   }
 
-  const rawBlocks = itemsSegment.split('-').filter(Boolean);
+  const rawBlocks = itemsSegment.split('-').filter(Boolean).slice(0, MAX_BLOCKS);
   const decodedItems: DecodedUmashiOrderItem[] = [];
   const warnings: string[] = [];
 
@@ -314,16 +321,19 @@ function decodeUmashiV2(
     appendFixedSabores(producto, sabores);
 
     if (flavorsPart) {
-      const flavorTokens = flavorsPart.split(',').filter(Boolean);
+      const flavorTokens = flavorsPart.split(',').filter(Boolean).slice(0, MAX_FLAVORS_PER_ITEM);
       for (const token of flavorTokens) {
+        if (sabores.length >= MAX_FLAVORS_PER_ITEM) break;
         const [sidStr, cntStr] = token.split(':');
         if (!sidStr || !/^[0-9a-z]+$/i.test(sidStr)) continue;
         const sid = parseInt(sidStr, 36);
         const rawCnt = cntStr ? parseInt(cntStr, 36) : 1;
-        const count = Math.max(1, Math.min(50, Number.isFinite(rawCnt) ? rawCnt : 1));
+        const count = Math.max(1, Math.min(MAX_FLAVORS_PER_ITEM, Number.isFinite(rawCnt) ? rawCnt : 1));
         const flavorProd = productMap.get(sid);
         if (flavorProd) {
-          for (let c = 0; c < count; c++) {
+          const remaining = Math.max(0, MAX_FLAVORS_PER_ITEM - sabores.length);
+          const toPush = Math.min(count, remaining);
+          for (let c = 0; c < toPush; c++) {
             sabores.push(flavorProd.nombre);
           }
         } else {
@@ -364,7 +374,7 @@ export function decodeUmashiOrderCode(
   catalogo: Producto[]
 ): DecodedUmashiOrder | null {
   const code = extractUmashiCode(rawInput);
-  if (!code) return null;
+  if (!code || code.length > MAX_CODE_LEN) return null;
 
   const productMap = new Map<number, Producto>();
   for (const p of catalogo) {
@@ -385,7 +395,7 @@ export function decodeUmashiOrderCode(
   let costoEnvio: number | null | undefined;
   let repartidorTipo: 'LOCAL' | 'INDRIVE' | undefined;
 
-  if (notesSegment) {
+  if (notesSegment && notesSegment.length <= MAX_TEXT_B64_LEN) {
     const jsonStr = fromBase64UrlUtf8(notesSegment);
     if (jsonStr) {
       try {
@@ -393,8 +403,21 @@ export function decodeUmashiOrderCode(
         if (parsed?.g && typeof parsed.g === 'string') {
           notasCocina = parsed.g;
         }
-        if (parsed?.i && typeof parsed.i === 'object') {
-          itemNotesMap = parsed.i;
+        if (parsed?.i && typeof parsed.i === 'object' && !Array.isArray(parsed.i)) {
+          const safeNotes: Record<number, string> = {};
+          for (const [key, val] of Object.entries(parsed.i as Record<string, unknown>)) {
+            const idx = Number(key);
+            if (
+              Number.isInteger(idx) &&
+              idx >= 0 &&
+              idx < MAX_BLOCKS &&
+              typeof val === 'string' &&
+              val.trim()
+            ) {
+              safeNotes[idx] = val;
+            }
+          }
+          itemNotesMap = safeNotes;
         }
         if (parsed?.s === 'D') {
           tipoServicio = 'DELIVERY';
@@ -420,7 +443,7 @@ export function decodeUmashiOrderCode(
     }
   }
 
-  const rawBlocks = itemsSegment.split('-').filter(Boolean);
+  const rawBlocks = itemsSegment.split('-').filter(Boolean).slice(0, MAX_BLOCKS);
   const decodedItems: DecodedUmashiOrderItem[] = [];
   const warnings: string[] = [];
 
@@ -443,14 +466,17 @@ export function decodeUmashiOrderCode(
 
     // Decodificar los sabores elegidos por el cliente
     if (flavorsPart) {
-      const flavorTokens = flavorsPart.split('_').filter(Boolean);
+      const flavorTokens = flavorsPart.split('_').filter(Boolean).slice(0, MAX_FLAVORS_PER_ITEM);
       for (const token of flavorTokens) {
+        if (sabores.length >= MAX_FLAVORS_PER_ITEM) break;
         const [sidStr, countStr] = token.split(/x/i);
         const sid = Number(sidStr);
-        const count = Math.max(1, Math.min(50, Math.floor(Number(countStr) || 1)));
+        const count = Math.max(1, Math.min(MAX_FLAVORS_PER_ITEM, Math.floor(Number(countStr) || 1)));
         const flavorProd = productMap.get(sid);
         if (flavorProd) {
-          for (let c = 0; c < count; c++) {
+          const remaining = Math.max(0, MAX_FLAVORS_PER_ITEM - sabores.length);
+          const toPush = Math.min(count, remaining);
+          for (let c = 0; c < toPush; c++) {
             sabores.push(flavorProd.nombre);
           }
         } else {
