@@ -103,6 +103,13 @@ export const OFFICIAL_PRODUCT_PHOTOS: Record<string, string> = {
   bbq: '/images/productos/alitas-bbq.webp',
   'combo umashi': '/images/productos/combo-umashi.webp?v=2',
   'combo antojo': '/images/productos/combo-antojo.webp',
+  'salsa chimichurri': '/images/productos/salsa-chimichurri.webp',
+  'salsa aceituna': '/images/productos/salsa-aceituna.webp',
+  'salsa de aceituna': '/images/productos/salsa-aceituna.webp',
+  mayonesa: '/images/productos/mayonesa.webp',
+  'salsa mayonesa': '/images/productos/mayonesa.webp',
+  ketchup: '/images/productos/ketchup.webp',
+  'salsa ketchup': '/images/productos/ketchup.webp',
 };
 
 export function getOfficialProductPhoto(
