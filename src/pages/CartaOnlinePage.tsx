@@ -409,6 +409,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [codeCopied, setCodeCopied] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [termsError, setTermsError] = useState('');
+  const [acceptedAllergyDeclaration, setAcceptedAllergyDeclaration] = useState(false);
+  const [allergyError, setAllergyError] = useState('');
 
   // ── 7. Deep Linking & Highlights ──
   const [highlightedProductId, setHighlightedProductId] = useState<number | null>(null);
@@ -1215,6 +1217,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         return false;
       }
 
+      if (!acceptedAllergyDeclaration) {
+        setAllergyError('Debes confirmar la declaración sobre alergias alimentarias para continuar.');
+        return false;
+      }
+
       const rawPhone = (config.whatsapp_numero || '51917001876').replace(/\D/g, '');
       const phone = rawPhone.startsWith('51') ? rawPhone : `51${rawPhone}`;
 
@@ -1386,6 +1393,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         setNotasCocinaGeneral('');
         setAcceptedTerms(false);
         setTermsError('');
+        setAcceptedAllergyDeclaration(false);
+        setAllergyError('');
         setIsCartDrawerOpen(false);
         try {
           localStorage.removeItem(CACHE_KEY_CART);
@@ -1744,6 +1753,12 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           if (next && termsError) setTermsError('');
         }}
         termsError={termsError}
+        acceptedAllergyDeclaration={acceptedAllergyDeclaration}
+        onToggleAcceptedAllergyDeclaration={(next) => {
+          setAcceptedAllergyDeclaration(next);
+          if (next && allergyError) setAllergyError('');
+        }}
+        allergyError={allergyError}
         onOpenLegal={handleOpenLegal}
       />
 

@@ -83,6 +83,9 @@ export interface CartCheckoutDrawerProps {
   acceptedTerms: boolean;
   onToggleAcceptedTerms: (next: boolean) => void;
   termsError: string;
+  acceptedAllergyDeclaration: boolean;
+  onToggleAcceptedAllergyDeclaration: (next: boolean) => void;
+  allergyError: string;
   onOpenLegal: (topic: LegalTopicId) => void;
 }
 
@@ -130,6 +133,9 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
   acceptedTerms,
   onToggleAcceptedTerms,
   termsError,
+  acceptedAllergyDeclaration,
+  onToggleAcceptedAllergyDeclaration,
+  allergyError,
   onOpenLegal,
 }) => {
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
@@ -1020,6 +1026,48 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   )}
                 </div>
 
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="checkout-accept-allergy"
+                    className={`relative min-h-11 rounded-xl p-3 border flex items-start gap-3 cursor-pointer select-none transition-colors duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      allergyError
+                        ? 'border-[#E51B1B]/70 bg-[#E51B1B]/5'
+                        : 'bg-[#141414] border-white/12 hover:border-white/25'
+                    }`}
+                  >
+                    <input
+                      id="checkout-accept-allergy"
+                      type="checkbox"
+                      checked={acceptedAllergyDeclaration}
+                      onChange={(e) => onToggleAcceptedAllergyDeclaration(e.target.checked)}
+                      className="peer absolute top-3.5 left-3 w-5 h-5 opacity-0 cursor-pointer m-0"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-[#E51B1B] peer-focus-visible:ring-offset-1 peer-focus-visible:ring-offset-[#0D0D0D] ${
+                        acceptedAllergyDeclaration
+                          ? 'bg-[#E51B1B] border-[#E51B1B]'
+                          : 'bg-[#1C1C1F] border-white/25'
+                      }`}
+                    >
+                      {acceptedAllergyDeclaration && (
+                        <Check size={13} weight="bold" className="text-white" />
+                      )}
+                    </span>
+                    <span className="text-xs text-zinc-300 leading-relaxed">
+                      He revisado los ingredientes de mi pedido y declaro no presentar alergias
+                      alimentarias (o haberlas especificado en &ldquo;Notas para cocina&rdquo;).
+                    </span>
+                  </label>
+
+                  {allergyError && (
+                    <span className="text-red-400 text-xs font-medium flex items-center gap-1.5 px-1">
+                      <WarningCircle size={15} weight="regular" className="shrink-0" />
+                      <span>{allergyError}</span>
+                    </span>
+                  )}
+                </div>
+
                 {hasDineInConflict && (
                   <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-3 flex flex-col gap-2.5">
                     <div className="flex items-start gap-2 text-amber-200 text-xs leading-relaxed">
@@ -1062,7 +1110,10 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   disabled={isSendingWhatsApp}
                   aria-busy={isSendingWhatsApp || undefined}
                   className={`w-full py-4 px-4 rounded-full flex items-center justify-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] cursor-pointer disabled:opacity-75 disabled:cursor-wait ${
-                    isMissingRequiredLocation || !acceptedTerms || hasDineInConflict
+                    isMissingRequiredLocation ||
+                    !acceptedTerms ||
+                    !acceptedAllergyDeclaration ||
+                    hasDineInConflict
                       ? 'bg-[#1C1C1F] text-zinc-400 border border-white/12'
                       : 'bg-[#E51B1B] hover:bg-[#C41414] text-white shadow-[0_6px_24px_rgba(229,27,27,0.35)]'
                   }`}

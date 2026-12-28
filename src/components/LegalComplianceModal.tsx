@@ -1076,20 +1076,18 @@ Por favor confirmar recepción. Gracias.`;
 
                   <div className="border-t border-white/10 pt-3.5 space-y-1">
                     <h4 className="text-white font-semibold text-sm">
-                      5. Alérgenos alimentarios y contaminación cruzada
+                      5. Alérgenos alimentarios
                     </h4>
                     <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
-                      Nuestros platos contienen o pueden contener trazas de{' '}
+                      Algunos de nuestros platos contienen{' '}
                       <strong className="text-[#F4EFE6]">
                         mariscos (langostino, pulpo, pota y salsa de ostión), pescado (salmón), lácteos, gluten
                         (trigo y empanizados), huevo, soya y ajonjolí (sésamo)
                       </strong>
-                      . Si tienes alergias o intolerancias alimentarias, indícalo expresamente en &ldquo;Notas para
-                      cocina&rdquo; antes de enviar tu pedido. Todos nuestros alimentos se preparan en una cocina que
-                      manipula estos insumos y comparte utensilios, tablas y freidoras, por lo que existe riesgo de
-                      contaminación cruzada y no podemos garantizar preparaciones 100% libres de trazas; ante
-                      alergias severas, el cliente asume la responsabilidad de consultar previamente o abstenerse de
-                      consumir productos con riesgo asociado.
+                      . Puedes consultar los ingredientes principales en la descripción de cada producto de la carta.
+                      Si tienes alergias o intolerancias alimentarias, indícalo expresamente en &ldquo;Notas para
+                      cocina&rdquo; antes de enviar tu pedido. El cliente asume la responsabilidad de consultar
+                      previamente o abstenerse de consumir productos con riesgo asociado.
                     </p>
                   </div>
 
