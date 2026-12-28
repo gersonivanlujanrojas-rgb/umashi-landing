@@ -125,7 +125,7 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
 
   return (
     <section
-      id="promociones"
+      id="imperdibles"
       className="nikkei-paper-surface w-full scroll-mt-[116px] sm:scroll-mt-[128px] text-[#111111] border-b border-black/12"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-12 sm:py-16">

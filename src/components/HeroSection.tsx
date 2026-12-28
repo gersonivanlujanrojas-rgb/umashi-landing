@@ -109,7 +109,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           style={{ '--hero-delay': '220ms' } as React.CSSProperties}
         >
           <a
-            href="#catalogo-carta"
+            href="#carta"
             className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white px-7 py-3.5 text-sm sm:text-base font-semibold active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group"
           >
             <span>Ver la carta</span>
@@ -146,7 +146,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </p>
 
           <a
-            href="#promociones"
+            href="#imperdibles"
             className="hidden md:flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#C8C2B8]/80 hover:text-white transition-colors duration-300 shrink-0"
           >
             <span>Desliza</span>

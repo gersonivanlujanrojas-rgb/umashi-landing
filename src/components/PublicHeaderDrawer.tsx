@@ -35,18 +35,18 @@ export interface PublicHeaderDrawerProps {
 }
 
 const DESKTOP_NAV_LINKS = [
-  { id: 'promociones', href: '#promociones', label: 'Imperdibles' },
-  { id: 'catalogo-carta', href: '#catalogo-carta', label: 'Nuestra carta' },
-  { id: 'preguntas-frecuentes', href: '#preguntas-frecuentes', label: 'Preguntas' },
-  { id: 'ubicacion-footer', href: '#ubicacion-footer', label: 'Ubicación' },
+  { id: 'imperdibles', href: '#imperdibles', label: 'Imperdibles' },
+  { id: 'carta', href: '#carta', label: 'Nuestra carta' },
+  { id: 'preguntas', href: '#preguntas', label: 'Preguntas' },
+  { id: 'ubicacion', href: '#ubicacion', label: 'Ubicación' },
 ];
 
 const MOBILE_NAV_LINKS = [
-  { id: 'catalogo-carta-cta', href: '#catalogo-carta', label: 'Ordenar ahora', isPrimary: true },
-  { id: 'promociones', href: '#promociones', label: 'Imperdibles', isPrimary: false },
-  { id: 'catalogo-carta', href: '#catalogo-carta', label: 'Nuestra carta', isPrimary: false },
-  { id: 'preguntas-frecuentes', href: '#preguntas-frecuentes', label: 'Preguntas frecuentes', isPrimary: false },
-  { id: 'ubicacion-footer', href: '#ubicacion-footer', label: 'Ubicación', isPrimary: false },
+  { id: 'carta-cta', href: '#carta', label: 'Ordenar ahora', isPrimary: true },
+  { id: 'imperdibles', href: '#imperdibles', label: 'Imperdibles', isPrimary: false },
+  { id: 'carta', href: '#carta', label: 'Nuestra carta', isPrimary: false },
+  { id: 'preguntas', href: '#preguntas', label: 'Preguntas frecuentes', isPrimary: false },
+  { id: 'ubicacion', href: '#ubicacion', label: 'Ubicación', isPrimary: false },
 ];
 
 function cleanAddressText(value: string): string {
@@ -115,7 +115,7 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
 
   useEffect(() => {
     const inCatalog =
-      activeSection === 'catalogo-carta' || activeSection === '#catalogo-carta';
+      activeSection === 'carta' || activeSection === '#carta';
     if (!inCatalog) return;
     const rail = catRailRef.current;
     const btn = catBtnRefs.current.get(activeCategory);
@@ -230,7 +230,19 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
             </button>
 
             <a
-              href="#"
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                if (typeof window !== 'undefined') {
+                  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+                  window.history.replaceState(
+                    window.history.state,
+                    '',
+                    window.location.pathname + window.location.search
+                  );
+                }
+              }}
               className="flex items-center text-left cursor-pointer group"
             >
               <img
@@ -364,7 +376,7 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
               >
                 {filterPills.map((pill) => {
                   const showActiveUnderline =
-                    isSectionActive('catalogo-carta') && activeCategory === pill.id;
+                    isSectionActive('carta') && activeCategory === pill.id;
                   return (
                     <button
                       key={pill.id}
@@ -525,7 +537,7 @@ export const PublicHeaderDrawer: React.FC<PublicHeaderDrawerProps> = ({
                     onClick={() => {
                       onSelectCategory(pill.id);
                       onCloseNavDrawer();
-                      document.getElementById('catalogo-carta')?.scrollIntoView({ behavior: 'smooth' });
+                      document.getElementById('carta')?.scrollIntoView({ behavior: 'smooth' });
                     }}
                     className={`px-3.5 py-1.5 rounded-full caption-3 font-medium transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${
                       activeCategory === pill.id

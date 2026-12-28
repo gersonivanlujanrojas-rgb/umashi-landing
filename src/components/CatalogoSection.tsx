@@ -224,7 +224,7 @@ export const CatalogoSection: React.FC<CatalogoSectionProps> = ({
 
   return (
     <section
-      id="catalogo-carta"
+      id="carta"
       className="nikkei-paper-surface w-full scroll-mt-[116px] sm:scroll-mt-[128px] text-[#111111]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-12 sm:pt-7 sm:pb-16">

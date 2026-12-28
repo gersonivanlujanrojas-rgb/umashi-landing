@@ -81,6 +81,15 @@ const NEW_FEATURED_LABELS: Record<number, string> = {
 };
 const LEGACY_FEATURED_IDS = [570, 571, 583];
 
+const LEGACY_HASH_MAP: Record<string, string> = {
+  '#promociones': 'imperdibles',
+  '#catalogo-carta': 'carta',
+  '#preguntas-frecuentes': 'preguntas',
+  '#ubicacion-footer': 'ubicacion',
+};
+const VALID_SECTION_IDS = ['imperdibles', 'carta', 'preguntas', 'ubicacion'] as const;
+const SCROLL_SECTION_ORDER = ['ubicacion', 'preguntas', 'carta', 'imperdibles'] as const;
+
 const CATEGORY_TITLE_LOWER_WORDS = new Set(['de', 'y', 'con', 'sin', 'del', 'la', 'el', 'los', 'las']);
 
 function formatCategoryPillLabel(rawCategory: string): string {
@@ -355,16 +364,23 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const handleJumpToCategory = useCallback(
     (catId: string) => {
       handleSelectCategory(catId);
-      setActiveSection('catalogo-carta');
+      setActiveSection('carta');
       if (typeof window !== 'undefined') {
-        const target = document.getElementById('catalogo-carta');
+        if (!initialLegalTopic && window.location.hash !== '#carta') {
+          window.history.replaceState(
+            window.history.state,
+            '',
+            `${window.location.pathname}${window.location.search}#carta`
+          );
+        }
+        const target = document.getElementById('carta');
         if (target) {
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
         }
       }
     },
-    [handleSelectCategory]
+    [handleSelectCategory, initialLegalTopic]
   );
 
   // ── 4. Navegación y Sección Activa ──
@@ -372,6 +388,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('');
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState(false);
+  const suppressUrlSyncRef = useRef<boolean>(
+    typeof window !== 'undefined' &&
+      (Boolean(window.location.hash) ||
+        new URLSearchParams(window.location.search).has('producto'))
+  );
+  const initialLegalTopicRef = useRef(initialLegalTopic);
+  initialLegalTopicRef.current = initialLegalTopic;
 
   // ── 5. Modal Selector de Sabores ──
   const [customizingProduct, setCustomizingProduct] = useState<Producto | null>(null);
@@ -392,6 +415,48 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const deepLinkHandledRef = useRef(false);
 
+  // Compatibilidad con hashes antiguos y selección inicial al montar
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const rawHash = window.location.hash;
+    const mappedLegacyId = LEGACY_HASH_MAP[rawHash];
+    const cleanHash = rawHash.replace(/^#/, '');
+    const isValidHash = (VALID_SECTION_IDS as readonly string[]).includes(cleanHash);
+    const hasProductParam = new URLSearchParams(window.location.search).has('producto');
+
+    if (mappedLegacyId) {
+      if (!initialLegalTopicRef.current) {
+        window.history.replaceState(
+          window.history.state,
+          '',
+          `${window.location.pathname}${window.location.search}#${mappedLegacyId}`
+        );
+      }
+      setActiveSection(mappedLegacyId);
+      const target = document.getElementById(mappedLegacyId);
+      if (target) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    } else if (isValidHash) {
+      setActiveSection(cleanHash);
+      if (!initialLegalTopicRef.current && !hasProductParam && window.scrollY === 0) {
+        const target = document.getElementById(cleanHash);
+        if (target) {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+      }
+    }
+
+    if (suppressUrlSyncRef.current) {
+      const timerId = window.setTimeout(() => {
+        suppressUrlSyncRef.current = false;
+      }, 400);
+      return () => window.clearTimeout(timerId);
+    }
+  }, []);
+
   useEffect(() => {
     let rafId: number | null = null;
     const updateScrolled = () => {
@@ -401,6 +466,26 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
       setIsScrolled((prev) => (prev === next ? prev : next));
       const nextShowTop = y > 450;
       setShowScrollTop((prev) => (prev === nextShowTop ? prev : nextShowTop));
+
+      if (suppressUrlSyncRef.current && y < 160) {
+        return;
+      }
+
+      let nextSection = '';
+      if (y < 160) {
+        nextSection = '';
+      } else if (window.innerHeight + y >= document.documentElement.scrollHeight - 60) {
+        nextSection = 'ubicacion';
+      } else {
+        for (const id of SCROLL_SECTION_ORDER) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top + y <= y + 180) {
+            nextSection = id;
+            break;
+          }
+        }
+      }
+      setActiveSection((prev) => (prev === nextSection ? prev : nextSection));
     };
     const handleScroll = () => {
       if (rafId !== null) return;
@@ -414,33 +499,21 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
     };
   }, []);
 
+  // Sincronización automática del hash en la barra de direcciones sin ensuciar el historial
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
-    const sectionIds = [
-      'promociones',
-      'catalogo-carta',
-      'preguntas-frecuentes',
-      'ubicacion-footer',
-    ];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0 && visible[0].target.id) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      { rootMargin: '-35% 0px -55% 0px' }
-    );
+    if (typeof window === 'undefined') return;
+    if (initialLegalTopic) return;
+    if (suppressUrlSyncRef.current) return;
 
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
+    const desiredHash = activeSection ? `#${activeSection}` : '';
+    if (window.location.hash !== desiredHash) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${window.location.search}${desiredHash}`
+      );
+    }
+  }, [activeSection, initialLegalTopic]);
 
   useEffect(() => {
     try {

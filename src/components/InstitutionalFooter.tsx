@@ -84,14 +84,14 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
   );
 
   const footerNavLinks = [
-    { href: '#promociones', label: 'Imperdibles' },
-    { href: '#catalogo-carta', label: 'Nuestra carta' },
-    { href: '#preguntas-frecuentes', label: 'Preguntas frecuentes' },
+    { href: '#imperdibles', label: 'Imperdibles' },
+    { href: '#carta', label: 'Nuestra carta' },
+    { href: '#preguntas', label: 'Preguntas frecuentes' },
   ];
 
   return (
     <footer
-      id="ubicacion-footer"
+      id="ubicacion"
       className="nikkei-defer-section relative z-0 w-full scroll-mt-[116px] sm:scroll-mt-[128px] px-4 sm:px-8 pt-14 pb-8 lg:pb-10 bg-[#0D0D0D] border-t border-white/10 flex flex-col gap-10"
     >
       {/* Bloque superior: Contacto editorial + Mapa oscuro */}
