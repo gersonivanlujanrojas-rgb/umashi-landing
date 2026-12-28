@@ -1066,18 +1066,36 @@ Por favor confirmar recepción. Gracias.`;
 
                   <div className="border-t border-white/10 pt-3.5 space-y-1">
                     <h4 className="text-white font-semibold text-sm">
-                      4. Cambios, anulaciones y alergias
+                      4. Cambios y anulaciones
                     </h4>
                     <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
-                      Cada plato se prepara al momento; una vez confirmada la elaboración no aplican cancelaciones ni
-                      cambios. Si tienes alergia a algún ingrediente (mariscos, ajonjolí, lácteos, gluten, picante u
-                      otros), indícalo expresamente en &ldquo;Notas para cocina&rdquo; antes de enviar tu pedido.
+                      Cada plato se prepara al momento; una vez confirmada la elaboración en cocina no aplican
+                      cancelaciones ni cambios.
                     </p>
                   </div>
 
                   <div className="border-t border-white/10 pt-3.5 space-y-1">
                     <h4 className="text-white font-semibold text-sm">
-                      5. Medios de pago y privacidad
+                      5. Alérgenos alimentarios y contaminación cruzada
+                    </h4>
+                    <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
+                      Nuestros platos contienen o pueden contener trazas de{' '}
+                      <strong className="text-[#F4EFE6]">
+                        mariscos (langostino, pulpo, pota y salsa de ostión), pescado (salmón), lácteos, gluten
+                        (trigo y empanizados), huevo, soya y ajonjolí (sésamo)
+                      </strong>
+                      . Si tienes alergias o intolerancias alimentarias, indícalo expresamente en &ldquo;Notas para
+                      cocina&rdquo; antes de enviar tu pedido. Todos nuestros alimentos se preparan en una cocina que
+                      manipula estos insumos y comparte utensilios, tablas y freidoras, por lo que existe riesgo de
+                      contaminación cruzada y no podemos garantizar preparaciones 100% libres de trazas; ante
+                      alergias severas, el cliente asume la responsabilidad de consultar previamente o abstenerse de
+                      consumir productos con riesgo asociado.
+                    </p>
+                  </div>
+
+                  <div className="border-t border-white/10 pt-3.5 space-y-1">
+                    <h4 className="text-white font-semibold text-sm">
+                      6. Medios de pago y privacidad
                     </h4>
                     <p className="text-xs sm:text-[13px] text-zinc-300 leading-relaxed">
                       Aceptamos Yape, tarjeta y efectivo (pagos con tarjeta pueden estar sujetos al recargo vigente en

@@ -870,8 +870,15 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
                   value={notasCocinaGeneral}
                   onChange={(e) => setNotasCocinaGeneral(e.target.value)}
                   placeholder="Ej. Sin ajonjolí, salsa acevichada aparte"
+                  aria-describedby="checkout-notas-alergias"
                   className="w-full bg-[#1C1C1F] border border-white/15 hover:border-white/25 focus:border-[#E51B1B] text-[#F4EFE6] text-sm px-3.5 py-2.5 rounded-lg outline-none placeholder:text-zinc-500 transition-colors duration-200"
                 />
+                <p
+                  id="checkout-notas-alergias"
+                  className="text-xs text-[#A8A29E] leading-relaxed"
+                >
+                  Si tienes alergias alimentarias (mariscos, pescado, lácteos, gluten, huevo, soya o ajonjolí), indícalo en las notas.
+                </p>
               </div>
 
               {/* DESGLOSE DE TOTAL (TICKET EDITORIAL LIMPIO) */}
