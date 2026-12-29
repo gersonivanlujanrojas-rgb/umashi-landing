@@ -110,7 +110,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               />
             </div>
             <p className="body-6 text-[#A8A29E] max-w-md">
-              Makis, alitas crocantes y barcos preparados al momento en Salaverry.
+              Makis, alitas y barcos preparados al momento en Salaverry.
             </p>
           </div>
 

@@ -224,7 +224,7 @@ export const ImperdiblesSection: React.FC<ImperdiblesSectionProps> = ({
               <UmashiStamp size="sm" />
             </div>
             <p className="text-sm sm:text-base text-[#524E47]">
-              Makis, alitas crocantes y combos preparados al momento
+              Makis, alitas y combos preparados al momento
             </p>
           </div>
           <div aria-hidden="true" className="nikkei-rule-draw h-px w-full bg-black/12 mt-6" />
