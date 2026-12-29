@@ -99,7 +99,7 @@ export const OFFICIAL_PRODUCT_PHOTOS: Record<string, string> = {
   'maki acevichado palteado': '/images/productos/maki-acevichado-palteado.webp',
   'maki california': '/images/productos/maki-california.webp',
   'chicken roll': '/images/productos/chicken-roll.webp',
-  'pulpo parrillero': '/images/productos/pulpo-parrillero.webp',
+  'pulpo parrillero': '/images/productos/pulpo-parrillero.webp?v=2',
   'republic roll': '/images/productos/republic-roll.webp',
   'maki furay': '/images/productos/maki-furay.webp',
   'alitas bbq': '/images/productos/alitas-bbq.webp',
