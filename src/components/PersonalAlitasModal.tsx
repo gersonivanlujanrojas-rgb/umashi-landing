@@ -11,6 +11,7 @@ import {
   getProductoImagen,
   isDefaultProductImage,
 } from '../data/umashiImagenes';
+import { searchAndRankFlavors } from '../utils/productSearch';
 
 export interface PersonalAlitasModalProps {
   isOpen: boolean;
@@ -64,19 +65,11 @@ export const PersonalAlitasModal: React.FC<PersonalAlitasModalProps> = ({
       ? `S/ ${minPrice.toFixed(2)} c/u`
       : `Desde S/ ${minPrice.toFixed(2)}`;
 
-  const trimmedQuery = flavorQuery.trim().toLowerCase();
-  const visibleAlitas = trimmedQuery
-    ? alitasPersonales.filter((alita) => {
-        const displayName = formatPersonalFlavorName(alita.nombre).toLowerCase();
-        const rawName = alita.nombre.toLowerCase();
-        const descMatch = (alita.descripcion || '').toLowerCase().includes(trimmedQuery);
-        return (
-          displayName.includes(trimmedQuery) ||
-          rawName.includes(trimmedQuery) ||
-          descMatch
-        );
-      })
-    : alitasPersonales;
+  const visibleAlitas = searchAndRankFlavors(
+    alitasPersonales,
+    flavorQuery,
+    (p) => formatPersonalFlavorName(p.nombre)
+  );
 
   const totalQty = alitasPersonales.reduce(
     (acc, p) => acc + (cantidadesPorProducto.get(Number(p.id)) || 0),

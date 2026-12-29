@@ -27,6 +27,7 @@ import {
   type BeverageTemp,
   type BeverageTempRequirement,
 } from './cartaUtils';
+import { searchAndRankFlavors } from '../utils/productSearch';
 
 export interface ProductCustomizerModalProps {
   customizingProduct: Producto | null;
@@ -117,16 +118,11 @@ export const ProductCustomizerModal: React.FC<ProductCustomizerModalProps> = ({
   const currentGroupCandidates = currentOptionGroup
     ? getCandidateProductsForOption(currentOptionGroup)
     : [];
-  const trimmedFlavorQuery = flavorQuery.trim().toLowerCase();
-  const visibleCandidates = trimmedFlavorQuery
-    ? currentGroupCandidates.filter((p) => {
-        const nameMatch = cleanFlavorDisplayName(p.nombre)
-          .toLowerCase()
-          .includes(trimmedFlavorQuery);
-        const descMatch = (p.descripcion || '').toLowerCase().includes(trimmedFlavorQuery);
-        return nameMatch || descMatch;
-      })
-    : currentGroupCandidates;
+  const visibleCandidates = searchAndRankFlavors(
+    currentGroupCandidates,
+    flavorQuery,
+    (p) => cleanFlavorDisplayName(p.nombre)
+  );
 
   const currentGroupMax = currentOptionGroup ? Number(currentOptionGroup.cantidad_max) || 1 : 1;
   const currentGroupSelectedMap = !isBeverageTab ? groupSelections[activeGroupIdx] || {} : {};

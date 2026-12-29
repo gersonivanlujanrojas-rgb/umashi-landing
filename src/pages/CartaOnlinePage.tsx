@@ -27,6 +27,7 @@ import {
 import { useDebounce } from '../hooks/useDebounce';
 import { useActionCooldown, useSubmitCooldown } from '../hooks/useActionLock';
 import { obtenerFestividadPublicaPeru } from '../utils/festividadPublica';
+import { searchAndRankProducts } from '../utils/productSearch';
 
 import type { WebCartItem, OrderMode, LastConfirmedOrder } from '../components/cartaTypes';
 import {
@@ -665,14 +666,8 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   }, [productosCarta]);
 
   const productosFiltrados = useMemo(() => {
-    const q = debouncedSearchQuery.trim().toLowerCase();
-    if (q) {
-      return productosCarta.filter((prod) => {
-        const matchNombre = prod.nombre.toLowerCase().includes(q);
-        const matchCat = (prod.categoria || '').toLowerCase().includes(q);
-        const matchDesc = (prod.descripcion || '').toLowerCase().includes(q);
-        return matchNombre || matchCat || matchDesc;
-      });
+    if (debouncedSearchQuery.trim()) {
+      return searchAndRankProducts(productosCarta, debouncedSearchQuery);
     }
 
     const activePill = filterPills.find((p) => p.id === activeCategory);
