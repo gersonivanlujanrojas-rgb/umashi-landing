@@ -72,12 +72,12 @@ const CACHE_KEY_CART = 'umashi_web_cart_v2';
 const CACHE_KEY_CATALOGO = 'umashi_landing_catalogo_cache_v1';
 const CACHE_KEY_LAST_ORDER = 'umashi_web_last_order_v1';
 
-const NEW_FEATURED_IDS = [663, 577, 583, 570];
+const NEW_FEATURED_IDS = [663, 564, 583, 670];
 const NEW_FEATURED_LABELS: Record<number, string> = {
   663: 'COMBO · MAKIS + ALITAS',
-  577: 'BARCO · 20 ALITAS',
+  564: 'MAKI DE LA CASA · 10 CORTES',
   583: 'MÁS PEDIDO · MAKIS + ALITAS',
-  570: 'BARCO · 32 CORTES',
+  670: 'ALITAS · SALSA DE LA CASA',
 };
 const LEGACY_FEATURED_IDS = [570, 571, 583];
 
