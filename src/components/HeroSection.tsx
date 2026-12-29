@@ -22,8 +22,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   config,
   estadoLocal,
   hasTopBanner,
-  onOpenReservaModal,
-  onExploreCategory,
   makisCount,
   alitasCount,
 }) => {
@@ -103,7 +101,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           {heroSubtitulo}
         </p>
 
-        {/* Botones de acción */}
+        {/* Botón de acción principal */}
         <div
           className="mt-8 flex flex-wrap items-center gap-3 nikkei-hero-left"
           style={{ '--hero-delay': '220ms' } as React.CSSProperties}
@@ -119,22 +117,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               className="transition-transform duration-300 group-hover:translate-x-1"
             />
           </a>
-
-          <button
-            type="button"
-            onClick={() => onExploreCategory?.('ALITAS')}
-            className="rounded-full bg-white/10 hover:bg-[#E51B1B] border border-white/30 hover:border-[#E51B1B] backdrop-blur-sm text-white px-6 py-3.5 text-sm sm:text-base font-semibold active:scale-[0.98] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
-          >
-            Ver alitas
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenReservaModal}
-            className="rounded-full border border-white/20 hover:border-white/60 bg-black/25 backdrop-blur-sm text-[#E8E3DA] hover:text-white px-5 py-3.5 text-sm font-medium active:scale-[0.98] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
-          >
-            Reservar mesa
-          </button>
         </div>
 
         <div className="mt-4 flex items-end justify-between gap-4">
@@ -142,7 +124,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="text-xs sm:text-sm text-[#C8C2B8] nikkei-hero-left"
             style={{ '--hero-delay': '270ms' } as React.CSSProperties}
           >
-            Makis y alitas crocantes al momento · Yape, tarjeta o efectivo
+            Makis y alitas hechos al momento · Yape, tarjeta o efectivo
           </p>
 
           <a
