@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
-import { ShoppingBag, ArrowRight, ArrowUp } from '@phosphor-icons/react';
+import { ShoppingBag, ArrowRight, ArrowUp, CalendarBlank, X } from '@phosphor-icons/react';
 import type {
   Producto,
   Categoria,
@@ -51,7 +51,11 @@ import { CatalogoSection } from '../components/CatalogoSection';
 import { FaqAndFinalCtaSection } from '../components/FaqAndFinalCtaSection';
 import { ProductCustomizerModal } from '../components/ProductCustomizerModal';
 import { CartCheckoutDrawer } from '../components/CartCheckoutDrawer';
-import { ReservaEventosModal } from '../components/ReservaEventosModal';
+import {
+  ReservaEventosModal,
+  createDefaultReservaDraft,
+  type ReservaDraft,
+} from '../components/ReservaEventosModal';
 import { InstitutionalFooter } from '../components/InstitutionalFooter';
 import { LegalComplianceModal } from '../components/LegalComplianceModal';
 
@@ -121,6 +125,20 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const [selectedLegalTopic, setSelectedLegalTopic] = useState<LegalTopicId>('libro-reclamaciones');
   const [isReservaModalOpen, setIsReservaModalOpen] = useState(false);
+  const [reservaDraft, setReservaDraft] = useState<ReservaDraft>(() => createDefaultReservaDraft());
+  const [isSelectingForReserva, setIsSelectingForReserva] = useState(false);
+
+  const handleChooseFromMenuForReserva = useCallback(() => {
+    setIsReservaModalOpen(false);
+    setIsSelectingForReserva(true);
+    const cartaEl = document.getElementById('carta');
+    if (cartaEl) {
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      cartaEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+  }, []);
 
   useEffect(() => {
     if (initialLegalTopic) {
@@ -1545,7 +1563,13 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
       <main
         id="contenido-principal"
-        className={`relative flex-1 w-full flex flex-col ${totalCartItems > 0 ? 'pb-24 md:pb-0' : ''}`}
+        className={`relative flex-1 w-full flex flex-col ${
+          isSelectingForReserva && !isReservaModalOpen
+            ? 'pb-24'
+            : totalCartItems > 0
+            ? 'pb-24 md:pb-0'
+            : ''
+        }`}
       >
         {/* 1. Banner Festivo Superior */}
         <FestiveAnnouncementBanner
@@ -1618,6 +1642,7 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
 
       {/* Botón Flotante Móvil */}
       {totalCartItems > 0 &&
+        !isSelectingForReserva &&
         !isCartDrawerOpen &&
         !customizingProduct &&
         !isNavDrawerOpen &&
@@ -1641,6 +1666,54 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
           </aside>
         )}
 
+      {/* Barra Flotante Contextual: Armando Reserva */}
+      {isSelectingForReserva &&
+        !isReservaModalOpen &&
+        !isCartDrawerOpen &&
+        !customizingProduct &&
+        !isNavDrawerOpen &&
+        !legalModalOpen && (
+          <aside className="fixed bottom-3 left-3 right-3 z-30 pointer-events-none nikkei-float-pill-enter">
+            <div className="pointer-events-auto w-full max-w-2xl mx-auto rounded-2xl md:rounded-full bg-[#161616]/95 backdrop-blur-md border border-[#E51B1B]/45 shadow-[0_14px_36px_rgba(0,0,0,0.8)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+              <div className="min-w-0 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#E51B1B]/15 border border-[#E51B1B]/35 text-[#E51B1B] flex items-center justify-center shrink-0">
+                  <CalendarBlank size={16} weight="regular" />
+                </div>
+                <div className="min-w-0 text-left">
+                  <p className="text-xs font-semibold text-[#F4EFE6] truncate">
+                    Armando reserva ({reservaDraft.ocasion} · {reservaDraft.hora})
+                  </p>
+                  <p className="font-mono-ui tabular-nums text-[11px] text-zinc-300 truncate">
+                    {totalCartItems > 0
+                      ? `${totalCartItems} ${totalCartItems === 1 ? 'ítem' : 'ítems'} · S/ ${subtotalCart.toFixed(2)}`
+                      : 'Elige tus platos de la carta'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsReservaModalOpen(true)}
+                  className="rounded-full bg-[#E51B1B] hover:bg-[#C41414] text-white px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5 shadow-[0_4px_14px_rgba(229,27,27,0.35)] active:scale-[0.98] transition-all duration-200 cursor-pointer whitespace-nowrap"
+                >
+                  <span>Volver a mi reserva</span>
+                  <ArrowRight size={14} weight="bold" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsSelectingForReserva(false)}
+                  aria-label="Salir del modo reserva"
+                  title="Salir del modo reserva"
+                  className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X size={15} weight="bold" />
+                </button>
+              </div>
+            </div>
+          </aside>
+        )}
+
       {/* Botón Flotante ScrollToTop estilo Desgy */}
       {showScrollTop &&
         !isCartDrawerOpen &&
@@ -1658,7 +1731,11 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
               window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
             }}
             className={`fixed left-3.5 md:left-auto md:right-6 z-30 ${
-              totalCartItems > 0 ? 'bottom-20 md:bottom-7' : 'bottom-5 md:bottom-7'
+              isSelectingForReserva
+                ? 'bottom-24 md:bottom-7'
+                : totalCartItems > 0
+                ? 'bottom-20 md:bottom-7'
+                : 'bottom-5 md:bottom-7'
             } w-9 h-9 md:w-11 md:h-11 rounded-full bg-[#111111]/85 backdrop-blur-md hover:bg-[#E51B1B] border border-white/20 hover:border-[#E51B1B] text-[#F4EFE6] hover:text-white shadow-[0_10px_24px_rgba(0,0,0,0.6)] flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer nikkei-scroll-top-enter`}
           >
             <ArrowUp size={20} weight="bold" />
@@ -1762,6 +1839,16 @@ export const CartaOnlinePage: React.FC<CartaOnlinePageProps> = ({ initialLegalTo
         isOpen={isReservaModalOpen}
         onClose={() => setIsReservaModalOpen(false)}
         config={config}
+        cart={cart}
+        cartSubtotal={subtotalCart}
+        draft={reservaDraft}
+        onChangeDraft={setReservaDraft}
+        onChooseFromMenu={handleChooseFromMenuForReserva}
+        onUpdateItemQty={handleUpdateCartQty}
+        onRemoveItem={handleRemoveCartItem}
+        onReservationSent={() => {
+          setIsSelectingForReserva(false);
+        }}
       />
 
       {/* Modal Legal */}
