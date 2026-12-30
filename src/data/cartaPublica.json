@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-28T23:46:49.348Z",
+  "generatedAt": "2026-12-30T00:24:17.231Z",
   "config": {
     "id": 1,
     "abierto_manual": null,
@@ -9,8 +9,8 @@
     "direccion_texto": "Calle Gamarra 358 - Salaverry",
     "hero_titulo": "Los mejores Makis y Alitas en Salaverry",
     "hero_subtitulo": "Arma tu pedido en segundos, genera tu código rápido y envíalo directo a nuestro WhatsApp sin esperas.",
-    "hero_imagen_url": null,
-    "actualizado_en": "2026-12-28T23:46:45.371Z",
+    "hero_imagen_url": "/images/hero-nikkei.jpg",
+    "actualizado_en": "2026-12-30T00:24:13.203Z",
     "google_maps_place_url": "https://maps.app.goo.gl/aNkhpq57Tc1vkRUy5",
     "google_maps_embed_url": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3948.7997395180696!2d-78.97636659999999!3d-8.222884!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x91ad19005c950a2b%3A0xe69be745eb09479b!2sUMAI%20MAKIS%20(makis%20y%20alitas)!5e0!3m2!1ses-419!2spe!4v1794583402631!5m2!1ses-419!2spe",
     "razon_social": "UMASHI MAKIBAR",
@@ -33,7 +33,160 @@
       },
       "distancia_indrive_km": null,
       "nota_indrive": "Envío vía InDrive (costo según app al confirmar)",
-      "zonas": []
+      "zonas": [
+        {
+          "id": "zona-1798590105302-dwoi",
+          "nombre": "Zona 1",
+          "tipo": "LOCAL",
+          "precio": 2,
+          "color": "#22c55e",
+          "activo": true,
+          "poligono": [
+            {
+              "lat": -8.230033,
+              "lng": -78.986632
+            },
+            {
+              "lat": -8.234663,
+              "lng": -78.981309
+            },
+            {
+              "lat": -8.232072,
+              "lng": -78.975899
+            },
+            {
+              "lat": -8.226506,
+              "lng": -78.977273
+            },
+            {
+              "lat": -8.225912,
+              "lng": -78.975427
+            },
+            {
+              "lat": -8.22451,
+              "lng": -78.97285
+            },
+            {
+              "lat": -8.22289,
+              "lng": -78.972224
+            },
+            {
+              "lat": -8.222146,
+              "lng": -78.972503
+            },
+            {
+              "lat": -8.221764,
+              "lng": -78.972739
+            },
+            {
+              "lat": -8.221148,
+              "lng": -78.973308
+            },
+            {
+              "lat": -8.220277,
+              "lng": -78.973995
+            },
+            {
+              "lat": -8.216897,
+              "lng": -78.974538
+            },
+            {
+              "lat": -8.21672,
+              "lng": -78.978379
+            },
+            {
+              "lat": -8.217389,
+              "lng": -78.980666
+            }
+          ]
+        },
+        {
+          "id": "zona-1798590244976-60rz",
+          "nombre": "Zona 2",
+          "tipo": "LOCAL",
+          "precio": 3,
+          "color": "#3b82f6",
+          "activo": true,
+          "poligono": [
+            {
+              "lat": -8.220352,
+              "lng": -78.973886
+            },
+            {
+              "lat": -8.221967,
+              "lng": -78.972544
+            },
+            {
+              "lat": -8.222869,
+              "lng": -78.972222
+            },
+            {
+              "lat": -8.22254,
+              "lng": -78.970247
+            },
+            {
+              "lat": -8.220734,
+              "lng": -78.96941
+            },
+            {
+              "lat": -8.218005,
+              "lng": -78.969163
+            },
+            {
+              "lat": -8.215296,
+              "lng": -78.970473
+            },
+            {
+              "lat": -8.213937,
+              "lng": -78.970408
+            },
+            {
+              "lat": -8.211941,
+              "lng": -78.971226
+            },
+            {
+              "lat": -8.20583,
+              "lng": -78.973682
+            },
+            {
+              "lat": -8.207152,
+              "lng": -78.978615
+            },
+            {
+              "lat": -8.20456,
+              "lng": -78.980289
+            },
+            {
+              "lat": -8.206451,
+              "lng": -78.983402
+            },
+            {
+              "lat": -8.21097,
+              "lng": -78.984315
+            },
+            {
+              "lat": -8.217194,
+              "lng": -78.98146
+            },
+            {
+              "lat": -8.217377,
+              "lng": -78.980667
+            },
+            {
+              "lat": -8.216711,
+              "lng": -78.978389
+            },
+            {
+              "lat": -8.216889,
+              "lng": -78.974533
+            },
+            {
+              "lat": -8.220271,
+              "lng": -78.973969
+            }
+          ]
+        }
+      ]
     }
   },
   "categorias": [
